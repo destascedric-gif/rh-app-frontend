@@ -3530,3 +3530,18 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .cal-priv .link-btn { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--primary); cursor: pointer; white-space: nowrap; }
 .cal-priv-actions { display: flex; gap: 8px; }
 .cal-modal .form-actions { margin-top: 14px; }
+
+/* ── Champ mot de passe avec bouton « œil » (PasswordInput.jsx, 29 nov. 2026) ── */
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input.pw-input { width: 100%; box-sizing: border-box; padding-right: 42px; }
+/* Edge ajoute son propre œil : on le cache pour ne pas en avoir deux */
+.pw-input::-ms-reveal, .pw-input::-ms-clear { display: none; }
+.pw-toggle {
+  position: absolute; top: 50%; right: 4px; transform: translateY(-50%);
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: none; border: 0; border-radius: 8px; padding: 0;
+  color: var(--text-muted); cursor: pointer;
+}
+/* survol seulement à la souris : sur téléphone, le fond resterait après le toucher */
+@media (hover: hover) { .pw-toggle:hover { color: var(--primary); background: color-mix(in srgb, var(--primary) 8%, transparent); } }
+.pw-toggle:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }

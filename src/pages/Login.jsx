@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { login as apiLogin, loginCode as apiLoginCode } from '../api/auth';
 import { LegalLinks } from './legal/LegalLayout';
+import PasswordInput from '../components/PasswordInput';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -124,8 +125,7 @@ export default function Login() {
 
           <div className="field">
             <label>Mot de passe</label>
-            <input
-              type="password"
+            <PasswordInput
               name="password"
               value={form.password}
               onChange={handleChange}

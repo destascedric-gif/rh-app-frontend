@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { acceptInvite as apiAcceptInvite } from '../api/auth';
+import PasswordInput from '../components/PasswordInput';
 
 export default function AcceptInvite() {
   const navigate = useNavigate();
@@ -66,8 +67,7 @@ export default function AcceptInvite() {
         <form onSubmit={handleSubmit}>
           <div className="field">
             <label>Mot de passe * <span className="hint">(8 caractères minimum)</span></label>
-            <input
-              type="password"
+            <PasswordInput
               name="password"
               value={form.password}
               onChange={handleChange}
@@ -78,8 +78,7 @@ export default function AcceptInvite() {
 
           <div className="field">
             <label>Confirmer le mot de passe *</label>
-            <input
-              type="password"
+            <PasswordInput
               name="confirm"
               value={form.confirm}
               onChange={handleChange}

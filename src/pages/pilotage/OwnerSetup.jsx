@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { setupOwnerPassword } from '../../api/owner';
 import BrandMark from '../../components/BrandMark';
 import './Pilotage.css';
+import PasswordInput from '../../components/PasswordInput';
 
 // Choix du mot de passe du compte propriétaire, depuis le lien reçu par
 // e-mail (backend-propre/scripts/create-owner.js)
@@ -56,11 +57,11 @@ export default function OwnerSetup() {
             </p>
             <label>
               Nouveau mot de passe
-              <input type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <PasswordInput autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
             </label>
             <label>
               Confirmer le mot de passe
-              <input type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+              <PasswordInput autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
             </label>
             {error && <p className="pil-error">{error}</p>}
             <button type="submit" className="pil-btn" disabled={loading || !token}>

@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { setupAdmin as apiSetupAdmin } from '../api/auth';
 import { LegalLinks } from './legal/LegalLayout';
+import PasswordInput from '../components/PasswordInput';
 
 export default function SetupAdmin() {
   const navigate = useNavigate();
@@ -73,7 +74,7 @@ export default function SetupAdmin() {
 
           <div className="field">
             <label>Mot de passe * <span className="hint">(8 caractères minimum)</span></label>
-            <input type="password" name="password" value={form.password}
+            <PasswordInput name="password" value={form.password}
               onChange={handleChange} placeholder="••••••••" required />
           </div>
 

@@ -13,6 +13,7 @@ import Select from '../components/Select';
 import {
   COMMON_AGREEMENTS, NO_AGREEMENT_IDCC, agreementChoice, agreementSummary,
 } from '../utils/collectiveAgreements';
+import PasswordInput from '../components/PasswordInput';
 import { DEFAULT_OPEN_DAYS, OPEN_DAY_LABELS } from '../utils/openDays';
 import { SHIFT_PALETTE, NEUTRAL_SHIFT_COLOR } from '../components/schedule/shiftColor';
 import { DEFAULT_PRIMARY_COLOR, normalizePrimaryColor } from '../utils/brandColor';
@@ -962,8 +963,8 @@ export default function Settings() {
           <form onSubmit={handlePasswordSubmit}>
             <div className="field">
               <label>Mot de passe actuel</label>
-              <input
-                type="password" autoComplete="current-password"
+              <PasswordInput
+                autoComplete="current-password"
                 value={pwForm.currentPassword}
                 onChange={(e) => setPwForm(f => ({ ...f, currentPassword: e.target.value }))}
                 required
@@ -971,8 +972,8 @@ export default function Settings() {
             </div>
             <div className="field">
               <label>Nouveau mot de passe</label>
-              <input
-                type="password" autoComplete="new-password"
+              <PasswordInput
+                autoComplete="new-password"
                 value={pwForm.newPassword}
                 onChange={(e) => setPwForm(f => ({ ...f, newPassword: e.target.value }))}
                 required
@@ -981,8 +982,8 @@ export default function Settings() {
             </div>
             <div className="field">
               <label>Confirmer le nouveau mot de passe</label>
-              <input
-                type="password" autoComplete="new-password"
+              <PasswordInput
+                autoComplete="new-password"
                 value={pwForm.confirmPassword}
                 onChange={(e) => setPwForm(f => ({ ...f, confirmPassword: e.target.value }))}
                 required

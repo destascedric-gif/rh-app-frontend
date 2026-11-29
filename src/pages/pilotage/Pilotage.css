@@ -361,3 +361,7 @@
   .pil-strip-cell { flex: 1 1 45%; border-left: none; border-bottom: 1px solid var(--pil-line); }
   .pil-tiles, .pil-row--3 { grid-template-columns: 1fr; }
 }
+/* Bouton « œil » du mot de passe (PasswordInput) sur fond noir */
+.pil-setup-card .pw-toggle { color: var(--pil-mut); }
+@media (hover: hover) { .pil-setup-card .pw-toggle:hover { color: var(--pil-gold); background: rgba(201, 167, 90, 0.1); } }
+.pil-setup-card .pw-toggle:focus-visible { outline-color: var(--pil-gold); }

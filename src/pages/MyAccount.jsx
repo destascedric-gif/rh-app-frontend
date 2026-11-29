@@ -5,6 +5,7 @@ import { changePassword } from '../api/auth';
 import { getMyProfile } from '../api/employees';
 import PageHeader from '../components/PageHeader';
 import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal';
+import PasswordInput from '../components/PasswordInput';
 
 // « Mon compte » de l'employé (8 nov. 2026, demande de Cédric) : ses
 // informations de connexion et le changement de mot de passe, comme sur la
@@ -132,8 +133,8 @@ export default function MyAccount() {
           <form onSubmit={handlePasswordSubmit}>
             <div className="field">
               <label>Mot de passe actuel</label>
-              <input
-                type="password" autoComplete="current-password"
+              <PasswordInput
+                autoComplete="current-password"
                 value={pwForm.currentPassword}
                 onChange={(e) => setPwForm(f => ({ ...f, currentPassword: e.target.value }))}
                 required
@@ -141,8 +142,8 @@ export default function MyAccount() {
             </div>
             <div className="field">
               <label>Nouveau mot de passe</label>
-              <input
-                type="password" autoComplete="new-password"
+              <PasswordInput
+                autoComplete="new-password"
                 value={pwForm.newPassword}
                 onChange={(e) => setPwForm(f => ({ ...f, newPassword: e.target.value }))}
                 required
@@ -151,8 +152,8 @@ export default function MyAccount() {
             </div>
             <div className="field">
               <label>Confirmer le nouveau mot de passe</label>
-              <input
-                type="password" autoComplete="new-password"
+              <PasswordInput
+                autoComplete="new-password"
                 value={pwForm.confirmPassword}
                 onChange={(e) => setPwForm(f => ({ ...f, confirmPassword: e.target.value }))}
                 required
