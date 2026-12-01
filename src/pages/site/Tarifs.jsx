@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PRICING } from '../../legal/legalInfo';
 import SiteLayout, { Logo } from './SiteLayout';
-import { euros, sitePrice } from './siteUtils';
+import { Icon, euros, sitePrice } from './siteUtils';
 
 // Page Tarifs du site vitrine (16 nov. 2026, maquette « tarifs.html »).
 // Les montants viennent de PRICING (legalInfo.js), mêmes règles que le
@@ -13,6 +13,15 @@ const EXAMPLES = [4, 6, 10, 15];
 const INCLUDED = [
   'Planning semaine et mois', 'Horaires types à glisser', 'Semaines types', 'Accès des salariés sur téléphone',
   'Demandes et soldes de congés', 'Heures calculées, pointage en plus', 'Bulletins indicatifs en PDF', 'Réunions et notifications',
+];
+
+// Ce que fait l'option IA (carte bleu nuit)
+const IA_POINTS = [
+  `${PRICING.aiMonthlyGenerations} plannings du mois générés par mois`,
+  "S'inspire des habitudes de votre équipe",
+  'Tient compte de vos demandes écrites',
+  'Congés, contrats et repos vérifiés par Orgaly',
+  "Rien n'est enregistré avant votre accord",
 ];
 
 const FAQ = [
@@ -37,6 +46,8 @@ const FAQ = [
 export default function Tarifs() {
   const [yearly, setYearly] = useState(false);
   const [count, setCount] = useState(6);
+  const [details, setDetails] = useState(false); // « Détails » (téléphone)
+  const [iaDetails, setIaDetails] = useState(false);
   const p = sitePrice(count);
   const max = PRICING.capEmployees + 6; // la réglette va un peu au-delà du plafond
 
@@ -45,8 +56,8 @@ export default function Tarifs() {
       <section className="s-wrap s-t-hero">
         <div className="s-kicker">Tarifs</div>
         <h1>Des tarifs simples, qui suivent votre équipe</h1>
-        <p>Gratuit jusqu'à {PRICING.freeEmployees} salariés, pour toujours. Au-delà, vous ne payez que les salariés en plus, avec un plafond.</p>
-        <div className="s-toggle" role="group" aria-label="Période de paiement">
+        <p className="s-hide-phone">Gratuit jusqu'à {PRICING.freeEmployees} salariés, pour toujours. Au-delà, vous ne payez que les salariés en plus, avec un plafond.</p>
+        <div className="s-toggle s-hide-phone" role="group" aria-label="Période de paiement">
           <button type="button" className={yearly ? '' : 'is-on'} aria-pressed={!yearly} onClick={() => setYearly(false)}>Au mois</button>
           <button type="button" className={yearly ? 'is-on' : ''} aria-pressed={yearly} onClick={() => setYearly(true)}>
             À l'année <em>2 mois offerts</em>
@@ -56,10 +67,27 @@ export default function Tarifs() {
 
       <section className="s-wrap">
         <div className="s-plans">
-          <div className="s-card">
-            <span className="s-tag">Abonnement Orgaly</span>
-            <h2>Tout l'abonnement, sans engagement</h2>
-            <p className="s-sub">Planning, congés, heures et paie indicative : tout est inclus.</p>
+          {/* Sur téléphone (1er déc. 2026, demande de Cédric) : une seule
+              tuile, le contenu de l'abonnement derrière « Détails », et le
+              bouton d'essai visible sans faire défiler. Ordinateur inchangé. */}
+          <div className="s-card s-card--main">
+            <div className="s-card-top">
+              <span className="s-tag">Abonnement Orgaly</span>
+              <button type="button" className="s-details-btn s-phone-only" aria-expanded={details}
+                aria-controls="s-details" onClick={() => setDetails((v) => !v)}>
+                <Icon.info size={17} />{details ? 'Masquer' : 'Détails'}
+              </button>
+            </div>
+            {details && (
+              <ul id="s-details" className="s-incl-list s-details s-phone-only">
+                {INCLUDED.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+            )}
+            <h2 className="s-hide-phone">Tout l'abonnement, sans engagement</h2>
+            <p className="s-sub s-hide-phone">Planning, congés, heures et paie indicative : tout est inclus.</p>
+            <p className="s-price-sum s-phone-only">
+              {PRICING.freeEmployees} salariés offerts, puis {euros(PRICING.pricePerEmployeeCents)} HT par salarié · {euros(PRICING.monthlyCapCents)} HT par mois au maximum
+            </p>
 
             <div className="s-calc">
               <label htmlFor="s-count">Combien de salariés ? <small>(sans compter le gérant)</small></label>
@@ -95,7 +123,7 @@ export default function Tarifs() {
               )}
             </div>
 
-            <div className="s-steps-price">
+            <div className="s-steps-price s-hide-phone">
               <div><b>Gratuit</b>jusqu'à {PRICING.freeEmployees} salariés</div>
               <div><b>{euros(PRICING.pricePerEmployeeCents)}</b>HT par salarié en plus</div>
               <div><b>{euros(PRICING.monthlyCapCents)}</b>HT par mois au maximum</div>
@@ -106,7 +134,7 @@ export default function Tarifs() {
 
           {/* Ce que comprend l'abonnement, à droite (demande de Cédric,
               16 nov. 2026 : l'option IA passe en dessous, les exemples à la fin) */}
-          <div className="s-card s-incl-card">
+          <div className="s-card s-incl-card s-hide-phone">
             <span className="s-tag">Inclus dans l'abonnement</span>
             <h2>Tout, dès le premier salarié</h2>
             <p className="s-sub">Le même abonnement complet, quelle que soit la taille de votre équipe.</p>
@@ -116,7 +144,18 @@ export default function Tarifs() {
 
         <div className="s-card s-ia-plan s-ia-wide" id="option-ia">
           <div>
-            <span className="s-tag">✦ Option</span>
+            <div className="s-card-top">
+              <span className="s-tag">✦ Option</span>
+              <button type="button" className="s-details-btn s-details-btn--navy s-phone-only" aria-expanded={iaDetails}
+                aria-controls="s-ia-details" onClick={() => setIaDetails((v) => !v)}>
+                <Icon.info size={17} />{iaDetails ? 'Masquer' : 'Détails'}
+              </button>
+            </div>
+            {iaDetails && (
+              <ul id="s-ia-details" className="s-ia-details s-phone-only">
+                {IA_POINTS.map((x) => <li key={x}>{x}</li>)}
+              </ul>
+            )}
             <h2>IA avancée</h2>
             <p className="s-sub">Le planning du mois préparé pour vous, en quelques minutes.</p>
             <div className="s-price" style={{ marginTop: 22 }}>
@@ -125,12 +164,8 @@ export default function Tarifs() {
             <Link className="s-btn s-btn--white" to="/contact?sujet=ia" style={{ marginTop: 24 }}>Demander l'option</Link>
             <small>S'ajoute à l'abonnement, même gratuit. Sans engagement : vous l'arrêtez quand vous voulez.</small>
           </div>
-          <ul>
-            <li>{PRICING.aiMonthlyGenerations} plannings du mois générés par mois</li>
-            <li>S'inspire des habitudes de votre équipe</li>
-            <li>Tient compte de vos demandes écrites</li>
-            <li>Congés, contrats et repos vérifiés par Orgaly</li>
-            <li>Rien n'est enregistré avant votre accord</li>
+          <ul className="s-hide-phone">
+            {IA_POINTS.map((x) => <li key={x}>{x}</li>)}
           </ul>
         </div>
       </section>

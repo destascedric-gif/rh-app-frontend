@@ -437,3 +437,44 @@
   .s-plans .s-calc label { margin-bottom: 6px; }
   .s-plans .s-calc-row { margin-bottom: 10px; }
 }
+
+/* Page Tarifs sur téléphone (1er déc. 2026, demande de Cédric) : une seule
+   tuile, « Détails » pour le contenu de l'abonnement, essai visible sans
+   faire défiler. Rien ne change sur ordinateur. */
+.s-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.s-details-btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px 6px 9px; border-radius: 999px;
+  border: 1px solid var(--s-line); background: #fff; color: var(--s-blue); font: inherit; font-size: 13.5px; font-weight: 600; cursor: pointer;
+}
+.s-details-btn[aria-expanded="true"] { background: var(--s-blue-l); border-color: var(--s-blue-l); }
+.s-details-btn:focus-visible { outline: 3px solid rgba(52, 87, 213, 0.45); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .s-hide-phone { display: none !important; }
+  .s-t-hero { padding-top: 16px; padding-bottom: 14px; }
+  .s-t-hero h1 { font-size: 25px; margin: 0 auto; }
+  .s-plans .s-card--main { padding: 18px 18px 20px; }
+  .s-site .s-details { margin: 14px 0 4px; padding: 14px; border-radius: 14px; background: var(--s-bg); gap: 10px; }
+  .s-details li { font-size: 14.5px; }
+  .s-details li::before { width: 20px; height: 20px; background-size: 12px; }
+  .s-price-sum { margin-top: 12px !important; font-size: 13.5px; line-height: 1.45; color: var(--s-muted); }
+  .s-plans .s-card--main .s-calc { margin-top: 12px; padding: 12px 14px 14px; }
+  .s-plans .s-card--main .s-calc label { font-size: 14px; }
+  .s-plans .s-card--main .s-calc label small { font-size: 12.5px; }
+  .s-plans .s-card--main .s-price b { font-size: 38px; }
+  .s-plans .s-card--main .s-calc-detail, .s-plans .s-card--main .s-calc-year { font-size: 13px; margin-top: 4px; }
+  .s-plans .s-card--main > .s-btn { width: 100%; margin-top: 16px !important; }
+  .s-plans .s-card--main .s-note { text-align: center; margin-top: 8px !important; }
+}
+.s-details-btn--navy { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.2); color: #fff; }
+.s-details-btn--navy[aria-expanded="true"] { background: rgba(255, 255, 255, 0.2); border-color: rgba(255, 255, 255, 0.2); }
+.s-ia-plan .s-card-top { position: relative; z-index: 1; }
+@media (max-width: 640px) {
+  .s-ia-plan.s-ia-wide { margin-top: 16px; padding: 18px 18px 20px; gap: 0; }
+  .s-ia-plan h2 { margin-top: 12px; }
+  .s-ia-plan .s-sub { font-size: 14px; }
+  .s-ia-plan .s-price b { font-size: 38px; }
+  .s-ia-plan .s-price { margin-top: 12px !important; }
+  .s-ia-plan .s-btn { width: 100%; margin-top: 16px !important; }
+  .s-ia-plan small { text-align: center; }
+  .s-site .s-ia-plan .s-ia-details { margin: 14px 0 4px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); gap: 10px; font-size: 14.5px; }
+}
