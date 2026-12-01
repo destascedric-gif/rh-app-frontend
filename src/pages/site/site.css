@@ -415,3 +415,25 @@
 }
 @keyframes s-menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .s-menu { animation: none; } .s-burger span { transition: none; } }
+
+/* Propositions du 1er déc. 2026 (téléphone) :
+   a. « Voir les tarifs » sous « Essayer gratuitement » dans le haut de
+      l'accueil, sur téléphone seulement ;
+   b. haut de la page Tarifs resserré pour que le prix arrive plus vite ;
+   c. carte Option IA : la 2e ligne d'un point reste alignée sur le texte. */
+@media (min-width: 641px) { .s-phone-only { display: none !important; } }
+.s-ia-plan li { display: flex; gap: 10px; }
+.s-ia-plan li::before { margin-right: 0; flex-shrink: 0; }
+@media (max-width: 640px) {
+  .s-t-hero { padding-top: 18px; padding-bottom: 22px; }
+  .s-t-hero .s-kicker { display: none; }
+  .s-t-hero h1 { font-size: 29px; margin: 0 auto 10px; }
+  .s-t-hero p { font-size: 15px; line-height: 1.5; }
+  .s-toggle { margin-top: 16px; }
+  .s-plans .s-card:first-child { padding-top: 20px; }
+  .s-plans .s-card:first-child h2 { font-size: 22px; margin-top: 10px; }
+  .s-plans .s-card:first-child .s-sub { font-size: 14.5px; }
+  .s-plans .s-calc { margin-top: 14px; padding: 14px; }
+  .s-plans .s-calc label { margin-bottom: 6px; }
+  .s-plans .s-calc-row { margin-bottom: 10px; }
+}

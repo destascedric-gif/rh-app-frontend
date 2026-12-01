@@ -121,6 +121,8 @@ export default function Landing() {
           </ul>
           <div className="s-ctas">
             <Link className="s-btn" to="/setup/admin">Essayer gratuitement</Link>
+            {/* Téléphone seulement (1er déc. 2026) : les prix en un geste */}
+            <Link className="s-btn-ghost s-phone-only" to="/tarifs">Voir les tarifs</Link>
           </div>
           <div className="s-reassure">
             <span>Gratuit jusqu'à {PRICING.freeEmployees} salariés</span>
