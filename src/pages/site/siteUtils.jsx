@@ -35,6 +35,8 @@ export const Icon = {
   bag: (p) => <Svg {...p}><path d="M5 7h14l-1 14H6L5 7z" /><path d="M9 10V6a3 3 0 0 1 6 0v4" /></Svg>,
   sparkle: (p) => <Svg {...p}><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z" /><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z" /></Svg>,
   store: (p) => <Svg {...p}><path d="M4 10v10h16V10" /><path d="M2.5 6.5L4.5 3h15l2 3.5c0 1.9-1.6 3.5-3.5 3.5S14.5 8.4 14.5 6.5c0 1.9-1.6 3.5-3.5 3.5S7.5 8.4 7.5 6.5C7.5 8.4 6 10 4 10S.5 8.4 2.5 6.5z" /><path d="M10 20v-5h4v5" /></Svg>,
+  home: (p) => <Svg {...p}><path d="M3.5 10.5L12 3.5l8.5 7" /><path d="M5.5 9v11h13V9" /><path d="M10 20v-5.5h4V20" /></Svg>,
+  tag: (p) => <Svg {...p}><path d="M3 12.2V4.5A1.5 1.5 0 0 1 4.5 3h7.7l8.8 8.8-8.4 8.4L3 12.2z" /><circle cx="8" cy="8" r="1.6" /></Svg>,
   mail: (p) => <Svg {...p}><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3.5 6.5L12 13l8.5-6.5" /></Svg>,
   pin: (p) => <Svg {...p}><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></Svg>,
   instagram: (p) => <Svg {...p}><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" /></Svg>,

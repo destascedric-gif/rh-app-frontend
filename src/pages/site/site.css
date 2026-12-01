@@ -361,3 +361,57 @@
   .s-calc-count { min-width: 96px; }
   .s-ia-wide { grid-template-columns: 1fr; gap: 24px; }
 }
+
+/* Menu du téléphone (bouton à trois barres), 1er déc. 2026, demande de
+   Cédric : Accueil, Tarifs, Option IA, Contact, puis les deux boutons.
+   Visible seulement quand les liens de l'en-tête sont masqués (≤ 900 px). */
+.s-site { --s-head-h: 72px; }
+.s-site main [id] { scroll-margin-top: calc(var(--s-head-h) + 12px); }
+.s-burger { display: none; }
+.s-menu, .s-menu-backdrop { display: none; }
+@media (max-width: 900px) {
+  .s-burger {
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; flex-shrink: 0;
+    width: 42px; height: 42px; padding: 0; border: 1px solid var(--s-line); border-radius: 12px; background: #fff; cursor: pointer;
+  }
+  .s-burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--s-ink); transition: transform .2s, opacity .2s; }
+  .s-burger.is-open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .s-burger.is-open span:nth-child(2) { opacity: 0; }
+  .s-burger.is-open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+  .s-burger:focus-visible { outline: 3px solid rgba(52, 87, 213, 0.45); outline-offset: 2px; }
+  .s-menu-backdrop { display: block; position: fixed; inset: var(--s-head-h) 0 0 0; z-index: 18; background: rgba(26, 34, 56, 0.35); }
+  .s-menu {
+    display: block; position: fixed; top: var(--s-head-h); left: 0; right: 0; z-index: 19;
+    max-height: calc(100vh - var(--s-head-h)); max-height: calc(100dvh - var(--s-head-h)); overflow-y: auto;
+    /* Bleu nuit, comme le menu du logiciel (version choisie par Cédric) */
+    padding: 12px 20px 22px; background: var(--s-navy); border-radius: 0 0 24px 24px;
+    box-shadow: 0 24px 50px rgba(26, 34, 56, 0.3); animation: s-menu-in .18s ease-out;
+  }
+  .s-menu-link {
+    display: flex; align-items: center; gap: 14px; height: 58px; padding: 0 10px; border-radius: 14px;
+    font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 600; letter-spacing: -0.01em; color: #C3CAE0;
+  }
+  .s-menu-ico { width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.08); color: #C3CAE0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .s-menu-link.is-on { background: #2A3452; color: #fff; }
+  .s-menu-link.is-on .s-menu-ico { background: var(--s-blue); color: #fff; }
+  .s-menu-link:focus-visible { outline: 3px solid rgba(143, 166, 245, 0.6); outline-offset: -3px; }
+  .s-menu-acts { display: grid; gap: 10px; margin-top: 12px; padding-top: 16px; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+  .s-menu-acts .s-btn { box-shadow: none; }
+  .s-menu-acts .s-btn-ghost { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.25); }
+}
+@media (max-width: 640px) {
+  .s-site { --s-head-h: 62px; }
+  .s-head-r { gap: 10px; }
+}
+@media (max-width: 380px) {
+  /* Petits téléphones (360 px de large) : tout tient sur une ligne */
+  .s-header .s-wrap { padding-left: 16px; padding-right: 16px; }
+  .s-head { gap: 8px; }
+  .s-head-r { gap: 8px; }
+  .s-brand { font-size: 19px; gap: 8px; }
+  .s-head .s-logo { width: 30px !important; height: 30px !important; }
+  .s-head-r .s-btn { padding: 0 12px; font-size: 13px; }
+  .s-burger { width: 40px; height: 40px; }
+}
+@keyframes s-menu-in { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .s-menu { animation: none; } .s-burger span { transition: none; } }

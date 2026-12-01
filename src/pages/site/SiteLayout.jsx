@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import BrandMark from '../../components/BrandMark';
+import { Icon } from './siteUtils';
 import './site.css';
 
 // Cadre commun du site vitrine (accueil, tarifs, contact) : en-tête,
@@ -25,12 +26,46 @@ function homePathFor(user) {
   return '/mon-espace';
 }
 
+// Menu du téléphone (bouton à trois barres), demandé par Cédric le
+// 1er déc. 2026 : les prospects ouvrent le site depuis la carte de visite.
+const MOBILE_MENU = [
+  { to: '/', label: 'Accueil', icon: 'home', isOn: (p) => p === '/' },
+  { to: '/tarifs', label: 'Tarifs', icon: 'tag', isOn: (p, h) => p === '/tarifs' && h !== '#option-ia' },
+  { to: '/tarifs#option-ia', label: 'Option IA', icon: 'sparkle', isOn: (p, h) => p === '/tarifs' && h === '#option-ia' },
+  { to: '/contact', label: 'Contact', icon: 'mail', isOn: (p) => p === '/contact' },
+];
+
 export default function SiteLayout({ title, children }) {
   const { user } = useAuth();
   const { pathname, hash } = useLocation();
   const homePath = homePathFor(user);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => { if (title) document.title = title; }, [title]);
+
+  // Menu ouvert : la page derrière ne défile plus, Échap le referme
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false); };
+    const before = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = before;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  // Un choix dans le menu le referme. Si c'est la page déjà affichée
+  // (« Accueil » depuis le bas de l'accueil), on remonte quand même.
+  const pick = (to) => () => {
+    setMenuOpen(false);
+    const [path, anchor] = to.split('#');
+    if (path === pathname && (anchor ? `#${anchor}` : '') === hash) {
+      const el = anchor && document.getElementById(anchor);
+      if (el) el.scrollIntoView(); else window.scrollTo(0, 0);
+    }
+  };
 
   // Lien vers une ancre (« /#fonctions ») depuis une autre page : on
   // descend jusqu'à elle une fois la page affichée ; sinon, haut de page.
@@ -62,9 +97,47 @@ export default function SiteLayout({ title, children }) {
                   <Link className="s-btn" to="/setup/admin">Essayer gratuitement</Link>
                 </>
               )}
+            <button
+              type="button"
+              className={`s-burger${menuOpen ? ' is-open' : ''}`}
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+              aria-expanded={menuOpen}
+              aria-controls="s-menu"
+            >
+              <span /><span /><span />
+            </button>
           </div>
         </div>
       </header>
+
+      {menuOpen && (
+        <>
+          <div className="s-menu-backdrop" onClick={() => setMenuOpen(false)} />
+          <nav className="s-menu" id="s-menu" aria-label="Menu">
+            {MOBILE_MENU.map(({ to, label, icon, isOn }) => {
+              const I = Icon[icon];
+              return (
+                <Link key={to} to={to} onClick={pick(to)}
+                  className={`s-menu-link${isOn(pathname, hash) ? ' is-on' : ''}`}
+                  aria-current={isOn(pathname, hash) ? 'page' : undefined}>
+                  <span className="s-menu-ico"><I size={20} /></span>{label}
+                </Link>
+              );
+            })}
+            <div className="s-menu-acts">
+              {homePath
+                ? <Link className="s-btn s-btn--full" to={homePath} onClick={pick(homePath)}>Mon espace</Link>
+                : (
+                  <>
+                    <Link className="s-btn s-btn--full" to="/setup/admin" onClick={pick('/setup/admin')}>Essayer gratuitement</Link>
+                    <Link className="s-btn-ghost" to="/login" onClick={pick('/login')}>Se connecter</Link>
+                  </>
+                )}
+            </div>
+          </nav>
+        </>
+      )}
 
       <main>{children}</main>
 
