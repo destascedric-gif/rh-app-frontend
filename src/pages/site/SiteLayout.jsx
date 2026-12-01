@@ -125,16 +125,14 @@ export default function SiteLayout({ title, children }) {
                 </Link>
               );
             })}
-            <div className="s-menu-acts">
-              {homePath
-                ? <Link className="s-btn s-btn--full" to={homePath} onClick={pick(homePath)}>Mon espace</Link>
-                : (
-                  <>
-                    <Link className="s-btn s-btn--full" to="/setup/admin" onClick={pick('/setup/admin')}>Essayer gratuitement</Link>
-                    <Link className="s-btn-ghost" to="/login" onClick={pick('/login')}>Se connecter</Link>
-                  </>
-                )}
-            </div>
+            {/* « Essayer gratuitement » (ou « Mon espace ») est déjà dans
+                l'en-tête : le menu ne garde que « Se connecter » (Cédric,
+                1er déc. 2026). */}
+            {!homePath && (
+              <div className="s-menu-acts">
+                <Link className="s-btn-ghost" to="/login" onClick={pick('/login')}>Se connecter</Link>
+              </div>
+            )}
           </nav>
         </>
       )}
