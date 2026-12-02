@@ -15,6 +15,7 @@ import AssignTemplateModal from '../components/schedule/AssignTemplateModal';
 import WeekTemplatesMenu from '../components/schedule/WeekTemplatesMenu';
 import ApplyWeekTemplateModal from '../components/schedule/ApplyWeekTemplateModal';
 import AiPlanningModal from '../components/schedule/AiPlanningModal';
+import SchedulePdfModal, { DownloadIcon } from '../components/schedule/SchedulePdfModal';
 import SaveWeekTemplateModal from '../components/schedule/SaveWeekTemplateModal';
 import ClearWeekModal from '../components/schedule/ClearWeekModal';
 import { getWeekTemplates, applyWeekTemplate } from '../api/weekTemplates';
@@ -83,6 +84,10 @@ export default function AdminSchedule() {
   const [aiNotice, setAiNotice] = useState('');
   // Bouton seulement pour les entreprises qui ont accès à l'IA (démo, SAS LLDB au départ)
   const [aiEnabled, setAiEnabled] = useState(false);
+  // PDF du planning d'un mois (2 déc. 2026) : bouton réservé aux entreprises
+  // qui y ont accès (démo, SAS LLDB au départ), sur ordinateur seulement
+  const [pdfEnabled, setPdfEnabled] = useState(false);
+  const [pdfOpen, setPdfOpen] = useState(false);
 
   useEffect(() => {
     getWeekTemplates(token).then(setWeekTemplates).catch(console.error);
@@ -109,6 +114,7 @@ export default function AdminSchedule() {
       setOpenDays(s.open_days);
       setPentecostWorked(Boolean(s.pentecost_monday_worked));
       setAiEnabled(Boolean(s.ai_planning_enabled));
+      setPdfEnabled(Boolean(s.planning_pdf_enabled));
     }).catch(console.error);
     getShiftTemplates(token).then(setTemplates).catch(console.error);
   }, [token]);
@@ -290,6 +296,11 @@ export default function AdminSchedule() {
                 <span className="ai-spark" aria-hidden="true">✦</span> Générer avec l'IA
               </button>
             )}
+            {pdfEnabled && (
+              <button className="btn-secondary" onClick={() => setPdfOpen(true)}>
+                <DownloadIcon />PDF du mois
+              </button>
+            )}
             <button className="btn-secondary" onClick={() => setMeetingModal({ date: defaultMeetingDate() })}>+ Réunion</button>
             <button className="btn-primary" onClick={() => setModal({})}>+ Nouveau créneau</button>
           </>
@@ -459,6 +470,16 @@ export default function AdminSchedule() {
             setMonthDate(new Date(period.year, period.month - 1, 1));
             loadShifts();
           }}
+        />
+      )}
+
+      {pdfOpen && !isPhone && (
+        <SchedulePdfModal
+          // Mois affiché, ou celui du jeudi de la semaine affichée
+          initialMonth={view === 'month' ? monthDate : new Date(weekDays[3])}
+          employees={employees}
+          filteredIds={filteredIds}
+          onClose={() => setPdfOpen(false)}
         />
       )}
 
