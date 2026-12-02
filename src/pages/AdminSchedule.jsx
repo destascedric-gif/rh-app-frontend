@@ -84,9 +84,8 @@ export default function AdminSchedule() {
   const [aiNotice, setAiNotice] = useState('');
   // Bouton seulement pour les entreprises qui ont accès à l'IA (démo, SAS LLDB au départ)
   const [aiEnabled, setAiEnabled] = useState(false);
-  // PDF du planning d'un mois (2 déc. 2026) : bouton réservé aux entreprises
-  // qui y ont accès (démo, SAS LLDB au départ), sur ordinateur seulement
-  const [pdfEnabled, setPdfEnabled] = useState(false);
+  // PDF du planning d'un mois (2 déc. 2026) : toutes les entreprises, sur
+  // ordinateur seulement
   const [pdfOpen, setPdfOpen] = useState(false);
 
   useEffect(() => {
@@ -114,7 +113,6 @@ export default function AdminSchedule() {
       setOpenDays(s.open_days);
       setPentecostWorked(Boolean(s.pentecost_monday_worked));
       setAiEnabled(Boolean(s.ai_planning_enabled));
-      setPdfEnabled(Boolean(s.planning_pdf_enabled));
     }).catch(console.error);
     getShiftTemplates(token).then(setTemplates).catch(console.error);
   }, [token]);
@@ -296,11 +294,9 @@ export default function AdminSchedule() {
                 <span className="ai-spark" aria-hidden="true">✦</span> Générer avec l'IA
               </button>
             )}
-            {pdfEnabled && (
-              <button className="btn-secondary" onClick={() => setPdfOpen(true)}>
-                <DownloadIcon />PDF du mois
-              </button>
-            )}
+            <button className="btn-secondary" onClick={() => setPdfOpen(true)}>
+              <DownloadIcon />PDF du mois
+            </button>
             <button className="btn-secondary" onClick={() => setMeetingModal({ date: defaultMeetingDate() })}>+ Réunion</button>
             <button className="btn-primary" onClick={() => setModal({})}>+ Nouveau créneau</button>
           </>
