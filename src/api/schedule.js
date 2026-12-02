@@ -23,6 +23,22 @@ export const getTeamSchedule  = (start, end, token) =>
 export const getAdminSchedule = (start, end, userId, token) =>
   req('GET', `/schedule/admin?start=${start}&end=${end}${userId ? `&userId=${userId}` : ''}`, token);
 
+// PDF du planning d'un mois (2 déc. 2026) : renvoie le fichier (Blob).
+// layout : 'ensemble' | 'semaines' ; period : 'semaines' (semaines complètes) | 'mois'
+export const downloadSchedulePdf = async ({ month, layout, period, userIds = [] }, token) => {
+  const params = new URLSearchParams({ month, layout, period });
+  if (userIds.length > 0) params.set('userIds', userIds.join(','));
+  const res = await fetch(`${API}/schedule/admin/pdf?${params}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    let message = 'Erreur serveur';
+    try { message = (await res.json()).message || message; } catch { /* réponse sans message */ }
+    throw new Error(message);
+  }
+  return res.blob();
+};
+
 export const createShift = (data, token)      => req('POST',   '/schedule',      token, data);
 export const updateShift = (id, data, token)  => req('PUT',    `/schedule/${id}`, token, data);
 export const deleteShift = (id, token)        => req('DELETE', `/schedule/${id}`, token);

@@ -3441,6 +3441,26 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .wt-sum b { color: var(--text); }
 .wt-ok { margin-right: 6px; font-weight: 700; color: var(--success); }
 
+/* PDF du planning d'un mois (2 déc. 2026) : fenêtre d'export (SchedulePdfModal) */
+.pdfx-icon { margin-right: 6px; vertical-align: -2px; }
+.pdfx-modal { max-width: 640px; }
+.pdfx-month { display: flex; align-items: center; gap: 8px; margin: -6px 0 16px; font-size: 13.5px; color: var(--text-muted); }
+.pdfx-month b { min-width: 118px; text-align: center; font-size: 14.5px; color: var(--text); }
+.pdfx-arrow { padding: 3px 9px; font-size: 14px; line-height: 1.2; }
+.pdfx-label { margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+.pdfx-layouts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.pdfx-layout {
+  position: relative; display: flex; gap: 12px; align-items: center;
+  padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px;
+  font-size: 13px; line-height: 1.4; color: var(--text-muted); cursor: pointer;
+}
+.pdfx-layout b { display: block; margin-bottom: 2px; font-size: 13.5px; color: var(--text); }
+.pdfx-layout input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.pdfx-layout:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.pdfx-layout--on { border-color: var(--primary); background: var(--primary-light); }
+.pdfx-thumb { flex-shrink: 0; width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; }
+.pdfx-thumb img { max-width: 84px; max-height: 84px; border: 1px solid var(--border); border-radius: 3px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+
 .wt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .wt-list-item { padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-card); }
 .wt-list-item .wt-prev { margin: 12px 0 0; }
