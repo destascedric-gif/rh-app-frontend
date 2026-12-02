@@ -13,11 +13,14 @@ import TopbarContext from './context/TopbarContext'
 import NotificationBell from './components/NotificationBell'
 import BrandMark from './components/BrandMark'
 import { normalizePrimaryColor } from './utils/brandColor'
+import usePayrollEnabled from './utils/usePayrollEnabled'
 
 export default function Layout({ children }) {
   const navigate  = useNavigate()
   const location  = useLocation()
   const { user, token, logout, isAdmin } = useAuth()
+  // Paie sur demande (2 déc. 2026) : menu « Paie » seulement si Cédric l'a activée
+  const payrollEnabled = usePayrollEnabled()
   const [menuOpen, setMenuOpen] = useState(false)
   const mainRef = useRef(null)
   // Emplacements de la barre du haut, remplis par les pages (PageHeader)
@@ -63,7 +66,9 @@ export default function Layout({ children }) {
             <button className={isActive('/dashboard')} onClick={() => go('/dashboard')}><DashboardIcon /> Tableau de bord</button>
             <button className={isActive('/admin/schedule')} onClick={() => go('/admin/schedule')}><ScheduleIcon /> Planning</button>
             <button className={isActive('/admin/leaves')} onClick={() => go('/admin/leaves')}><LeavesIcon /> Congés et absences</button>
-            <button className={isActive('/admin/payroll')} onClick={() => go('/admin/payroll')}><PayrollIcon /> Paie</button>
+            {payrollEnabled && (
+              <button className={isActive('/admin/payroll')} onClick={() => go('/admin/payroll')}><PayrollIcon /> Paie</button>
+            )}
             <button className={isActive('/employees')} onClick={() => go('/employees')}><EmployeesIcon /> Équipe</button>
           </>
         ) : (

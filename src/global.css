@@ -1932,6 +1932,8 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
   gap: 14px;
   margin-bottom: 18px;
 }
+/* Récap mensuel sans la paie (paie sur demande) : 2 cases au lieu de 3 */
+.timesheet-summary--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .summary-card {
   background: var(--bg-card);

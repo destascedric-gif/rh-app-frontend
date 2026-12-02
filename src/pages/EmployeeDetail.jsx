@@ -9,6 +9,7 @@ import DocumentsTab from '../components/tabs/DocumentsTab';
 import TimesheetTab from '../components/tabs/TimesheetTab';
 import MonthlySummaryTab from '../components/tabs/MonthlySummaryTab';
 import PageHeader from '../components/PageHeader';
+import usePayrollEnabled from '../utils/usePayrollEnabled';
 
 const TABS = [
   { key: 'resume',    label: 'Résumé général' },
@@ -31,6 +32,9 @@ export default function EmployeeDetail() {
   const { id }    = useParams();
   const { token } = useAuth();
   const navigate  = useNavigate();
+  // Paie sur demande (2 déc. 2026) : onglet « Bulletins de paie » seulement si activée
+  const payrollEnabled = usePayrollEnabled();
+  const tabs = TABS.filter((t) => t.key !== 'payslips' || payrollEnabled);
 
   const [employee, setEmployee] = useState(null);
   const [activeTab, setActiveTab] = useState('resume');
@@ -150,7 +154,7 @@ export default function EmployeeDetail() {
 
       {/* Onglets */}
       <div className="tabs">
-        {TABS.map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab.key}
             className={`tab-btn ${activeTab === tab.key ? 'active' : ''}`}
@@ -165,7 +169,7 @@ export default function EmployeeDetail() {
       <div className="tab-content">
         {activeTab === 'resume'    && <ResumeTab    employee={employee} formatDate={formatDate} />}
         {activeTab === 'summary'   && <MonthlySummaryTab employeeId={id} />}
-        {activeTab === 'payslips'  && <PayslipsTab  employeeId={id} />}
+        {activeTab === 'payslips'  && payrollEnabled && <PayslipsTab  employeeId={id} />}
         {activeTab === 'documents' && <DocumentsTab employeeId={id} />}
         {activeTab === 'timesheet' && <TimesheetTab employeeId={id} />}
       </div>

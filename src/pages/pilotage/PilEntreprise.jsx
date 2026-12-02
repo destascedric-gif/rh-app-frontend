@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { getOwnerCompany, setOwnerCompanyAi } from '../../api/owner';
+import { getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyPayroll } from '../../api/owner';
 import { PageHead, CardHead, Chart, JournalCard, PlanPill, Icon } from './PilotageUi';
 import { fmtDate, fmtEuro, fmtMonth, activityLabel, plural, isStale } from './pilotageUtils';
 
@@ -17,6 +17,8 @@ export default function PilEntreprise() {
   const [error, setError] = useState('');
   const [aiSaving, setAiSaving] = useState(false);
   const [aiError, setAiError] = useState('');
+  const [payrollSaving, setPayrollSaving] = useState(false);
+  const [payrollError, setPayrollError] = useState('');
   const [showTop, setShowTop] = useState(false);
 
   useEffect(() => {
@@ -41,6 +43,27 @@ export default function PilEntreprise() {
       setAiError(err.message);
     } finally {
       setAiSaving(false);
+    }
+  };
+
+  // Interrupteur « Paie » (2 déc. 2026) : la paie est cachée par défaut ;
+  // Cédric l’active après avoir prévenu le gérant que les bulletins sont
+  // indicatifs. Couper n’efface aucun bulletin.
+  const togglePayroll = async () => {
+    const on = data.company.payroll_enabled;
+    const question = on
+      ? `Couper la paie pour ${data.company.name} ? Le menu « Paie » et les bulletins disparaîtront de son logiciel (rien n’est effacé).`
+      : `Activer la paie pour ${data.company.name} ? As-tu bien prévenu le gérant que les bulletins sont indicatifs (pas de vraies fiches de paie) ?`;
+    if (!window.confirm(question)) return;
+    setPayrollSaving(true);
+    setPayrollError('');
+    try {
+      const r = await setOwnerCompanyPayroll(id, !on, token);
+      setData((d) => ({ ...d, company: { ...d.company, ...r } }));
+    } catch (err) {
+      setPayrollError(err.message);
+    } finally {
+      setPayrollSaving(false);
     }
   };
 
@@ -90,6 +113,19 @@ export default function PilEntreprise() {
             {aiLabel}
           </button>
           {aiError && <p className="pil-ai-error">{aiError}</p>}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(c.payroll_enabled)}
+            className={`pil-switch${c.payroll_enabled ? ' on' : ''}`}
+            disabled={payrollSaving}
+            onClick={togglePayroll}
+            title={c.payroll_enabled ? 'Couper la paie' : 'Activer la paie : le menu « Paie » apparaît dans son logiciel'}
+          >
+            <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
+            {c.payroll_enabled ? 'Paie activée' : 'Paie désactivée'}
+          </button>
+          {payrollError && <p className="pil-ai-error">{payrollError}</p>}
         </div>
       </header>
 

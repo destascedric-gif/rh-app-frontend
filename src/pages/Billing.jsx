@@ -147,7 +147,12 @@ export default function Billing() {
           <div className="abo-box-head">
             <div className="billing-label">Mon abonnement</div>
             <MorePopover label="Ce qui est inclus">
-              <ul className="abo-pop-list">{INCLUDED.map((x) => <li key={x}>{x}</li>)}</ul>
+              <ul className="abo-pop-list">
+                {INCLUDED.map((x) => (
+                  // Paie sur demande (2 déc. 2026)
+                  <li key={x}>{x === 'Bulletins indicatifs' && !billing.payrollEnabled ? 'Bulletins indicatifs (sur demande)' : x}</li>
+                ))}
+              </ul>
               <p className="abo-pop-note">
                 {p.freeEmployees} salariés offerts, puis {euros(p.pricePerEmployee)} HT par salarié · {euros(p.monthlyCap)} HT
                 par mois au maximum · sans engagement · le gérant n'est pas compté · {EDITOR.vatMention}.
