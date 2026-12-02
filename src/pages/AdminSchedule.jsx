@@ -294,8 +294,9 @@ export default function AdminSchedule() {
                 <span className="ai-spark" aria-hidden="true">✦</span> Générer avec l'IA
               </button>
             )}
-            <button className="btn-secondary" onClick={() => setPdfOpen(true)}>
-              <DownloadIcon />PDF du mois
+            {/* Libellé court « PDF » (choix de Cédric, 2 déc. 2026) */}
+            <button className="btn-secondary" onClick={() => setPdfOpen(true)} title="Télécharger le planning d'un mois en PDF">
+              <DownloadIcon />PDF
             </button>
             <button className="btn-secondary" onClick={() => setMeetingModal({ date: defaultMeetingDate() })}>+ Réunion</button>
             <button className="btn-primary" onClick={() => setModal({})}>+ Nouveau créneau</button>
