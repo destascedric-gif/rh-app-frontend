@@ -51,7 +51,7 @@ const FAQ = [
   },
   {
     q: 'Les bulletins de paie sont-ils officiels ?',
-    a: "Non. Orgaly prépare des bulletins indicatifs pour vous faire gagner du temps, mais ce n'est pas un logiciel de paie certifié : faites-les vérifier par votre expert-comptable.",
+    a: "Non. Sur demande, Orgaly prépare des bulletins indicatifs pour vous faire gagner du temps, mais ce n'est pas un logiciel de paie certifié : faites-les vérifier par votre expert-comptable.",
   },
   {
     q: 'Que deviennent mes données ?',
@@ -236,7 +236,7 @@ export default function Landing() {
             <ul>
               <li>Heures supplémentaires et complémentaires</li>
               <li>Récapitulatif du mois par salarié</li>
-              <li>Bulletins indicatifs en PDF</li>
+              <li>Bulletins indicatifs en PDF, sur demande</li>
             </ul>
           </div>
           <div className="s-stage">
