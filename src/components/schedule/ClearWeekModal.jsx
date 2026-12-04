@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { clearWeek } from '../../api/weekTemplates';
 import { addDaysISO, countText } from './weekTemplateUtils';
+import { dayNum } from '../../utils/frDate';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -23,7 +24,7 @@ export default function ClearWeekModal({ weekStart, employees, allCount, shifts,
 
   const a = new Date(`${weekStart}T12:00:00`);
   const b = new Date(`${end}T12:00:00`);
-  const period = `semaine du ${a.getDate()}${a.getMonth() === b.getMonth() ? '' : ` ${MONTHS[a.getMonth()]}`} au ${b.getDate()} ${MONTHS[b.getMonth()]}`;
+  const period = `semaine du ${dayNum(a.getDate())}${a.getMonth() === b.getMonth() ? '' : ` ${MONTHS[a.getMonth()]}`} au ${dayNum(b.getDate())} ${MONTHS[b.getMonth()]}`;
 
   const confirm = async () => {
     setSaving(true);

@@ -4,7 +4,8 @@ import { getMySchedule, getTeamSchedule } from '../api/schedule';
 import { getMeetings } from '../api/meetings';
 import { getSettings } from '../api/settings';
 import { meetingExtraMinutes } from '../components/schedule/meetingUtils';
-import WeekView, { getWeekDays, toISO } from '../components/schedule/WeekView';
+import WeekView from '../components/schedule/WeekView';
+import { getWeekDays, toISO } from '../components/schedule/weekDays';
 import MonthView from '../components/schedule/MonthView';
 import ScheduleLegend from '../components/schedule/ScheduleLegend';
 import { getShiftTemplates } from '../api/shiftTemplates';
@@ -40,7 +41,8 @@ export default function MySchedule() {
   const [countMeetings, setCountMeetings] = useState(false);
   const [openDays, setOpenDays] = useState(null);
   const [pentecostWorked, setPentecostWorked] = useState(false);
-  const [loading,   setLoading]   = useState(true);
+  // « Chargement… » tant que la période affichée n'est pas celle reçue
+  const [loadedKey, setLoadedKey] = useState(null);
   const [templates, setTemplates] = useState([]);
   // Onglet « Toute l'équipe » : seulement si le gérant partage le planning
   const [teamVisible, setTeamVisible] = useState(false);
@@ -92,17 +94,22 @@ export default function MySchedule() {
     return { start: toISO(new Date(y, m, 1)), end: toISO(new Date(y, m + 1, 0)) };
   }, [shownView, monday, monthDate]);
 
+  const range = getDateRange();
+  const loading = loadedKey !== `${showTeam ? 'team' : 'me'}|${range.start}|${range.end}`;
+
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
     const { start, end } = getDateRange();
     const schedule = showTeam ? getTeamSchedule(start, end, token) : getMySchedule(start, end, token);
     Promise.all([schedule, getMeetings(start, end, token)])
       .then(([sched, meets]) => {
+        if (cancelled) return;
         if (showTeam) setTeam(sched);
         else setShifts(sched);
         setMeetings(meets);
       })
       .catch((err) => {
+        if (cancelled) return;
         // Le gérant a cessé de partager le planning entre-temps : retour à « Moi »
         if (showTeam) {
           setTeamNotice(err.message);
@@ -112,7 +119,8 @@ export default function MySchedule() {
           console.error(err);
         }
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (!cancelled) setLoadedKey(`${showTeam ? 'team' : 'me'}|${start}|${end}`); });
+    return () => { cancelled = true; };
   }, [getDateRange, showTeam, token]);
 
   const prevWeek  = () => setMonday(d => { const n = new Date(d); n.setDate(n.getDate()-7); return n; });

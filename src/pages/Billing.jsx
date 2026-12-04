@@ -4,12 +4,13 @@ import { useAuth } from '../context/AuthContext';
 import { getBilling, requestAiOption, startCheckout, openPortal } from '../api/billing';
 import { EDITOR } from '../legal/legalInfo';
 import PageHeader from '../components/PageHeader';
+import { frDate } from '../utils/frDate';
 
 // 11,7 → « 11,70 € » ; 79 → « 79 € »
 const euros = (n) => n.toLocaleString('fr-FR', {
   style: 'currency', currency: 'EUR', minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
 });
-const date  = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+const date  = (d) => frDate(d, { day: 'numeric', month: 'long', year: 'numeric' });
 const plural = (n, word) => `${n} ${word}${n > 1 ? 's' : ''}`;
 
 const INCLUDED = [
@@ -147,7 +148,12 @@ export default function Billing() {
           <div className="abo-box-head">
             <div className="billing-label">Mon abonnement</div>
             <MorePopover label="Ce qui est inclus">
-              <ul className="abo-pop-list">{INCLUDED.map((x) => <li key={x}>{x}</li>)}</ul>
+              <ul className="abo-pop-list">
+                {INCLUDED.map((x) => (
+                  // Paie sur demande (2 déc. 2026)
+                  <li key={x}>{x === 'Bulletins indicatifs' && !billing.payrollEnabled ? 'Bulletins indicatifs (sur demande)' : x}</li>
+                ))}
+              </ul>
               <p className="abo-pop-note">
                 {p.freeEmployees} salariés offerts, puis {euros(p.pricePerEmployee)} HT par salarié · {euros(p.monthlyCap)} HT
                 par mois au maximum · sans engagement · le gérant n'est pas compté · {EDITOR.vatMention}.
@@ -243,7 +249,9 @@ export default function Billing() {
           </div>
           <p className="abo-sub">Le planning du mois préparé en quelques minutes · {limit} par mois.</p>
 
-          <div className="abo-box-foot">
+          {/* Option active : le compteur suit le texte, sans trou au-dessus
+              (« espace vide » corrigé le 4 déc. 2026) */}
+          <div className={`abo-box-foot${billing.aiPlanningEnabled ? ' abo-box-foot--usage' : ''}`}>
             {billing.aiPlanningEnabled ? (
               // Option active : le compteur du mois remplace le bouton
               <div className="abo-usage">

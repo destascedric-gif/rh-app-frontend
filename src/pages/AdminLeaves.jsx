@@ -4,8 +4,9 @@ import { getAllRequests, reviewRequest, getAllBalances } from '../api/leaves';
 import LeaveStatusBadge from '../components/leaves/LeaveStatusBadge';
 import PageHeader from '../components/PageHeader';
 import { notifyRequestsChanged } from '../utils/notifications';
+import { frDate } from '../utils/frDate';
 
-const shortDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const shortDate = (d) => frDate(d, { day: 'numeric', month: 'short' });
 const formatDate = (d) => new Date(d).toLocaleDateString('fr-FR');
 const days = (n) => `${Number(n)} j`;
 const period = (r) => (r.start_date === r.end_date

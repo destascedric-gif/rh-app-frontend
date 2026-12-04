@@ -16,13 +16,16 @@ export default function MonthlySummaryTab({ employeeId }) {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year,  setYear]  = useState(now.getFullYear());
   const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // « Chargement… » tant que le mois choisi n'est pas celui reçu
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = loadedKey !== `${employeeId}|${year}-${month}`;
 
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
     getMonthlySummary(employeeId, { month, year }, token)
-      .then(setSummary)
-      .finally(() => setLoading(false));
+      .then((data) => { if (!cancelled) setSummary(data); })
+      .finally(() => { if (!cancelled) setLoadedKey(`${employeeId}|${year}-${month}`); });
+    return () => { cancelled = true; };
   }, [employeeId, month, year, token]);
 
   const years = Array.from({ length: 3 }, (_, i) => now.getFullYear() - i);
@@ -42,7 +45,8 @@ export default function MonthlySummaryTab({ employeeId }) {
         <p className="tab-loading">Chargement…</p>
       ) : (
         <>
-          <div className="timesheet-summary">
+          {/* Paie sur demande (2 déc. 2026) : sans la paie, ni net ni bulletin */}
+          <div className={`timesheet-summary${summary.payrollEnabled ? '' : ' timesheet-summary--2'}`}>
             <div className="summary-card">
               <div className="summary-value">{frDecimal(summary.totalHours)} h</div>
               <div className="summary-label">Heures travaillées</div>
@@ -51,12 +55,14 @@ export default function MonthlySummaryTab({ employeeId }) {
               <div className="summary-value">{summary.daysWorked}</div>
               <div className="summary-label">Jours travaillés</div>
             </div>
-            <div className="summary-card">
-              <div className="summary-value">
-                {summary.payslip ? `${Number(summary.payslip.net_amount).toLocaleString('fr-FR')} €` : '—'}
+            {summary.payrollEnabled && (
+              <div className="summary-card">
+                <div className="summary-value">
+                  {summary.payslip ? `${Number(summary.payslip.net_amount).toLocaleString('fr-FR')} €` : '—'}
+                </div>
+                <div className="summary-label">Net du mois</div>
               </div>
-              <div className="summary-label">Net du mois</div>
-            </div>
+            )}
           </div>
 
           <section className="info-section">
@@ -75,6 +81,7 @@ export default function MonthlySummaryTab({ employeeId }) {
             )}
           </section>
 
+          {summary.payrollEnabled && (
           <section className="info-section">
             <h2>Bulletin de paie</h2>
             {summary.payslip ? (
@@ -92,6 +99,7 @@ export default function MonthlySummaryTab({ employeeId }) {
               <p className="empty-state">Aucun bulletin généré pour cette période.</p>
             )}
           </section>
+          )}
         </>
       )}
     </div>

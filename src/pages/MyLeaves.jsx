@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getMyBalance, getMyRequests, markAllRead, getNotifications } from '../api/leaves';
 import LeaveBalanceCard  from '../components/leaves/LeaveBalanceCard';
@@ -21,7 +21,7 @@ export default function MyLeaves() {
   const [loading,       setLoading]       = useState(true);
   const [balanceWarning, setBalanceWarning] = useState(null); // { available, requested }
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const [bal, reqs, notifs] = await Promise.all([
         getMyBalance(token),
@@ -34,9 +34,9 @@ export default function MyLeaves() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [token]);
 
-  useEffect(() => { load(); }, [token]);
+  useEffect(() => { load(); }, [load]);
 
   const handleSuccess = async (data) => {
     setShowForm(false);

@@ -7,6 +7,7 @@ import {
 } from '../../api/aiPlanning';
 import { NEUTRAL_SHIFT_COLOR } from './shiftColor';
 import { WEEKDAY_LABELS, addDaysISO, shortTime, colorOfSlot } from './weekTemplateUtils';
+import { dayNum } from '../../utils/frDate';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 const monthText = ({ year, month }) => `${MONTHS[month - 1]} ${year}`;
@@ -89,7 +90,9 @@ function ProposalWeek({ weekStart, people, slotAt, existingAt, shiftTemplates, i
 export default function AiPlanningModal({ initialMonth, employees, shiftTemplates, onClose, onDone }) {
   const { token } = useAuth();
   const [period, setPeriod] = useState(initialMonth);
-  const [facts, setFacts] = useState(null);
+  // Faits du mois choisi ; ceux d'un autre mois ne s'affichent pas pendant le chargement
+  const [loadedFacts, setLoadedFacts] = useState({ key: '', data: null });
+  const facts = loadedFacts.key === `${period.year}-${period.month}` ? loadedFacts.data : null;
   const [mode, setMode] = useState('empty');
   const [requests, setRequests] = useState('');
   const [step, setStep] = useState('prepare'); // 'prepare' | 'loading' | 'proposal'
@@ -107,8 +110,10 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
   }, [token]);
 
   const loadFacts = useCallback(() => {
-    setFacts(null);
-    getAiPlanningFacts(period.year, period.month, token).then(setFacts).catch((err) => setError(err.message));
+    const key = `${period.year}-${period.month}`;
+    getAiPlanningFacts(period.year, period.month, token)
+      .then((data) => setLoadedFacts({ key, data }))
+      .catch((err) => setError(err.message));
   }, [period, token]);
   useEffect(() => { loadFacts(); }, [loadFacts]);
 
@@ -185,8 +190,8 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
             </div>
             {facts && (
               <p className="wt-sub">
-                Semaines entières du lundi {Number(facts.range.start.slice(8))} {MONTHS[Number(facts.range.start.slice(5, 7)) - 1]}
-                {' '}au dimanche {Number(facts.range.end.slice(8))} {MONTHS[Number(facts.range.end.slice(5, 7)) - 1]}.
+                Semaines entières du lundi {dayNum(facts.range.start.slice(8))} {MONTHS[Number(facts.range.start.slice(5, 7)) - 1]}
+                {' '}au dimanche {dayNum(facts.range.end.slice(8))} {MONTHS[Number(facts.range.end.slice(5, 7)) - 1]}.
                 {' '}L'IA s'inspire des habitudes de votre équipe ; rien n'est enregistré avant votre accord.
               </p>
             )}

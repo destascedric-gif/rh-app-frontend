@@ -4,8 +4,9 @@ import { getPlanningPeople } from '../../api/employees';
 import { updateWeekTemplate, deleteWeekTemplate } from '../../api/weekTemplates';
 import WeekTemplatePreview, { WeekLoadIcon } from './WeekTemplatePreview';
 import { summarize, countText, isActive } from './weekTemplateUtils';
+import { frDate } from '../../utils/frDate';
 
-const dateText = (iso) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const dateText = (iso) => frDate(iso, { day: 'numeric', month: 'short', year: 'numeric' });
 
 // Paramètres → Semaines types (11 nov. 2026) : liste, aperçu, renommer,
 // supprimer. On crée ou modifie une semaine type depuis le Planning

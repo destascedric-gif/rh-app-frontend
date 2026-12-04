@@ -1,5 +1,5 @@
 import { useState, useRef, useLayoutEffect } from 'react';
-import { toISO } from './WeekView';
+import { toISO } from './weekDays';
 import DayDetail from './DayDetail';
 import { sortDayShifts, defaultSelectedDay, DETAIL_DAY_NAMES, DETAIL_MONTH_NAMES } from './dayDetailUtils';
 import { shiftColorVar } from './shiftColor';
@@ -7,6 +7,7 @@ import MeetingTag, { MeetingIcon } from './MeetingTag';
 import { meetingsOn } from './meetingUtils';
 import { holidayName } from '../../utils/holidays';
 import { isClosedDay, DEFAULT_OPEN_DAYS } from '../../utils/openDays';
+import { dayNum } from '../../utils/frDate';
 
 const DAY_LABELS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const TYPE_LABELS = { travail: 'Travail', conge: 'Congé', repos: 'Repos', absence: 'Absence', absent: 'Absent' };
@@ -42,7 +43,7 @@ const getMonthCells = (year, month) => {
   return cells;
 };
 
-const dayLabel = (d) => `${DETAIL_DAY_NAMES[d.getDay()].toLowerCase()} ${d.getDate()} ${DETAIL_MONTH_NAMES[d.getMonth()]}`;
+const dayLabel = (d) => `${DETAIL_DAY_NAMES[d.getDay()].toLowerCase()} ${dayNum(d.getDate())} ${DETAIL_MONTH_NAMES[d.getMonth()]}`;
 
 // ── Mois qui tient dans l'écran (11 nov. 2026) ──
 // Demande de Cédric : sur son ordinateur, le mois débordait toujours en bas

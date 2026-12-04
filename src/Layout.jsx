@@ -13,12 +13,19 @@ import TopbarContext from './context/TopbarContext'
 import NotificationBell from './components/NotificationBell'
 import BrandMark from './components/BrandMark'
 import { normalizePrimaryColor } from './utils/brandColor'
+import usePayrollEnabled from './utils/usePayrollEnabled'
 
 export default function Layout({ children }) {
   const navigate  = useNavigate()
   const location  = useLocation()
   const { user, token, logout, isAdmin } = useAuth()
-  const [menuOpen, setMenuOpen] = useState(false)
+  // Paie sur demande (2 déc. 2026) : menu « Paie » seulement si Cédric l'a activée
+  const payrollEnabled = usePayrollEnabled()
+  // Menu mobile ouvert pour la page affichée : il se referme tout seul quand
+  // on change de page (sans effet qui remet l'état à zéro après coup)
+  const [menuPath, setMenuPath] = useState(null)
+  const menuOpen = menuPath === location.pathname
+  const setMenuOpen = (open) => setMenuPath(open ? location.pathname : null)
   const mainRef = useRef(null)
   // Emplacements de la barre du haut, remplis par les pages (PageHeader)
   const [titleSlot, setTitleSlot] = useState(null)
@@ -34,9 +41,6 @@ export default function Layout({ children }) {
       })
       .catch(() => {})
   }, [token])
-
-  // Referme le menu mobile à chaque changement de page
-  useEffect(() => { setMenuOpen(false) }, [location.pathname])
 
   const handleLogout = () => { logout(); navigate('/login'); }
 
@@ -63,7 +67,9 @@ export default function Layout({ children }) {
             <button className={isActive('/dashboard')} onClick={() => go('/dashboard')}><DashboardIcon /> Tableau de bord</button>
             <button className={isActive('/admin/schedule')} onClick={() => go('/admin/schedule')}><ScheduleIcon /> Planning</button>
             <button className={isActive('/admin/leaves')} onClick={() => go('/admin/leaves')}><LeavesIcon /> Congés et absences</button>
-            <button className={isActive('/admin/payroll')} onClick={() => go('/admin/payroll')}><PayrollIcon /> Paie</button>
+            {payrollEnabled && (
+              <button className={isActive('/admin/payroll')} onClick={() => go('/admin/payroll')}><PayrollIcon /> Paie</button>
+            )}
             <button className={isActive('/employees')} onClick={() => go('/employees')}><EmployeesIcon /> Équipe</button>
           </>
         ) : (
@@ -112,7 +118,7 @@ export default function Layout({ children }) {
         <header className="topbar">
           <button
             className="mobile-menu-btn"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => setMenuOpen(!menuOpen)}
             aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
             aria-expanded={menuOpen}
           >

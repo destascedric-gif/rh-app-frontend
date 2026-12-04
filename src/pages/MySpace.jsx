@@ -8,10 +8,11 @@ import { getSettings } from '../api/settings';
 import { isClosedDay } from '../utils/openDays';
 import MeetingTag from '../components/schedule/MeetingTag';
 import { meetingsOn } from '../components/schedule/meetingUtils';
-import { toISO } from '../components/schedule/WeekView';
+import { toISO } from '../components/schedule/weekDays';
 import { shiftColorVar } from '../components/schedule/shiftColor';
 import LeaveStatusBadge from '../components/leaves/LeaveStatusBadge';
 import PageHeader from '../components/PageHeader';
+import { frDate } from '../utils/frDate';
 
 // Page d'accueil de l'employé : sa journée et ses dernières demandes de
 // congés, avec un lien vers les pages détaillées. (La carte « Mon mot de
@@ -24,8 +25,8 @@ const RECENT_REQUESTS = 3;
 const LOOKAHEAD_DAYS = 14;
 
 const hhmm = (t) => t?.slice(0, 5) ?? '';
-const shortDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-const longDate = (d) => new Date(d).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const shortDate = (d) => frDate(d, { day: 'numeric', month: 'short' });
+const longDate = (d) => frDate(d, { weekday: 'long', day: 'numeric', month: 'long' });
 const frNumber = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 // 6.5 → "6 h 30"
 const hoursLabel = (h) => {

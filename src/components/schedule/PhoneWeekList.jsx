@@ -1,5 +1,5 @@
 import ShiftCard from './ShiftCard';
-import { toISO } from './WeekView';
+import { toISO } from './weekDays';
 import MeetingTag from './MeetingTag';
 import { meetingsOn } from './meetingUtils';
 import { isClosedDay } from '../../utils/openDays';

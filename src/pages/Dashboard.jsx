@@ -6,10 +6,11 @@ import { getAllRequests, reviewRequest } from '../api/leaves';
 import { getAdminSchedule } from '../api/schedule';
 import { getSettings } from '../api/settings';
 import { isClosedDay } from '../utils/openDays';
-import { getWeekDays, toISO } from '../components/schedule/WeekView';
+import { getWeekDays, toISO } from '../components/schedule/weekDays';
 import { shiftColorVar } from '../components/schedule/shiftColor';
 import PageHeader from '../components/PageHeader';
 import { notifyRequestsChanged } from '../utils/notifications';
+import { frDate } from '../utils/frDate';
 
 const TYPE_LABELS = { conge: 'Congé', repos: 'Repos', absence: 'Absence' };
 
@@ -25,7 +26,7 @@ const shortTime = (t) => {
   const [h, m] = t.slice(0, 5).split(':');
   return `${Number(h)}h${m}`;
 };
-const shortDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+const shortDate = (d) => frDate(d, { day: 'numeric', month: 'short' });
 const initials = (name = '') => name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 
 const Metric = ({ icon, tone, value, label, sub }) => (
@@ -126,7 +127,7 @@ export default function Dashboard() {
     .reduce((sum, s) => sum + (s.net_hours ?? 0), 0);
 
   const todayStr = toISO(new Date());
-  const todayLabel = new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const todayLabel = frDate(new Date(), { weekday: 'long', day: 'numeric', month: 'long' });
   const todayRows = actifs.map((emp) => ({
     emp,
     shift: weekShifts.find((s) => s.user_id === emp.id && s.date?.slice(0, 10) === todayStr),

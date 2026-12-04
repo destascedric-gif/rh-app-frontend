@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getEmployees } from '../api/employees';
 import {
@@ -6,6 +7,7 @@ import {
   generateAllPayslips, deletePayslip, triggerDownload,
 } from '../api/payroll';
 import PageHeader from '../components/PageHeader';
+import usePayrollEnabled from '../utils/usePayrollEnabled';
 
 const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin',
                  'Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
@@ -13,7 +15,16 @@ const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin',
 const euros = (n) => Number(n).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
 const monthWithArticle = (m) => (/^[AO]/.test(MONTHS[m - 1]) ? `d'${MONTHS[m - 1].toLowerCase()}` : `de ${MONTHS[m - 1].toLowerCase()}`);
 
+// Paie sur demande (2 déc. 2026) : la page n'existe que pour les entreprises
+// dont la paie est activée (sinon : retour au tableau de bord)
 export default function AdminPayroll() {
+  const enabled = usePayrollEnabled();
+  if (enabled === null) return null;
+  if (!enabled) return <Navigate to="/dashboard" replace />;
+  return <PayrollPage />;
+}
+
+function PayrollPage() {
   const { token } = useAuth();
   const now = new Date();
 

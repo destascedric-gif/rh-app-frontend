@@ -1,4 +1,5 @@
 // Outils partagés par les pages de pilotage (sans composant React)
+import { frDate } from '../../utils/frDate';
 
 export const PERIODS = [
   { days: 7, label: '7 jours', since: 'sur 7 jours' },
@@ -23,8 +24,8 @@ export const isPaying = (c) => Boolean(BILLING_STATES[c.billing_state]?.paying);
 export const pricingLine = (p) =>
   `${p.freeEmployees} salariés offerts · ${fmtEuro(p.pricePerEmployee)} HT par salarié en plus · plafond ${fmtEuro(p.monthlyCap)} HT / mois`;
 
-export const fmtDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-export const fmtLongDate = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+export const fmtDate = (d) => frDate(d, { day: 'numeric', month: 'short' });
+export const fmtLongDate = (d) => frDate(d, { day: 'numeric', month: 'long', year: 'numeric' });
 // « déc. 2026 » (planning_until : 'AAAA-MM-JJ')
 export const fmtMonth = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
 export const fmtEuro = (n) => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });

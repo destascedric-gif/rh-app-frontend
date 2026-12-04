@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, Fragment } from 'react';
+import { useState, useEffect, useRef, useCallback, Fragment } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getSettings, updateSettings } from '../api/settings';
 import { changePassword } from '../api/auth';
@@ -254,9 +254,12 @@ export default function Settings() {
       .finally(() => setLoading(false));
   }, [token]);
 
-  const loadTemplates = () => getShiftTemplates(token).then(setTemplates).catch((err) => setTplError(err.message));
+  const loadTemplates = useCallback(
+    () => getShiftTemplates(token).then(setTemplates).catch((err) => setTplError(err.message)),
+    [token]
+  );
 
-  useEffect(() => { loadTemplates(); }, [token]);
+  useEffect(() => { loadTemplates(); }, [loadTemplates]);
   useEffect(() => { getWeekTemplates(token).then(setWeekTemplates).catch(console.error); }, [token]);
   useEffect(() => {
     getPresenceRules(token).then((data) => setPresence({ ...data, loaded: true })).catch(console.error);
