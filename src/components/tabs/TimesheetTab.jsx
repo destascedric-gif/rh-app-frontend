@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { getTimesheets, addTimesheet, updateTimesheet, deleteTimesheet, reviewTimesheet } from '../../api/employees';
 import { notifyRequestsChanged } from '../../utils/notifications';
@@ -27,20 +27,19 @@ export default function TimesheetTab({ employeeId }) {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year,  setYear]  = useState(now.getFullYear());
   const [rows,  setRows]  = useState([]);
-  const [loading, setLoading] = useState(true);
+  // « Chargement… » tant que le mois choisi n'est pas celui reçu
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = loadedKey !== `${employeeId}|${year}-${month}`;
   const [editingId, setEditingId] = useState(null); // null = pas de form, 'new' = ajout
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const load = () => {
-    setLoading(true);
-    return getTimesheets(employeeId, { month, year }, token)
-      .then(setRows)
-      .finally(() => setLoading(false));
-  };
+  const load = useCallback(() => getTimesheets(employeeId, { month, year }, token)
+    .then(setRows)
+    .finally(() => setLoadedKey(`${employeeId}|${year}-${month}`)), [employeeId, month, year, token]);
 
-  useEffect(() => { load(); }, [employeeId, month, year, token]);
+  useEffect(() => { load(); }, [load]);
 
   // Seules les heures validées comptent dans les totaux — une saisie de
   // l'employé encore en attente ne doit pas gonfler ses statistiques.

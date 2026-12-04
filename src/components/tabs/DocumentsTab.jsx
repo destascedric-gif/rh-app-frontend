@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { getDocuments, addDocument } from '../../api/employees';
 import Select from '../Select';
@@ -22,16 +22,16 @@ export default function DocumentsTab({ employeeId }) {
   const [saving, setSaving]       = useState(false);
   const [error, setError]         = useState('');
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const data = await getDocuments(employeeId, token);
       setDocuments(data);
     } finally {
       setLoading(false);
     }
-  };
+  }, [employeeId, token]);
 
-  useEffect(() => { load(); }, [employeeId, token]);
+  useEffect(() => { load(); }, [load]);
 
   const handleAdd = async (e) => {
     e.preventDefault();

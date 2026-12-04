@@ -6,6 +6,7 @@ import { getMyProfile } from '../api/employees';
 import PageHeader from '../components/PageHeader';
 import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal';
 import PasswordInput from '../components/PasswordInput';
+import { frDate as formatDateFr } from '../utils/frDate';
 
 // « Mon compte » de l'employé (8 nov. 2026, demande de Cédric) : ses
 // informations de connexion et le changement de mot de passe, comme sur la
@@ -17,7 +18,7 @@ import PasswordInput from '../components/PasswordInput';
 const EMPTY_PASSWORD_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 
 const frDate = (d) => (d
-  ? new Date(String(d).slice(0, 10) + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+  ? formatDateFr(String(d).slice(0, 10) + 'T12:00:00', { day: 'numeric', month: 'long', year: 'numeric' })
   : '');
 const hoursLabel = (h) => (h ? `${String(Number(h)).replace('.', ',')} h par semaine` : '');
 

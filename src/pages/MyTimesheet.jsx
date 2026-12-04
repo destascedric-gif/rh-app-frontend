@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getMyTimesheets, addMyTimesheet, updateMyTimesheet, deleteMyTimesheet } from '../api/employees';
 import PageHeader from '../components/PageHeader';
@@ -26,18 +26,19 @@ export default function MyTimesheet() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year,  setYear]  = useState(now.getFullYear());
   const [rows,  setRows]  = useState([]);
-  const [loading, setLoading] = useState(true);
+  // « Chargement… » tant que le mois choisi n'est pas celui reçu
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = loadedKey !== `${year}-${month}`;
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const load = () => {
-    setLoading(true);
-    return getMyTimesheets({ month, year }, token).then(setRows).finally(() => setLoading(false));
-  };
+  const load = useCallback(() => getMyTimesheets({ month, year }, token)
+    .then(setRows)
+    .finally(() => setLoadedKey(`${year}-${month}`)), [month, year, token]);
 
-  useEffect(() => { load(); }, [month, year, token]);
+  useEffect(() => { load(); }, [load]);
 
   // Seules les heures validées par l'admin comptent dans les totaux affichés.
   const validatedRows = rows.filter((r) => r.status === 'validé');

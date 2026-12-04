@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getEmployee, deactivateEmployee, reactivateEmployee } from '../api/employees';
@@ -44,7 +44,7 @@ export default function EmployeeDetail() {
   const [busy, setBusy] = useState(false);
   const [actionMsg, setActionMsg] = useState('');
 
-  const load = async () => {
+  const load = useCallback(async () => {
     try {
       const data = await getEmployee(id, token);
       setEmployee(data);
@@ -53,9 +53,9 @@ export default function EmployeeDetail() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, token]);
 
-  useEffect(() => { load(); }, [id, token]);
+  useEffect(() => { load(); }, [load]);
 
   const handleResend = async () => {
     setBusy(true);

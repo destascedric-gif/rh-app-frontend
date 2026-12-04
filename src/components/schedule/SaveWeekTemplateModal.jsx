@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { createWeekTemplate, updateWeekTemplate } from '../../api/weekTemplates';
 import Select from '../Select';
 import { addDaysISO, slotsFromShifts, summarize, countText, isActive } from './weekTemplateUtils';
+import { dayNum } from '../../utils/frDate';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
@@ -21,7 +22,7 @@ export default function SaveWeekTemplateModal({ weekStart, weekTemplates, employ
   const empty = sum.work + sum.rest === 0;
   const a = new Date(`${weekStart}T12:00:00`);
   const b = new Date(`${addDaysISO(weekStart, 6)}T12:00:00`);
-  const period = `Semaine du ${a.getDate()}${a.getMonth() === b.getMonth() ? '' : ` ${MONTHS[a.getMonth()]}`} au ${b.getDate()} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
+  const period = `Semaine du ${dayNum(a.getDate())}${a.getMonth() === b.getMonth() ? '' : ` ${MONTHS[a.getMonth()]}`} au ${dayNum(b.getDate())} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
 
   const submit = async (e) => {
     e.preventDefault();

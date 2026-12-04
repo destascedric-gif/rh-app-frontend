@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { DETAIL_DAY_NAMES, DETAIL_MONTH_NAMES } from './dayDetailUtils';
 import { NEUTRAL_SHIFT_COLOR } from './shiftColor';
+import { dayNum } from '../../utils/frDate';
 
 // Horaire type lâché sur un jour du mois (11 nov. 2026, demande de Cédric) :
 // on choisit à quels salariés l'appliquer. Plusieurs d'un coup ; ceux qui
@@ -29,7 +30,7 @@ export default function AssignTemplateModal({ date, template, employees, shifts,
   const [error, setError] = useState('');
 
   const d = new Date(`${date}T12:00:00`);
-  const dayText = `${DETAIL_DAY_NAMES[d.getDay()].toLowerCase()} ${d.getDate()} ${DETAIL_MONTH_NAMES[d.getMonth()]}`;
+  const dayText = `${DETAIL_DAY_NAMES[d.getDay()].toLowerCase()} ${dayNum(d.getDate())} ${DETAIL_MONTH_NAMES[d.getMonth()]}`;
   const existing = (id) => shifts.find((s) => s.user_id === id && s.date?.slice(0, 10) === date);
   const free = employees.filter((e) => !existing(e.id));
   const replacing = checked.filter((id) => existing(id)).length;

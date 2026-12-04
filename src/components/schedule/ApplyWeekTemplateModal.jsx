@@ -3,6 +3,7 @@ import { useAuth } from '../../context/AuthContext';
 import { getAdminSchedule } from '../../api/schedule';
 import { applyWeekTemplate } from '../../api/weekTemplates';
 import WeekTemplatePreview from './WeekTemplatePreview';
+import { dayNum } from '../../utils/frDate';
 import {
   addDaysISO, slotsFromShifts, planApply, countText, shiftShort, whoWhen, isActive,
 } from './weekTemplateUtils';
@@ -12,7 +13,7 @@ const weekText = (weekStart) => {
   const a = new Date(`${weekStart}T12:00:00`);
   const b = new Date(`${addDaysISO(weekStart, 6)}T12:00:00`);
   const sameMonth = a.getMonth() === b.getMonth();
-  return `Semaine du lundi ${a.getDate()}${sameMonth ? '' : ` ${MONTHS[a.getMonth()]}`} au dimanche ${b.getDate()} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
+  return `Semaine du lundi ${dayNum(a.getDate())}${sameMonth ? '' : ` ${MONTHS[a.getMonth()]}`} au dimanche ${dayNum(b.getDate())} ${MONTHS[b.getMonth()]} ${b.getFullYear()}`;
 };
 
 // Liste « Thomas, mardi (Repos) ; Julie, jeudi (Congé) » (3 au plus)

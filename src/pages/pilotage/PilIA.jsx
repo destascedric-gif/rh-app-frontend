@@ -10,7 +10,7 @@ import { PERIODS, fmtDate, fmtLongDate, fmtWhen, plural, signupXLabel, daysAgo }
 // relevé sur la Console + recharges notées depuis − coûts enregistrés
 // depuis. « Corriger le solde » le remet sur le chiffre exact.
 
-export const fmtUsd = (n) => `${Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
+const fmtUsd = (n) => `${Number(n || 0).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`;
 const fmtDuration = (ms) => {
   if (!ms) return '—';
   const s = Math.round(ms / 1000);

@@ -3,14 +3,15 @@ import { useAuth } from '../../context/AuthContext';
 import { getOwnerHealth, getOwnerHealthHistory } from '../../api/owner';
 import { PageHead, CardHead, Chart, Strip, JournalCard } from './PilotageUi';
 import { plural, fmtLongDate, healthItems } from './pilotageUtils';
+import { frDate } from '../../utils/frDate';
 
 // Santé technique : état du serveur, historique (24 h heure par heure, puis
 // 7 / 30 / 90 jours jour par jour), erreurs.
 // Version compacte (16 nov. 2026, proposition A choisie par Cédric) : quatre
 // voyants sur une ligne, aide derrière le « i », graphiques moins hauts.
 const hourLabel = (iso) => `${new Date(iso).getHours()} h`;
-const dayLabel = (b) => new Date(`${b}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
-const longDay = (b) => new Date(`${b}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const dayLabel = (b) => frDate(`${b}T12:00:00`, { day: 'numeric', month: 'short' });
+const longDay = (b) => frDate(`${b}T12:00:00`, { weekday: 'long', day: 'numeric', month: 'long' });
 const pct = (v) => `${v.toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`;
 
 const RANGES = [

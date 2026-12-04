@@ -2376,6 +2376,10 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .abo-ia .abo-legal a { color: #fff; }
 .abo-ia .abo-link { margin-top: 0; }
 .abo-box .abo-usage .abo-legal { margin-top: 8px; }
+/* Compteur de l'option IA (4 déc. 2026) : juste sous le texte et sur toute la
+   largeur de la carte, au lieu d'être poussé en bas avec un trou au-dessus */
+.abo-box-foot--usage { margin-top: 6px; }
+.abo-box .abo-usage { max-width: none; }
 @media (max-width: 900px) {
   .abo-grid { grid-template-columns: 1fr; }
   .abo-pop { width: min(440px, 86vw); }

@@ -13,16 +13,25 @@ export default function EmployeeMultiSelect({
   const rootRef = useRef(null);
   const listId = useId();
 
-  // Fermeture au clic à côté ou avec Échap
+  // Fermeture au clic à côté ou avec Échap.
+  // Échap ne referme QUE le menu (4 déc. 2026) : dans une fenêtre qui se ferme
+  // aussi avec Échap (Paramètres → Règles de présence), les deux se fermaient
+  // en même temps. On l'attrape avant la fenêtre (phase de capture) et on
+  // l'arrête là.
   useEffect(() => {
     if (!open) return undefined;
     const onDown = (e) => { if (!rootRef.current?.contains(e.target)) setOpen(false); };
-    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setOpen(false);
+      rootRef.current?.querySelector('.ems-field')?.focus();
+    };
     document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     return () => {
       document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
     };
   }, [open]);
 

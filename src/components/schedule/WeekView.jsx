@@ -5,24 +5,11 @@ import { meetingsOn, meetingExtraMinutes } from './meetingUtils';
 import { holidayName } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
 import { frDecimal } from '../../utils/formatNumber';
+import { toISO } from './weekDays';
 
 // Hauteur d'une ligne d'employé sur ordinateur (px), pour savoir si la semaine tient
 const ROW_H = 64;
 
-export const getWeekDays = (monday) => {
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(monday);
-    d.setDate(d.getDate() + i);
-    return d;
-  });
-};
-
-export const toISO = (date) => {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-};
 
 const DAY_LABELS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const formatDayHeader = (date, openDays, pentecostWorked) => {

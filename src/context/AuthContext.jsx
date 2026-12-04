@@ -37,6 +37,10 @@ export const AuthProvider = ({ children }) => {
         localStorage.removeItem('rh_token');
         localStorage.removeItem('rh_user');
       } else {
+        // Lu ici et pas dans useState : les pages publiques sont aussi rendues
+        // à la construction du site (entry-server.jsx), sans localStorage ; le
+        // premier affichage doit être le même que celui construit.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setToken(savedToken);
         setUser(JSON.parse(savedUser));
       }
@@ -82,4 +86,6 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
+// Le crochet reste à côté de son contexte (importé par une cinquantaine de fichiers)
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => useContext(AuthContext);

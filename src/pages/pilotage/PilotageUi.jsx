@@ -5,6 +5,7 @@ import Select from '../../components/Select';
 import {
   PERIODS, fmtDate, fmtEuro, fmtMonth, fmtWhen, activityLabel, daysAgo, isStale, plural, BILLING_STATES, healthItems,
 } from './pilotageUtils';
+import { frDate } from '../../utils/frDate';
 
 // Briques d'affichage communes aux pages de pilotage (noir et or)
 
@@ -347,15 +348,16 @@ const STATUS_INFO = {
 };
 
 // Jour d'une action, pour regrouper le journal : « Aujourd'hui », « Hier »,
-// sinon « lundi 14 nov. »
-const dayKey = (d) => new Date(d).toDateString();
+// sinon « lundi 14 nov. ». Clé = jour de Paris « AAAA-MM-JJ », comme les
+// totaux par jour renvoyés par le serveur (day_totals).
+const dayKey = (d) => new Date(d).toLocaleDateString('sv-SE', { timeZone: 'Europe/Paris' });
 const dayTitle = (d) => {
   const date = new Date(d);
   const today = new Date();
   const yesterday = new Date(Date.now() - 86400000);
   if (date.toDateString() === today.toDateString()) return 'Aujourd’hui';
   if (date.toDateString() === yesterday.toDateString()) return 'Hier';
-  const s = date.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+  const s = frDate(date, { weekday: 'long', day: 'numeric', month: 'short' });
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 const timeOf = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
@@ -365,7 +367,9 @@ const timeOf = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit',
 // les refus et erreurs, au survol pour les réussites).
 // grouped : regroupées par jour, les réussites en gris doux pour faire
 // ressortir refus et erreurs.
-export function JournalList({ entries, showCompany = true, grouped = false }) {
+// dayTotals : vrai nombre d'actions (et de refus/erreurs) de chaque jour,
+// même quand toutes ses lignes ne sont pas chargées (4 déc. 2026).
+export function JournalList({ entries, showCompany = true, grouped = false, dayTotals = {} }) {
   const line = (e) => {
     const s = STATUS_INFO[e.status] ?? STATUS_INFO.ok;
     return (
@@ -391,11 +395,14 @@ export function JournalList({ entries, showCompany = true, grouped = false }) {
     groups[groups.length - 1].items.push(e);
   });
   return groups.map((g) => {
-    const issues = g.items.filter((e) => e.status !== 'ok').length;
+    const shown = g.items.length;
+    const total = Math.max(dayTotals[g.key]?.total ?? shown, shown);
+    const issues = Math.max(dayTotals[g.key]?.issues ?? 0, g.items.filter((e) => e.status !== 'ok').length);
     return (
       <div key={g.key}>
         <div className="pil-journal-day">
-          {g.title} · {plural(g.items.length, 'action')}
+          {g.title} · {plural(total, 'action')}
+          {total > shown && <span className="pil-journal-day-shown"> ({shown} affichée{shown > 1 ? 's' : ''})</span>}
           {issues > 0 && <span className="pil-journal-day-issues"> · {issues} refus ou erreur{issues > 1 ? 's' : ''}</span>}
         </div>
         <ul className="pil-journal">{g.items.map(line)}</ul>
@@ -475,7 +482,7 @@ export function JournalCard({
       {data && data.entries.length > 0 && (
         <>
           <div className={compact || preview ? '' : 'pil-journal-scroll'}>
-            <JournalList entries={data.entries} showCompany={!companyId} grouped={grouped} />
+            <JournalList entries={data.entries} showCompany={!companyId} grouped={grouped} dayTotals={data.day_totals} />
           </div>
           {!compact && !preview && data.entries.length >= limit && limit < 500 && (
             <button type="button" className="pil-link pil-load-more" onClick={() => setLimit(500)}>Afficher plus d’actions</button>

@@ -16,13 +16,16 @@ export default function MonthlySummaryTab({ employeeId }) {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [year,  setYear]  = useState(now.getFullYear());
   const [summary, setSummary] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // « Chargement… » tant que le mois choisi n'est pas celui reçu
+  const [loadedKey, setLoadedKey] = useState(null);
+  const loading = loadedKey !== `${employeeId}|${year}-${month}`;
 
   useEffect(() => {
-    setLoading(true);
+    let cancelled = false;
     getMonthlySummary(employeeId, { month, year }, token)
-      .then(setSummary)
-      .finally(() => setLoading(false));
+      .then((data) => { if (!cancelled) setSummary(data); })
+      .finally(() => { if (!cancelled) setLoadedKey(`${employeeId}|${year}-${month}`); });
+    return () => { cancelled = true; };
   }, [employeeId, month, year, token]);
 
   const years = Array.from({ length: 3 }, (_, i) => now.getFullYear() - i);
