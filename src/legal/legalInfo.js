@@ -101,6 +101,6 @@ export const PRICING = {
 };
 
 // Versions en vigueur (identiques au backend, src/config/legal.js)
-export const CGU_VERSION = '2026-10-01';
+export const CGU_VERSION = '2026-12-04'; // article 11 : comptes inutilisés pendant 2 ans
 export const CGV_VERSION = '2026-11-19';
-export const LEGAL_UPDATED_AT = '28 novembre 2026';
+export const LEGAL_UPDATED_AT = '4 décembre 2026';

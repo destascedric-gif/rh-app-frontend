@@ -100,8 +100,11 @@ export default function Cgu() {
         moment la suppression du compte du Client à l'adresse{' '}
         <Field value={EDITOR.email} label="e-mail de contact" /> ; les Données du Client sont alors
         restituées sur demande puis supprimées dans les conditions de l'accord de sous-traitance.
-        Un compte gratuit sans aucune connexion pendant 24 mois peut être supprimé, après un
-        préavis de 30 jours envoyé par e-mail à l'Administrateur.
+        Un compte dont aucun Utilisateur ne s'est servi pendant 24 mois est supprimé avec toutes ses
+        données, sauf abonnement payant en cours. L'Administrateur en est averti par e-mail 30 jours
+        avant, puis 7 jours avant : une simple connexion avant la date annoncée suffit à conserver le
+        compte. Une inscription jamais terminée (espace de l'entreprise jamais créé) est supprimée
+        après 90 jours.
       </p>
 
       <h2>12. Modification des CGU</h2>

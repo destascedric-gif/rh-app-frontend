@@ -110,7 +110,10 @@ export default function Dpa() {
         À la fin de l'utilisation du service, le Client peut obtenir l'export de ses données (CSV ou
         JSON) sur demande à <Field value={EDITOR.email} label="e-mail de contact" />. Les données sont
         ensuite supprimées au plus tard 90 jours après la fermeture du compte, et effacées des
-        sauvegardes au fil de leur renouvellement, sauf obligation légale de conservation.
+        sauvegardes au fil de leur renouvellement, sauf obligation légale de conservation. Le compte
+        est fermé à la demande de l'Administrateur, ou lorsqu'aucun Utilisateur ne s'en est servi
+        pendant 24 mois (hors abonnement payant en cours), après un avertissement envoyé par e-mail
+        à l'Administrateur 30 jours avant ; les données sont alors supprimées le jour annoncé.
       </p>
 
       <h2>10. Obligations du Client</h2>

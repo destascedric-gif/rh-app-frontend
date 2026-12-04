@@ -234,6 +234,14 @@
 .pil-input-usd input { background: none; border: none; outline: none; color: var(--pil-text); font: inherit; font-size: 14px; padding: 8px 0; width: 100%; }
 .pil-inline-actions { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
 .pil-inline-actions .pil-btn { padding: 8px 14px; }
+/* Fermer le compte (4 déc. 2026) : bouton rouge, champ de confirmation */
+.pil-btn-danger { border: 1px solid #5A2C27; background: #1C1210; color: var(--pil-bad); border-radius: 9px; padding: 8px 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.pil-btn-danger:hover:not(:disabled) { background: #2A1714; }
+.pil-btn-danger:disabled { opacity: .5; cursor: default; }
+.pil-btn-danger:focus-visible { outline: 2px solid var(--pil-bad); outline-offset: 2px; }
+.pil-danger-name { color: var(--pil-text); font-weight: 600; }
+.pil-input { background: #0B0B0B; border: 1px solid #3A3833; border-radius: 9px; padding: 8px 10px; color: var(--pil-text); font: inherit; font-size: 14px; max-width: 360px; outline: none; }
+.pil-input:focus { border-color: var(--pil-bad); }
 .pil-alert { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-color: #5A2C27; background: #1C1210; color: var(--pil-bad); }
 .pil-alert span { display: inline-flex; align-items: center; gap: 8px; }
 

@@ -36,9 +36,9 @@ export default function Confidentialite() {
           <tbody>
             <tr>
               <td>Création et gestion du compte</td>
-              <td>Nom, prénom, e-mail, téléphone, mot de passe (stocké sous forme chiffrée irréversible), nom et coordonnées de l'entreprise</td>
+              <td>Nom, prénom, e-mail, téléphone, mot de passe (stocké sous forme chiffrée irréversible), nom et coordonnées de l'entreprise, date de dernière utilisation du service</td>
               <td>Exécution du contrat</td>
-              <td>Durée de l'inscription, puis 90 jours</td>
+              <td>Durée de l'inscription, puis 90 jours au plus. Un compte inutilisé pendant 2 ans est supprimé, après un avertissement par e-mail 30 jours avant (article 11 des CGU)</td>
             </tr>
             <tr>
               <td>Facturation de l'abonnement</td>
