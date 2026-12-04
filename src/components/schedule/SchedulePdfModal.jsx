@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { downloadSchedulePdf } from '../../api/schedule';
+import { holidayName } from '../../utils/holidays';
+import { DEFAULT_OPEN_DAYS, mondayIndex } from '../../utils/openDays';
 
 // « PDF du mois » (2 déc. 2026, demande de Cédric, maquette validée :
 // Maquette design/PDF du planning (2 déc 2026)/Version 2 - semaines complètes/).
@@ -28,14 +30,24 @@ const saveChoice = (key, value) => {
 
 const dayLabel = (d) => `${d.getDate() === 1 ? '1er' : d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
 
-// Premier lundi et dernier dimanche des semaines qui touchent le mois
-const fullWeeks = (year, month) => {
+const isoOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const plusDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+
+// Premier lundi et dernier dimanche des semaines qui touchent le mois. Comme
+// le serveur (schedulePdf.service.js, 4 déc. 2026) : une semaine à cheval
+// n'est gardée que si elle a un jour du mois ouvert et non férié (ex. :
+// novembre 2026 commence un dimanche férié → on part du lundi 2). Le serveur
+// la garde aussi si quelqu'un travaille ce jour-là (cas rare, pas vu ici).
+const fullWeeks = (year, month, openDays, pentecostWorked) => {
+  const open = /^[01]{7}$/.test(openDays ?? '') ? openDays : DEFAULT_OPEN_DAYS;
+  const useful = (d) => d.getMonth() === month && open[mondayIndex(d)] === '1' && !holidayName(isoOf(d), pentecostWorked);
+  const hasUseful = (from) => [0, 1, 2, 3, 4, 5, 6].some((i) => useful(plusDays(from, i)));
   const first = new Date(year, month, 1);
   const last = new Date(year, month + 1, 0);
-  const start = new Date(first);
-  start.setDate(first.getDate() - ((first.getDay() + 6) % 7));
-  const end = new Date(last);
-  end.setDate(last.getDate() + (7 - last.getDay()) % 7);
+  let start = plusDays(first, -mondayIndex(first));
+  let end = plusDays(last, 6 - mondayIndex(last));
+  if (start < first && !hasUseful(start)) start = plusDays(start, 7);
+  if (end > last && !hasUseful(plusDays(end, -6))) end = plusDays(end, -7);
   return { start, end, same: start.getTime() === first.getTime() && end.getTime() === last.getTime(), last };
 };
 
@@ -46,7 +58,7 @@ export const DownloadIcon = () => (
   </svg>
 );
 
-export default function SchedulePdfModal({ initialMonth, employees, filteredIds, onClose }) {
+export default function SchedulePdfModal({ initialMonth, employees, filteredIds, openDays, pentecostWorked, onClose }) {
   const { token } = useAuth();
   const [month, setMonth] = useState(new Date(initialMonth.getFullYear(), initialMonth.getMonth(), 1));
   const [layout, setLayout] = useState(() => readChoice(LAYOUT_KEY, ['ensemble', 'semaines'], 'semaines'));
@@ -62,7 +74,7 @@ export default function SchedulePdfModal({ initialMonth, employees, filteredIds,
 
   const y = month.getFullYear();
   const m = month.getMonth();
-  const weeks = fullWeeks(y, m);
+  const weeks = fullWeeks(y, m, openDays, pentecostWorked);
   const active = employees.filter((e) => e.is_active !== false);
   const chosen = filteredIds.length > 0;
   const who = chosen
