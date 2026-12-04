@@ -477,6 +477,8 @@ export default function AdminSchedule() {
           initialMonth={view === 'month' ? monthDate : new Date(weekDays[3])}
           employees={employees}
           filteredIds={filteredIds}
+          openDays={openDays}
+          pentecostWorked={pentecostWorked}
           onClose={() => setPdfOpen(false)}
         />
       )}
