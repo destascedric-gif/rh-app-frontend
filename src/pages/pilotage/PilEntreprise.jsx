@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyPayroll } from '../../api/owner';
+import { getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyPayroll, deleteOwnerCompany } from '../../api/owner';
 import { PageHead, CardHead, Chart, JournalCard, PlanPill, Icon } from './PilotageUi';
 import { fmtDate, fmtEuro, fmtMonth, activityLabel, plural, isStale } from './pilotageUtils';
 
@@ -20,6 +20,12 @@ export default function PilEntreprise() {
   const [payrollSaving, setPayrollSaving] = useState(false);
   const [payrollError, setPayrollError] = useState('');
   const [showTop, setShowTop] = useState(false);
+  // Fermeture du compte à la demande du client (4 déc. 2026)
+  const navigate = useNavigate();
+  const [closing, setClosing] = useState(false);
+  const [confirmName, setConfirmName] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -67,6 +73,20 @@ export default function PilEntreprise() {
     }
   };
 
+  // Suppression définitive (le nom retapé est revérifié par le serveur)
+  const removeCompany = async (e) => {
+    e.preventDefault();
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteOwnerCompany(id, confirmName, token);
+      navigate('/pilotage/entreprises');
+    } catch (err) {
+      setDeleteError(err.message);
+      setDeleting(false);
+    }
+  };
+
   const back = { to: '/pilotage/entreprises', label: 'Toutes les entreprises' };
   if (error) return <><PageHead title="Entreprise" back={back} /><div className="pil-card pil-error">{error}</div></>;
   if (!data) return <><PageHead title="Entreprise" back={back} /><div className="pil-loading">Chargement…</div></>;
@@ -91,6 +111,8 @@ export default function PilEntreprise() {
     : c.price_month > 0 ? `${fmtEuro(c.price_month)} HT / mois${c.billing_state === 'essai' ? ' après l’essai' : ''} (${billed} comptés)`
     : `${billed} / ${p.freeEmployees} salariés offerts`;
   const s = (n) => (n > 1 ? 's' : '');
+  const sameName = (a, b) => a.trim().replace(/\s+/g, ' ').toLowerCase() === b.trim().replace(/\s+/g, ' ').toLowerCase();
+  const paidSubscription = c.plan === 'pro' || c.ai_billed_via_stripe;
 
   return (
     <>
@@ -128,6 +150,16 @@ export default function PilEntreprise() {
           {payrollError && <p className="pil-ai-error">{payrollError}</p>}
         </div>
       </header>
+
+      {c.deletion_planned_at && (
+        <div className="pil-card pil-alert">
+          <span>
+            <Icon name="alert" size={15} />
+            Suppression prévue le {fmtDate(c.deletion_planned_at)} : personne ne s’est servi d’Orgaly depuis près de 2 ans
+            (gérant prévenu le {fmtDate(c.deletion_notice_at)}{c.deletion_reminder_at ? `, rappel le ${fmtDate(c.deletion_reminder_at)}` : ''}). Une connexion suffit pour l’annuler.
+          </span>
+        </div>
+      )}
 
       <div className="pil-chips">
         <span><b>{c.employees}</b> salarié{s(c.employees)} actif{s(c.employees)}</span>
@@ -172,6 +204,44 @@ export default function PilEntreprise() {
       </div>
 
       <JournalCard token={token} companyId={c.id} title="Journal de l’entreprise" sub="dernières actions" initialLimit={5} pageSize={50} />
+
+      <section className="pil-card">
+        <CardHead title="Fermer le compte" sub="à la demande écrite du gérant" />
+        <p className="pil-note-card">
+          Supprime tout de suite et pour toujours l’entreprise et toutes ses données (salariés, plannings,
+          congés, pointages, bulletins). Si le gérant veut ses données, envoie-lui l’export avant.
+          On garde seulement, pendant 5 ans, son nom, l’e-mail du gérant et les dates d’acceptation des CGU et CGV.
+        </p>
+        {paidSubscription ? (
+          <p className="pil-note pil-note--warn">
+            Abonnement payant en cours : résilie-le d’abord dans Stripe (avec effet immédiat), puis recharge cette page.
+          </p>
+        ) : !closing ? (
+          <div className="pil-btns" style={{ marginTop: 12 }}>
+            <button type="button" className="pil-btn-danger" onClick={() => setClosing(true)}>Supprimer l’entreprise…</button>
+          </div>
+        ) : (
+          <form className="pil-inline-form" onSubmit={removeCompany}>
+            <label>
+              <span>Pour confirmer, tape le nom de l’entreprise : <b className="pil-danger-name">{c.name}</b></span>
+              <input
+                className="pil-input"
+                value={confirmName}
+                onChange={(e) => setConfirmName(e.target.value)}
+                autoComplete="off"
+                autoFocus
+              />
+            </label>
+            {deleteError && <p className="pil-ai-error">{deleteError}</p>}
+            <div className="pil-inline-actions">
+              <button type="button" className="pil-more" onClick={() => { setClosing(false); setConfirmName(''); setDeleteError(''); }}>Annuler</button>
+              <button type="submit" className="pil-btn-danger" disabled={deleting || !sameName(confirmName, c.name)}>
+                {deleting ? 'Suppression…' : 'Supprimer définitivement'}
+              </button>
+            </div>
+          </form>
+        )}
+      </section>
     </>
   );
 }
