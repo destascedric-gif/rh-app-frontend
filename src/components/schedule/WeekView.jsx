@@ -1,6 +1,7 @@
 import { useState, useRef, useLayoutEffect } from 'react';
 import ShiftCard from './ShiftCard';
 import MeetingTag from './MeetingTag';
+import SiteVisit from './SiteVisit';
 import { meetingsOn, meetingExtraMinutes } from './meetingUtils';
 import { holidayName } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
@@ -215,7 +216,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                           {emp.fromSite ? (
                             <div className="emp-email emp-from-site">
                               <span className="site-dot" style={{ background: emp.fromSite.color }} aria-hidden="true" />
-                              Vient de {emp.fromSite.name}
+                              {emp.fromSite.label ?? `Vient de ${emp.fromSite.name}`}
                             </div>
                           ) : (
                             <div className="emp-email">{emp.id === currentUserId ? 'Vous' : emp.job_title}</div>
@@ -332,6 +333,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                     ? <ShiftCard shift={shift} isAdmin={false} compact={true} continuesPrev={continuesPrev} continuesNext={continuesNext} />
                     : dayMeetings.length === 0 && <div className="cell-empty">{isWeekend ? 'Fermé' : '—'}</div>
                   }
+                  {shift?.visit && <SiteVisit site={shift.visit} compact />}
                   {dayMeetings.map((m) => <MeetingTag key={m.id} meeting={m} />)}
                 </td>
               );

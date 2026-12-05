@@ -1,6 +1,7 @@
 import { useState, useRef, useLayoutEffect } from 'react';
 import { toISO } from './weekDays';
 import DayDetail from './DayDetail';
+import { ChipSiteDot } from './SiteVisit';
 import { sortDayShifts, defaultSelectedDay, DETAIL_DAY_NAMES, DETAIL_MONTH_NAMES } from './dayDetailUtils';
 import { shiftColorVar } from './shiftColor';
 import MeetingTag, { MeetingIcon } from './MeetingTag';
@@ -281,9 +282,9 @@ export default function MonthView({
                                 key={j}
                                 className={`month-mini month-mini--${work ? 'work' : 'off'}`}
                                 style={work ? shiftColorVar(shift) : undefined}
-                                data-tooltip={name ? `${name} · ${hours}` : hours}
+                                data-tooltip={`${name ? `${name} · ` : ''}${hours}${(shift.visit ?? shift.siteMark) ? ` · À ${(shift.visit ?? shift.siteMark).name}` : ''}`}
                                 onClick={(e) => { if (isAdmin && onShiftClick) { e.stopPropagation(); onShiftClick(shift); } }}
-                              >{label}</span>
+                              >{label}<ChipSiteDot shift={shift} /></span>
                             );
                           })}
                           {hidden > 0 && <span className="month-mini month-mini--more" data-tooltip="Voir le détail du jour">+{hidden}</span>}
@@ -335,7 +336,7 @@ export default function MonthView({
                               // Gérant : le créneau s'ouvre ; sinon le clic choisit le jour
                               if (isAdmin && onShiftClick) { e.stopPropagation(); onShiftClick(shift); }
                             }}
-                            data-tooltip={fullName ? `${fullName} · ${hours}` : hours}
+                            data-tooltip={`${fullName ? `${fullName} · ` : ''}${hours}${(shift.visit ?? shift.siteMark) ? ` · À ${(shift.visit ?? shift.siteMark).name}` : ''}`}
                           >
                             {initials && showLabel && (
                               <span className="badge-avatar">
@@ -343,6 +344,7 @@ export default function MonthView({
                               </span>
                             )}
                             {showLabel && <span className="badge-hours">{hours}</span>}
+                            <ChipSiteDot shift={shift} />
                             {isAdmin && (
                               <button
                                 className="shift-delete-btn-inline"

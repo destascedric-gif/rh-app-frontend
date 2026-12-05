@@ -7,6 +7,7 @@ import { getMeetings } from '../api/meetings';
 import { getSettings } from '../api/settings';
 import { isClosedDay } from '../utils/openDays';
 import MeetingTag from '../components/schedule/MeetingTag';
+import SiteVisit from '../components/schedule/SiteVisit';
 import { meetingsOn } from '../components/schedule/meetingUtils';
 import { toISO } from '../components/schedule/weekDays';
 import { shiftColorVar } from '../components/schedule/shiftColor';
@@ -113,6 +114,8 @@ export default function MySpace() {
                       : 'Pas de pause prévue'}
                     {s.net_hours ? ` · ${hoursLabel(s.net_hours)} de travail` : ''}
                   </span>
+                  {/* Plusieurs magasins : aujourd'hui dans un autre magasin que le sien */}
+                  {s.visit && <SiteVisit site={s.visit} />}
                 </li>
               ))}
             </ul>
@@ -140,6 +143,7 @@ export default function MySpace() {
             <p className="myspace-next">
               Prochain créneau : <strong>{longDate(nextShift.date.slice(0, 10) + 'T12:00:00')}</strong>,
               {' '}<span className="myspace-nowrap">{hhmm(nextShift.start_time)} → {hhmm(nextShift.end_time)}</span>
+              {nextShift.visit && <>, <span className="myspace-nowrap">à {nextShift.visit.name}</span></>}
             </p>
           )}
 

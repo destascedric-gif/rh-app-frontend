@@ -128,11 +128,13 @@ export default function MySchedule() {
   const prevMonth = () => setMonthDate(d => new Date(d.getFullYear(), d.getMonth()-1, 1));
   const nextMonth = () => setMonthDate(d => new Date(d.getFullYear(), d.getMonth()+1, 1));
 
-  // L'employé en premier dans le planning de l'équipe
+  // L'employé en premier dans le planning de l'équipe. Plusieurs magasins :
+  // une personne d'un autre magasin porte le nom de son magasin (pastille)
+  // à la place de son poste.
   const teamPeople = [
     ...team.people.filter((p) => p.id === user?.id),
     ...team.people.filter((p) => p.id !== user?.id),
-  ];
+  ].map((p) => (p.fromSite ? { ...p, fromSite: { ...p.fromSite, label: p.fromSite.name } } : p));
 
   const renderMine = () => (
     isPhone && view === 'week' ? (

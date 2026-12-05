@@ -3676,3 +3676,30 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 /* Menu du responsable d'un magasin : titre « ● Magasin de … » */
 .nav-section--site { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: rgba(255,255,255,0.55); }
 .nav-section--site .site-dot { width: 8px; height: 8px; }
+
+/* Multi-magasins, étape 6 : jour du salarié dans un autre magasin
+   (Mon planning, Mon espace) — couleur du magasin, adresse, itinéraire */
+.site-visit {
+  margin-top: 8px;
+  padding: 8px 12px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 3px;
+  border: 1.5px solid var(--site-color);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--site-color) 7%, #fff);
+  font-size: 13px;
+  text-align: left;
+}
+.site-visit-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; color: var(--site-color); }
+.site-visit-name .site-dot { width: 8px; height: 8px; }
+.site-visit-address { color: var(--text-muted); }
+.site-visit-link { color: var(--primary); font-weight: 500; text-decoration: none; padding: 2px 0; }
+.site-visit-link:hover { text-decoration: underline; }
+.site-visit--compact { margin-top: 4px; padding: 4px 7px; gap: 1px; font-size: 11px; border-width: 1px; }
+.site-visit--compact .site-visit-name { gap: 5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.site-visit--compact .site-visit-name .site-dot { width: 7px; height: 7px; margin-right: 5px; vertical-align: 0; }
+.site-visit--compact .site-visit-link { padding: 0; }
+/* Pastille du magasin sur une étiquette du calendrier (jour ailleurs) */
+.pcal-chip, .month-shift-badge { position: relative; }
+.chip-site-dot { position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; border-radius: 50%; box-shadow: 0 0 0 1.5px #fff; }
+.pcal-item-site { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-muted); }
+.pcal-item-site .site-dot { width: 7px; height: 7px; }

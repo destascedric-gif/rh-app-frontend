@@ -1,6 +1,7 @@
 import ShiftCard from './ShiftCard';
 import { toISO } from './weekDays';
 import MeetingTag from './MeetingTag';
+import SiteVisit from './SiteVisit';
 import { meetingsOn } from './meetingUtils';
 import { isClosedDay } from '../../utils/openDays';
 
@@ -29,6 +30,8 @@ export default function PhoneWeekList({ days, shifts, meetings = [], openDays })
               {shift
                 ? <ShiftCard shift={shift} isAdmin={false} />
                 : dayMeetings.length === 0 && <span className="pweek-empty">{isClosedDay(day, openDays) ? 'Fermé' : 'Pas de créneau'}</span>}
+              {/* Jour dans un autre magasin : adresse et itinéraire */}
+              {shift?.visit && <SiteVisit site={shift.visit} />}
               {dayMeetings.map((m) => <MeetingTag key={m.id} meeting={m} />)}
             </div>
           </li>

@@ -1,5 +1,6 @@
 import { shiftColorVar } from './shiftColor';
 import MeetingTag from './MeetingTag';
+import SiteVisit from './SiteVisit';
 import { chipKind, DETAIL_TYPE_LABELS, DETAIL_DAY_NAMES, DETAIL_MONTH_NAMES } from './dayDetailUtils';
 import { holidayName } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
@@ -69,6 +70,15 @@ export default function DayDetail({
                       : (s.note || DETAIL_TYPE_LABELS[s.type])}
                   </span>
                   {breakLine && <span className="pcal-item-break">{breakLine}</span>}
+                  {/* Planning de l'équipe : créneau fait dans un autre magasin */}
+                  {showNames && isWork && s.siteMark && (
+                    <span className="pcal-item-site">
+                      <span className="site-dot" style={{ background: s.siteMark.color }} aria-hidden="true" />
+                      À {s.siteMark.name}
+                    </span>
+                  )}
+                  {/* Son planning : jour dans un autre magasin, adresse et itinéraire */}
+                  {!showNames && isWork && s.visit && <SiteVisit site={s.visit} />}
                 </span>
                 {isWork && s.net_hours ? <span className="pcal-item-hours">{s.net_hours} h</span> : null}
               </>

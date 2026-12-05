@@ -4,6 +4,7 @@ import { shiftColorVar } from './shiftColor';
 import { MeetingIcon } from './MeetingTag';
 import { meetingsOn } from './meetingUtils';
 import DayDetail from './DayDetail';
+import { ChipSiteDot } from './SiteVisit';
 import { chipKind, sortDayShifts, defaultSelectedDay } from './dayDetailUtils';
 import { holidayName } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
@@ -128,13 +129,14 @@ export default function PhoneCalendar({
                     <span key={s.id} className={`pcal-chip pcal-chip--${kind} pcal-chip--times`} style={shiftColorVar(s)}>
                       <span>{shortTime(s.start_time)}</span>
                       <span>{shortTime(s.end_time)}</span>
+                      <ChipSiteDot shift={s} />
                     </span>
                   );
                 }
                 const text = showNames
                   ? `${s.first_name?.[0] ?? ''}${s.last_name?.[0] ?? ''}`.toUpperCase()
                   : TYPE_LABELS[s.type];
-                return <span key={s.id} className={`pcal-chip pcal-chip--${kind}`} style={kind === 'work' ? shiftColorVar(s) : undefined}>{text}</span>;
+                return <span key={s.id} className={`pcal-chip pcal-chip--${kind}`} style={kind === 'work' ? shiftColorVar(s) : undefined}>{text}<ChipSiteDot shift={s} /></span>;
               })}
               {dayShifts.length > MAX_CHIPS && (
                 <span className="pcal-more">+{dayShifts.length - MAX_CHIPS}</span>
