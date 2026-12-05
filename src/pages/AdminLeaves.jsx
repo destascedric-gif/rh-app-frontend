@@ -5,6 +5,8 @@ import LeaveStatusBadge from '../components/leaves/LeaveStatusBadge';
 import PageHeader from '../components/PageHeader';
 import { notifyRequestsChanged } from '../utils/notifications';
 import { frDate } from '../utils/frDate';
+import { useSiteFilter } from '../hooks/useSiteFilter';
+import SiteTabs, { SiteBadge } from '../components/SiteTabs';
 
 const shortDate = (d) => frDate(d, { day: 'numeric', month: 'short' });
 const formatDate = (d) => new Date(d).toLocaleDateString('fr-FR');
@@ -24,6 +26,9 @@ const Avatar = ({ name }) => (
 
 export default function AdminLeaves() {
   const { token } = useAuth();
+  // Plusieurs magasins : onglets en haut ; une demande suit le magasin
+  // principal du salarié
+  const { sites, active, site, setTab, siteById, keep } = useSiteFilter(token);
 
   const [showHistory, setShowHistory] = useState(false);
   const [requests,    setRequests]    = useState([]);
@@ -74,12 +79,19 @@ export default function AdminLeaves() {
 
   if (loading) return <div className="page-loading">Chargement…</div>;
 
-  const pending   = requests.filter((r) => r.status === 'en_attente');
-  const processed = requests.filter((r) => r.status !== 'en_attente');
+  const shown     = requests.filter((r) => keep(r.employee_site_id));
+  const pending   = shown.filter((r) => r.status === 'en_attente');
+  const processed = shown.filter((r) => r.status !== 'en_attente');
+  const shownBalances = balances.filter((b) => keep(b.employee_site_id));
+  // Onglet « Tous » : de quel magasin vient chaque ligne
+  const badge = (siteId) => (sites && !site ? <> <SiteBadge site={siteById.get(siteId)} /></> : null);
 
   return (
     <div className="page">
-      <PageHeader title="Congés et absences" />
+      <PageHeader
+        title="Congés et absences"
+        titleAside={sites && <SiteTabs sites={sites} active={active} onChange={setTab} />}
+      />
 
       {notice && <div className="notif-bar">{notice}</div>}
       {error  && <div className="notif-bar notif-bar--danger">{error}</div>}
@@ -99,7 +111,7 @@ export default function AdminLeaves() {
                 <li key={r.id} className="leave-row">
                   <Avatar name={r.employee_name} />
                   <div className="leave-row-main">
-                    <div className="dash-row-name">{r.employee_name}</div>
+                    <div className="dash-row-name">{r.employee_name}{badge(r.employee_site_id)}</div>
                     <div className="dash-row-sub">
                       {r.leave_type} · {period(r)} · {days(r.working_days)}
                       {r.reason && <> · « {r.reason} »</>}
@@ -122,7 +134,7 @@ export default function AdminLeaves() {
                 <li key={r.id} className="leave-row">
                   <Avatar name={r.employee_name} />
                   <div className="leave-row-main">
-                    <div className="dash-row-name">{r.employee_name}</div>
+                    <div className="dash-row-name">{r.employee_name}{badge(r.employee_site_id)}</div>
                     <div className="dash-row-sub">
                       {r.leave_type} · {period(r)} · {days(r.working_days)}
                       {r.reviewed_at && <> · traitée le {formatDate(r.reviewed_at)}</>}
@@ -145,17 +157,17 @@ export default function AdminLeaves() {
           <div className="dash-card-head">
             <h2>Soldes de congés payés</h2>
           </div>
-          {balances.length === 0 ? (
+          {shownBalances.length === 0 ? (
             <p className="dash-empty">Aucun employé actif.</p>
           ) : (
             <ul className="dash-list">
-              {balances.map((b) => {
+              {shownBalances.map((b) => {
                 const remaining = Math.max(0, b.balance_days - b.used_days);
                 const pct = b.balance_days > 0 ? Math.min(100, (remaining / b.balance_days) * 100) : 0;
                 return (
                   <li key={b.employee_id} className="balance-row">
                     <div className="balance-row-head">
-                      <span className="dash-row-name">{b.employee_name}</span>
+                      <span className="dash-row-name">{b.employee_name}{badge(b.employee_site_id)}</span>
                       <span className="dash-row-sub">
                         {b.has_hire_date
                           ? `${remaining.toLocaleString('fr-FR')} j restants sur ${Number(b.balance_days).toLocaleString('fr-FR')}`

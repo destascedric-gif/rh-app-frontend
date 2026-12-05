@@ -5,6 +5,8 @@ import { getEmployees, deactivateEmployee, reactivateEmployee } from '../api/emp
 import { resendInvite } from '../api/auth';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
+import { useSiteFilter } from '../hooks/useSiteFilter';
+import SiteTabs, { SiteBadge } from '../components/SiteTabs';
 
 const Avatar = ({ firstName, lastName, photoUrl }) => {
   if (photoUrl) {
@@ -25,6 +27,8 @@ const CONTRACTS = ['CDI', 'CDD', 'Alternance', 'Stage', 'Freelance'];
 
 export default function EmployeeList() {
   const { token } = useAuth();
+  // Plusieurs magasins : onglets en haut, salariés rangés par magasin principal
+  const { sites, active, site, setTab, siteById, keep } = useSiteFilter(token);
   const navigate  = useNavigate();
 
   const [employees, setEmployees] = useState([]);
@@ -84,7 +88,8 @@ export default function EmployeeList() {
   };
 
   const visible = (showInactive ? employees : employees.filter((e) => e.is_active))
-    .filter((e) => !contractFilter || e.contract_type === contractFilter);
+    .filter((e) => !contractFilter || e.contract_type === contractFilter)
+    .filter((e) => keep(e.site_id));
 
   const filtered = visible.filter((e) => {
     const q = search.toLowerCase();
@@ -103,6 +108,7 @@ export default function EmployeeList() {
     <div className="page">
       <PageHeader
         title="Équipe"
+        titleAside={sites && <SiteTabs sites={sites} active={active} onChange={setTab} />}
         actions={<button className="btn-primary" onClick={() => navigate('/invite')}>+ Ajouter un employé</button>}
       />
 
@@ -143,6 +149,7 @@ export default function EmployeeList() {
                 {emp.contract_type && <span className={`team-tag${emp.contract_type === 'CDI' ? ' team-tag--blue' : ''}`}>{emp.contract_type}</span>}
                 {emp.work_time && <span className="team-tag">{emp.work_time}</span>}
                 <StatusBadge inviteAccepted={emp.invite_accepted} isActive={emp.is_active} />
+                {sites && !site && <SiteBadge site={siteById.get(emp.site_id)} />}
               </div>
               <div className="team-card-actions">
                 {!emp.invite_accepted && emp.is_active && (

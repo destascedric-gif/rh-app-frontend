@@ -29,6 +29,7 @@ import useMediaQuery, { PHONE_QUERY } from '../utils/useMediaQuery';
 import PageHeader from '../components/PageHeader';
 import { weekLabel } from '../utils/weekLabel';
 import { useCompanySites } from '../hooks/useCompanySites';
+import SiteTabs from '../components/SiteTabs';
 import Select from '../components/Select';
 import { isClosedDay } from '../utils/openDays';
 
@@ -389,32 +390,7 @@ export default function AdminSchedule() {
     <div className="page page--wide">
       <PageHeader
         title="Planning"
-        titleAside={companySites && (
-          <div className="site-tabs role-toggle" role="tablist" aria-label="Magasins">
-            {companySites.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                role="tab"
-                aria-selected={activeTab === s.id}
-                className={`role-btn${activeTab === s.id ? ' active' : ''}`}
-                onClick={() => chooseTab(s.id)}
-              >
-                <span className="site-dot" style={{ background: s.color }} aria-hidden="true" />
-                {s.name}
-              </button>
-            ))}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'all'}
-              className={`role-btn${activeTab === 'all' ? ' active' : ''}`}
-              onClick={() => chooseTab('all')}
-            >
-              Tous
-            </button>
-          </div>
-        )}
+        titleAside={companySites && <SiteTabs sites={companySites} active={activeTab} onChange={chooseTab} />}
         actions={isPhone ? null : (
           <>
             {/* IA : pour toute l'entreprise, depuis l'onglet « Tous » (magasins) */}
