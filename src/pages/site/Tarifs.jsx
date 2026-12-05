@@ -30,6 +30,11 @@ const FAQ = [
     a: "Ce sont les salariés actifs de votre espace, y compris ceux que vous avez invités et qui n'ont pas encore accepté. Le gérant n'est jamais compté.",
   },
   {
+    // Multi-magasins (texte validé par Cédric le 5 déc. 2026)
+    q: "J'ai plusieurs magasins ?",
+    a: `Le plafond de ${euros(PRICING.monthlyCapCents)} HT par mois s'applique à chaque magasin. Chaque salarié n'est compté qu'une fois. La gestion de plusieurs magasins est proposée sur demande.`,
+  },
+  {
     q: "Faut-il une carte bancaire pour l'essai ?",
     a: `Non. Vous créez votre espace avec votre adresse e-mail, et rien ne vous est demandé pendant les ${PRICING.trialMonths} mois d'essai.`,
   },
@@ -111,7 +116,7 @@ export default function Tarifs() {
                 {p.extra === 0
                   ? `Jusqu'à ${PRICING.freeEmployees} salariés, tout l'abonnement est offert.`
                   : p.capped
-                    ? `Plafond atteint : jamais plus de ${euros(PRICING.monthlyCapCents)} HT par mois, quel que soit le nombre de salariés.`
+                    ? `Plafond atteint : jamais plus de ${euros(PRICING.monthlyCapCents)} HT par mois et par magasin, quel que soit le nombre de salariés.`
                     : `${PRICING.freeEmployees} salariés offerts + ${p.extra} × ${euros(PRICING.pricePerEmployeeCents)}`}
               </div>
               {p.monthly > 0 && (

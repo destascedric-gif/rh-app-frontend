@@ -24,8 +24,10 @@ export default function Cgv() {
           <strong>Abonnement payant</strong> : au-delà, les {PRICING.freeEmployees} premiers employés
           actifs restent offerts et chaque employé actif supplémentaire est facturé{' '}
           <strong>{PRICING.pricePerEmployee} HT par mois</strong>. Le montant est plafonné à{' '}
-          <strong>{PRICING.monthlyCap} HT par mois et par établissement</strong> (un établissement
-          correspond à un espace Orgaly).
+          <strong>{PRICING.monthlyCap} HT par mois et par établissement</strong>. Un établissement
+          est un magasin déclaré dans l'espace Orgaly du Client ; un espace sans magasin
+          supplémentaire compte pour un établissement. Chaque employé actif n'est compté qu'une
+          fois, même s'il travaille dans plusieurs établissements.
         </li>
         <li>
           <strong>Paiement annuel</strong> : le Client peut régler un an d'avance ; il paie alors{' '}
