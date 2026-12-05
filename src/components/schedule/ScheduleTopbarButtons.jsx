@@ -56,7 +56,8 @@ export default function ScheduleTopbarButtons({ filterOpen, filterActive, onTogg
       {menuOpen && (
         <div className="tb-sched-menu" role="menu">
           <button type="button" role="menuitem" onClick={() => choose(onNewShift)}>Nouveau créneau</button>
-          <button type="button" role="menuitem" onClick={() => choose(onNewMeeting)}>Réunion</button>
+          {/* Pas de réunion pour le responsable d'un magasin (onNewMeeting = null) */}
+          {onNewMeeting && <button type="button" role="menuitem" onClick={() => choose(onNewMeeting)}>Réunion</button>}
         </div>
       )}
     </div>

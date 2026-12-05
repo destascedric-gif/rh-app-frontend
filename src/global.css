@@ -3672,3 +3672,7 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .dash-site-name { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; }
 .dash-away { display: inline-flex; align-items: center; gap: 6px; }
 .dash-away .site-dot { width: 7px; height: 7px; }
+
+/* Menu du responsable d'un magasin : titre « ● Magasin de … » */
+.nav-section--site { display: flex; align-items: center; gap: 8px; margin-top: 10px; color: rgba(255,255,255,0.55); }
+.nav-section--site .site-dot { width: 8px; height: 8px; }

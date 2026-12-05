@@ -79,11 +79,13 @@ export default function WeekTemplatesMenu({ weekTemplates, onApply, onCopyPrevio
             <svg {...icon}><path d="M5 4h11l3 3v13H5z" /><path d="M8 4v5h7V4M8 20v-6h8v6" /></svg>
             <span className="wt-menu-text">Enregistrer cette semaine comme semaine type…</span>
           </button>
-          <button type="button" role="menuitem" className="wt-menu-item" onClick={pick(onManage)}>
-            <svg {...icon}><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
-            <span className="wt-menu-text">Gérer les semaines types</span>
-            <small>Paramètres</small>
-          </button>
+          {onManage && (
+            <button type="button" role="menuitem" className="wt-menu-item" onClick={pick(onManage)}>
+              <svg {...icon}><circle cx="12" cy="12" r="3" /><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" /></svg>
+              <span className="wt-menu-text">Gérer les semaines types</span>
+              <small>Paramètres</small>
+            </button>
+          )}
         </div>
       )}
 

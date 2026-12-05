@@ -44,13 +44,18 @@ import PilSecurite from './pages/pilotage/PilSecurite'
 import VisitTracker from './components/VisitTracker'
 import OwnerSetup from './pages/pilotage/OwnerSetup'
 
-const PrivateRoute = ({ children, adminOnly = false }) => {
-  const { user, loading } = useAuth()
+// managerOk : page ouverte aussi au responsable d'un magasin (5 déc. 2026),
+// limitée par le serveur à son magasin
+const PrivateRoute = ({ children, adminOnly = false, managerOk = false }) => {
+  const { user, loading, managedSite } = useAuth()
   if (loading) return <div>Chargement…</div>
   if (!user) return <Navigate to="/login" />
   // Le propriétaire d'Orgaly n'a pas d'entreprise : seul le pilotage le concerne
   if (user.role === 'owner') return <Navigate to="/pilotage" />
-  if (adminOnly && user.role !== 'admin') return <Navigate to="/mon-espace" />
+  if (adminOnly && user.role !== 'admin') {
+    if (managerOk && managedSite === undefined) return <div>Chargement…</div>
+    if (!(managerOk && managedSite)) return <Navigate to="/mon-espace" />
+  }
   return <Layout>{children}</Layout>
 }
 
@@ -98,13 +103,13 @@ function App() {
             <Route path="securite" element={<PilSecurite />} />
           </Route>
           <Route path="/proprietaire/activer" element={<OwnerSetup />} />
-          <Route path="/dashboard" element={<PrivateRoute adminOnly><Dashboard /></PrivateRoute>} />
+          <Route path="/dashboard" element={<PrivateRoute adminOnly managerOk><Dashboard /></PrivateRoute>} />
           <Route path="/employees" element={<PrivateRoute adminOnly><EmployeeList /></PrivateRoute>} />
           <Route path="/employees/:id" element={<PrivateRoute adminOnly><EmployeeDetail /></PrivateRoute>} />
           <Route path="/employees/:id/edit" element={<PrivateRoute adminOnly><EmployeeForm /></PrivateRoute>} />
           <Route path="/invite" element={<PrivateRoute adminOnly><InviteEmployee /></PrivateRoute>} />
-          <Route path="/admin/leaves" element={<PrivateRoute adminOnly><AdminLeaves /></PrivateRoute>} />
-          <Route path="/admin/schedule" element={<PrivateRoute adminOnly><AdminSchedule /></PrivateRoute>} />
+          <Route path="/admin/leaves" element={<PrivateRoute adminOnly managerOk><AdminLeaves /></PrivateRoute>} />
+          <Route path="/admin/schedule" element={<PrivateRoute adminOnly managerOk><AdminSchedule /></PrivateRoute>} />
           <Route path="/admin/payroll" element={<PrivateRoute adminOnly><AdminPayroll /></PrivateRoute>} />
           <Route path="/parametres" element={<PrivateRoute adminOnly><Settings /></PrivateRoute>} />
           <Route path="/abonnement" element={<PrivateRoute adminOnly><Billing /></PrivateRoute>} />

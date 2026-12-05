@@ -28,7 +28,7 @@ export default function AdminLeaves() {
   const { token } = useAuth();
   // Plusieurs magasins : onglets en haut ; une demande suit le magasin
   // principal du salarié
-  const { sites, active, site, setTab, siteById, keep } = useSiteFilter(token);
+  const { sites, active, site, setTab, siteById, keep, showTabs, locked } = useSiteFilter(token);
 
   const [showHistory, setShowHistory] = useState(false);
   const [requests,    setRequests]    = useState([]);
@@ -84,13 +84,13 @@ export default function AdminLeaves() {
   const processed = shown.filter((r) => r.status !== 'en_attente');
   const shownBalances = balances.filter((b) => keep(b.employee_site_id));
   // Onglet « Tous » : de quel magasin vient chaque ligne
-  const badge = (siteId) => (sites && !site ? <> <SiteBadge site={siteById.get(siteId)} /></> : null);
+  const badge = (siteId) => (showTabs && !site ? <> <SiteBadge site={siteById.get(siteId)} /></> : null);
 
   return (
     <div className="page">
       <PageHeader
-        title="Congés et absences"
-        titleAside={sites && <SiteTabs sites={sites} active={active} onChange={setTab} />}
+        title={locked ? `Congés de ${site.name}` : 'Congés et absences'}
+        titleAside={showTabs && <SiteTabs sites={sites} active={active} onChange={setTab} />}
       />
 
       {notice && <div className="notif-bar">{notice}</div>}

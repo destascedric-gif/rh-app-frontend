@@ -53,7 +53,10 @@ const isWork = (s) => (s.type || 'travail') === 'travail';
 const MONTH_NAMES = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 
 export default function AdminSchedule() {
-  const { token } = useAuth();
+  const { token, managedSite } = useAuth();
+  // Responsable d'un magasin (5 déc. 2026) : son magasin seulement, sans IA,
+  // réunions, ordre des lignes ni réglages (réservés au gérant)
+  const manager = Boolean(managedSite);
 
   const [view,        setView]        = useState('week');
   // Téléphone : Semaine (comme sur ordinateur, horaires types à glisser au
@@ -236,6 +239,7 @@ export default function AdminSchedule() {
 
   // Onglet affiché : un magasin (par défaut le principal) ou 'all'
   const activeTab = !companySites ? null
+    : manager && companySites.some((s) => s.id === managedSite.id) ? managedSite.id
     : siteTab === 'all' ? 'all'
     : companySites.some((s) => s.id === siteTab) ? siteTab : mainSiteId;
   const currentSite = activeTab && activeTab !== 'all' ? companySites.find((s) => s.id === activeTab) : null;
@@ -389,12 +393,12 @@ export default function AdminSchedule() {
   return (
     <div className="page page--wide">
       <PageHeader
-        title="Planning"
-        titleAside={companySites && <SiteTabs sites={companySites} active={activeTab} onChange={chooseTab} />}
+        title={manager ? `Planning de ${managedSite.name}` : 'Planning'}
+        titleAside={companySites && !manager && <SiteTabs sites={companySites} active={activeTab} onChange={chooseTab} />}
         actions={isPhone ? null : (
           <>
             {/* IA : pour toute l'entreprise, depuis l'onglet « Tous » (magasins) */}
-            {aiEnabled && !currentSite && (
+            {aiEnabled && !currentSite && !manager && (
               <button className="btn-secondary" onClick={() => { setAiNotice(''); setAiOpen(true); }}>
                 <span className="ai-spark" aria-hidden="true">✦</span> Générer avec l'IA
               </button>
@@ -403,7 +407,7 @@ export default function AdminSchedule() {
             <button className="btn-secondary" onClick={() => setPdfOpen(true)} title="Télécharger le planning d'un mois en PDF">
               <DownloadIcon />PDF
             </button>
-            <button className="btn-secondary" onClick={() => setMeetingModal({ date: defaultMeetingDate() })}>+ Réunion</button>
+            {!manager && <button className="btn-secondary" onClick={() => setMeetingModal({ date: defaultMeetingDate() })}>+ Réunion</button>}
             <button className="btn-primary" onClick={() => setModal({})}>+ Nouveau créneau</button>
           </>
         )}
@@ -413,7 +417,7 @@ export default function AdminSchedule() {
             filterActive={filteredIds.length > 0}
             onToggleFilter={() => setFilterOpen((o) => !o)}
             onNewShift={() => setModal({})}
-            onNewMeeting={() => setMeetingModal({ date: defaultMeetingDate() })}
+            onNewMeeting={manager ? null : () => setMeetingModal({ date: defaultMeetingDate() })}
           />
         ) : null}
       />
@@ -492,7 +496,7 @@ export default function AdminSchedule() {
             onApply={(t) => { setWeekNotice(''); setWeekModal({ kind: 'apply', source: t.id }); }}
             onCopyPrevious={() => { setWeekNotice(''); setWeekModal({ kind: 'apply', source: 'previous' }); }}
             onSave={() => { setWeekNotice(''); setWeekModal({ kind: 'save' }); }}
-            onManage={() => navigate('/parametres?rubrique=weeks')}
+            onManage={manager ? null : () => navigate('/parametres?rubrique=weeks')}
             onClear={() => { setWeekNotice(''); setWeekUndo(null); setWeekModal({ kind: 'clear' }); }}
           />
         </TemplatePalette>
@@ -519,7 +523,7 @@ export default function AdminSchedule() {
           onShiftClick={(shift) => setModal({ shift })}
           onShiftDelete={handleDelete}
           onAddShift={(date) => setModal({ date })}
-          onMeetingClick={(meeting) => setMeetingModal({ meeting })}
+          onMeetingClick={manager ? undefined : (meeting) => setMeetingModal({ meeting })}
           onTemplateDropDay={handleDayDrop}
         />
       ) : view === 'week' ? (
@@ -534,8 +538,8 @@ export default function AdminSchedule() {
           onShiftClick={(shift) => setModal({ shift })}
           onShiftDelete={handleDelete}
           onTemplateDrop={handleTemplateDrop}
-          onMeetingClick={(meeting) => setMeetingModal({ meeting })}
-          onReorder={handleReorder}
+          onMeetingClick={manager ? undefined : (meeting) => setMeetingModal({ meeting })}
+          onReorder={manager ? undefined : handleReorder}
           phone={isPhone}
           shiftOnClosedDay={shiftOnClosedDay}
         />
@@ -568,7 +572,7 @@ export default function AdminSchedule() {
           onShiftClick={(shift) => setModal({ shift })}
           onShiftDelete={handleDelete}
           onAddShift={(date) => setModal({ date })}
-          onMeetingClick={(meeting) => setMeetingModal({ meeting })}
+          onMeetingClick={manager ? undefined : (meeting) => setMeetingModal({ meeting })}
           onTemplateDropDay={handleDayDrop}
         />
       )}

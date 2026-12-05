@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect } from 'react';
+import { getSettings } from '../api/settings';
 
 const AuthContext = createContext(null);
 
@@ -79,8 +80,24 @@ export const AuthProvider = ({ children }) => {
 
   const isAdmin = user?.role === 'admin';
 
+  // Responsable d'un magasin (multi-magasins, 5 déc. 2026) : salarié à qui
+  // le gérant a confié le planning, les congés et les pointages d'un magasin.
+  // undefined = pas encore su ; null = non. Relu à chaque connexion (le
+  // gérant peut le nommer ou le retirer à tout moment).
+  const [managed, setManaged] = useState({ token: null, site: null });
+  const isEmployee = user?.role === 'employee';
+  useEffect(() => {
+    if (!token || !isEmployee) return undefined;
+    let alive = true;
+    getSettings(token)
+      .then((s) => { if (alive) setManaged({ token, site: s.managed_site ?? null }); })
+      .catch(() => { if (alive) setManaged({ token, site: null }); });
+    return () => { alive = false; };
+  }, [token, isEmployee]);
+  const managedSite = !isEmployee ? null : managed.token === token ? managed.site : undefined;
+
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, isAdmin, loading }}>
+    <AuthContext.Provider value={{ user, token, login, logout, isAdmin, loading, managedSite }}>
       {children}
     </AuthContext.Provider>
   );

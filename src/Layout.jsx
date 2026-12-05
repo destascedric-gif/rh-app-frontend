@@ -18,7 +18,7 @@ import usePayrollEnabled from './utils/usePayrollEnabled'
 export default function Layout({ children }) {
   const navigate  = useNavigate()
   const location  = useLocation()
-  const { user, token, logout, isAdmin } = useAuth()
+  const { user, token, logout, isAdmin, managedSite } = useAuth()
   // Paie sur demande (2 déc. 2026) : menu « Paie » seulement si Cédric l'a activée
   const payrollEnabled = usePayrollEnabled()
   // Menu mobile ouvert pour la page affichée : il se referme tout seul quand
@@ -78,6 +78,18 @@ export default function Layout({ children }) {
             <button className={isActive('/mon-planning')} onClick={() => go('/mon-planning')}><ScheduleIcon /> Mon planning</button>
             <button className={isActive('/mes-conges')} onClick={() => go('/mes-conges')}><LeavesIcon /> Mes congés</button>
             <button className={isActive('/mon-pointage')} onClick={() => go('/mon-pointage')}><TimesheetIcon /> Mon pointage</button>
+            {/* Responsable d'un magasin : la partie « Magasin de … » (5 déc. 2026) */}
+            {managedSite && (
+              <>
+                <div className="nav-section nav-section--site">
+                  <span className="site-dot" style={{ background: managedSite.color }} aria-hidden="true" />
+                  Magasin de {managedSite.name}
+                </div>
+                <button className={isActive('/dashboard')} onClick={() => go('/dashboard')}><DashboardIcon /> Demandes et journée</button>
+                <button className={isActive('/admin/schedule')} onClick={() => go('/admin/schedule')}><ScheduleIcon /> Planning du magasin</button>
+                <button className={isActive('/admin/leaves')} onClick={() => go('/admin/leaves')}><LeavesIcon /> Congés à valider</button>
+              </>
+            )}
           </>
         )}
 
@@ -103,7 +115,7 @@ export default function Layout({ children }) {
             <div className="user-avatar">{user?.firstName?.[0]}{user?.lastName?.[0]}</div>
             <div className="user-chip-text">
               <div className="user-name">{user?.firstName} {user?.lastName}</div>
-              <div className="user-role">{isAdmin ? 'Administrateur' : 'Employé'}</div>
+              <div className="user-role">{isAdmin ? 'Administrateur' : managedSite ? 'Responsable' : 'Employé'}</div>
             </div>
             <button className="logout-btn" onClick={handleLogout} aria-label="Se déconnecter" title="Se déconnecter"><LogoutIcon /></button>
           </div>

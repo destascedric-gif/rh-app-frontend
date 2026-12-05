@@ -79,7 +79,7 @@ export default function Dashboard() {
   const { token } = useAuth();
   const navigate  = useNavigate();
   // Plusieurs magasins : onglets en haut (sites = null sinon)
-  const { sites, active, site, setTab, siteById, keep } = useSiteFilter(token);
+  const { sites, active, site, setTab, siteById, keep, showTabs, locked } = useSiteFilter(token);
 
   const [employees,  setEmployees]  = useState([]);
   const [leaves,     setLeaves]     = useState([]);
@@ -159,7 +159,7 @@ export default function Dashboard() {
   const homeOf = (e) => e.site_id ?? mainSiteId;
   const shiftSite = (sh) => sh.site_id ?? mainSiteId;
   const isWork = (sh) => (sh.type || 'travail') === 'travail';
-  const bySite = sites && !site; // onglet « Tous » d'une entreprise à plusieurs magasins
+  const bySite = showTabs && !site; // onglet « Tous » d'une entreprise à plusieurs magasins
 
   // Planning du jour : le gérant y figure s'il l'a choisi ; les chiffres
   // de l'équipe, eux, ne comptent que les employés.
@@ -219,8 +219,8 @@ export default function Dashboard() {
   return (
     <div className="page">
       <PageHeader
-        title="Tableau de bord"
-        titleAside={sites && <SiteTabs sites={sites} active={active} onChange={setTab} />}
+        title={locked ? `Magasin de ${site.name}` : 'Tableau de bord'}
+        titleAside={showTabs && <SiteTabs sites={sites} active={active} onChange={setTab} />}
       />
 
       <div className="metrics">

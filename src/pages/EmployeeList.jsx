@@ -28,7 +28,7 @@ const CONTRACTS = ['CDI', 'CDD', 'Alternance', 'Stage', 'Freelance'];
 export default function EmployeeList() {
   const { token } = useAuth();
   // Plusieurs magasins : onglets en haut, salariés rangés par magasin principal
-  const { sites, active, site, setTab, siteById, keep } = useSiteFilter(token);
+  const { sites, active, site, setTab, siteById, keep, showTabs } = useSiteFilter(token);
   const navigate  = useNavigate();
 
   const [employees, setEmployees] = useState([]);
@@ -108,7 +108,7 @@ export default function EmployeeList() {
     <div className="page">
       <PageHeader
         title="Équipe"
-        titleAside={sites && <SiteTabs sites={sites} active={active} onChange={setTab} />}
+        titleAside={showTabs && <SiteTabs sites={sites} active={active} onChange={setTab} />}
         actions={<button className="btn-primary" onClick={() => navigate('/invite')}>+ Ajouter un employé</button>}
       />
 
@@ -149,7 +149,7 @@ export default function EmployeeList() {
                 {emp.contract_type && <span className={`team-tag${emp.contract_type === 'CDI' ? ' team-tag--blue' : ''}`}>{emp.contract_type}</span>}
                 {emp.work_time && <span className="team-tag">{emp.work_time}</span>}
                 <StatusBadge inviteAccepted={emp.invite_accepted} isActive={emp.is_active} />
-                {sites && !site && <SiteBadge site={siteById.get(emp.site_id)} />}
+                {showTabs && !site && <SiteBadge site={siteById.get(emp.site_id)} />}
               </div>
               <div className="team-card-actions">
                 {!emp.invite_accepted && emp.is_active && (
