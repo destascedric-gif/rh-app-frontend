@@ -342,6 +342,14 @@
 .pil-chips .pil-chip--warn { color: var(--pil-warn); border-color: #4A3D1C; }
 .pil-chips .pil-chip--gold { color: var(--pil-gold); border-color: #4A3D1C; }
 .pil-head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+/* Interrupteurs IA / MULTI-MAG / PAIE sur une ligne (5 déc. 2026) */
+.pil-switches { display: flex; gap: 8px; }
+.pil-switches .pil-switch { position: relative; gap: 8px; padding: 6px 12px 6px 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; }
+.pil-switches .pil-switch-track { width: 30px; height: 17px; }
+.pil-switches .pil-switch-knob { width: 13px; height: 13px; }
+.pil-switches .pil-switch.on .pil-switch-knob { transform: translateX(13px); }
+/* IA demandée par le client mais pas encore activée */
+.pil-switch-dot { position: absolute; top: -3px; right: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--pil-gold); box-shadow: 0 0 0 2px #0B0B0B; }
 
 /* Onglets dans une carte (Formules) */
 .pil-card-tabs { margin-bottom: 8px; }

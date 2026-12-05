@@ -147,47 +147,58 @@ export default function PilEntreprise() {
           <h1>{c.name} <PlanPill state={c.billing_state} /></h1>
         </div>
         <div className="pil-head-right">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={Boolean(c.ai_planning_enabled)}
-            className={`pil-switch${c.ai_planning_enabled ? ' on' : ''}`}
-            disabled={aiSaving}
-            onClick={toggleAi}
-            title={c.ai_planning_enabled ? 'Couper l’option IA avancée' : 'Activer l’option IA avancée : le bouton « Générer avec l’IA » apparaît dans son planning'}
-          >
-            <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
-            {aiLabel}
-          </button>
+          {/* Interrupteurs côte à côte, libellés courts (demande de Cédric,
+              5 déc. 2026) ; le détail (générations du mois, magasins…) est
+              dans l'infobulle. */}
+          <div className="pil-switches" role="group" aria-label="Options de l’entreprise">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(c.ai_planning_enabled)}
+              aria-label="Option IA avancée"
+              className={`pil-switch${c.ai_planning_enabled ? ' on' : ''}`}
+              disabled={aiSaving}
+              onClick={toggleAi}
+              title={`${aiLabel}. ${c.ai_planning_enabled ? 'Cliquer pour couper l’option IA avancée.' : 'Cliquer pour activer l’option IA avancée : le bouton « Générer avec l’IA » apparaît dans son planning.'}`}
+            >
+              <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
+              IA
+              {!c.ai_planning_enabled && c.ai_option_requested_at && <span className="pil-switch-dot" aria-hidden="true" />}
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(c.multi_site_enabled)}
+              aria-label="Multi-magasins"
+              className={`pil-switch${c.multi_site_enabled ? ' on' : ''}`}
+              disabled={multiSiteSaving}
+              onClick={toggleMultiSite}
+              title={c.multi_site_enabled
+                ? `Multi-magasins activé · ${c.sites} magasin${c.sites > 1 ? 's' : ''}. Cliquer pour couper.`
+                : 'Multi-magasins désactivé. Cliquer pour activer : « Magasins » apparaît dans ses Paramètres.'}
+            >
+              <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
+              MULTI-MAG
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(c.payroll_enabled)}
+              aria-label="Paie"
+              className={`pil-switch${c.payroll_enabled ? ' on' : ''}`}
+              disabled={payrollSaving}
+              onClick={togglePayroll}
+              title={c.payroll_enabled
+                ? 'Paie activée. Cliquer pour couper.'
+                : 'Paie désactivée. Cliquer pour activer : le menu « Paie » apparaît dans son logiciel.'}
+            >
+              <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
+              PAIE
+            </button>
+          </div>
           {aiError && <p className="pil-ai-error">{aiError}</p>}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={Boolean(c.payroll_enabled)}
-            className={`pil-switch${c.payroll_enabled ? ' on' : ''}`}
-            disabled={payrollSaving}
-            onClick={togglePayroll}
-            title={c.payroll_enabled ? 'Couper la paie' : 'Activer la paie : le menu « Paie » apparaît dans son logiciel'}
-          >
-            <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
-            {c.payroll_enabled ? 'Paie activée' : 'Paie désactivée'}
-          </button>
-          {payrollError && <p className="pil-ai-error">{payrollError}</p>}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={Boolean(c.multi_site_enabled)}
-            className={`pil-switch${c.multi_site_enabled ? ' on' : ''}`}
-            disabled={multiSiteSaving}
-            onClick={toggleMultiSite}
-            title={c.multi_site_enabled ? 'Couper les magasins multiples' : 'Activer les magasins multiples : « Magasins » apparaît dans ses Paramètres'}
-          >
-            <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
-            {c.multi_site_enabled
-              ? `Multi-magasins activé · ${c.sites} magasin${c.sites > 1 ? 's' : ''}`
-              : 'Multi-magasins désactivé'}
-          </button>
           {multiSiteError && <p className="pil-ai-error">{multiSiteError}</p>}
+          {payrollError && <p className="pil-ai-error">{payrollError}</p>}
         </div>
       </header>
 
