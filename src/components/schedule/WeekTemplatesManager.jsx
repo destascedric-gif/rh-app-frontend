@@ -11,7 +11,8 @@ const dateText = (iso) => frDate(iso, { day: 'numeric', month: 'short', year: 'n
 // Paramètres → Semaines types (11 nov. 2026) : liste, aperçu, renommer,
 // supprimer. On crée ou modifie une semaine type depuis le Planning
 // (« Semaines types » → « Enregistrer cette semaine »).
-export default function WeekTemplatesManager({ weekTemplates, shiftTemplates, onChange }) {
+// sites (multi-magasins, facultatif) : pour afficher le magasin de chaque semaine type
+export default function WeekTemplatesManager({ weekTemplates, shiftTemplates, onChange, sites = null }) {
   const { token } = useAuth();
   const [employees, setEmployees] = useState([]);
   const [openId, setOpenId] = useState(null);
@@ -80,7 +81,15 @@ export default function WeekTemplatesManager({ weekTemplates, shiftTemplates, on
                     </form>
                   ) : (
                     <span className="wt-list-name">
-                      <strong>{t.name}</strong>
+                      <strong>
+                        {t.name}
+                        {sites && (() => {
+                          const site = sites.find((x) => x.id === t.site_id);
+                          return site
+                            ? <span className="wt-site"><span className="site-dot" style={{ background: site.color }} aria-hidden="true" />{site.name}</span>
+                            : <span className="wt-site">Tous les magasins</span>;
+                        })()}
+                      </strong>
                       <span>{sum.people} salarié{sum.people > 1 ? 's' : ''} · {countText(sum.work, sum.rest)} · enregistrée le {dateText(t.updated_at || t.created_at)}</span>
                     </span>
                   )}

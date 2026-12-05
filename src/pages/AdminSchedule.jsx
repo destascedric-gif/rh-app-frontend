@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getAdminSchedule, createShift, deleteShift } from '../api/schedule';
 import { getMeetings } from '../api/meetings';
@@ -119,7 +119,7 @@ export default function AdminSchedule() {
     const undo = weekUndo;
     setWeekUndo(null);
     try {
-      const r = await applyWeekTemplate({ weekStart: undo.weekStart, mode: 'empty', slots: undo.slots }, token);
+      const r = await applyWeekTemplate({ weekStart: undo.weekStart, mode: 'empty', slots: undo.slots, ...(undo.siteId ? { siteId: undo.siteId } : {}) }, token);
       setWeekNotice(`Semaine remise comme avant (${r.added} case${r.added > 1 ? 's' : ''}).`);
       loadShifts();
     } catch (err) {
@@ -281,6 +281,34 @@ export default function AdminSchedule() {
   const allOpenDays = companySites && [0, 1, 2, 3, 4, 5, 6]
     .map((i) => (companySites.some((s) => (s.open_days ?? openDays ?? '')[i] === '1') ? '1' : '0')).join('');
   const viewOpenDays = currentSite?.open_days ?? allOpenDays ?? openDays;
+
+  // Semaines types, copie et « Vider » par magasin (mêmes règles que le serveur) :
+  // une case de travail appartient au magasin de son créneau, un repos à
+  // celui du salarié.
+  // (objet stable d'un affichage à l'autre : les fenêtres s'en servent dans leurs effets)
+  const weekSite = useMemo(() => {
+    if (!companySites) return null;
+    const main = companySites.find((x) => x.is_main)?.id ?? null;
+    const ids = new Set(companySites.map((x) => x.id));
+    const homeById = new Map(employees.map((e) => [e.id, e.site_id ?? main]));
+    const shiftSite = (s) => s.site_id ?? main;
+    const siteOfCell = (s) => (isWork(s) ? shiftSite(s) : homeById.get(s.user_id) ?? main);
+    return {
+      id: currentSite?.id ?? null,
+      siteOfShift: siteOfCell,
+      keepShift: currentSite ? (s) => siteOfCell(s) === currentSite.id : null,
+      slotSite: (slot) => (slot.siteId && ids.has(slot.siteId) ? slot.siteId : homeById.get(slot.userId) ?? main),
+      shiftSite,
+    };
+  }, [companySites, currentSite, employees]);
+  // Onglet d'un magasin : ses semaines types et celles de « Tous » ; on
+  // n'enregistre (ou ne remplace) que celles de l'onglet affiché
+  const tabWeekTemplates = currentSite
+    ? weekTemplates.filter((t) => !t.site_id || t.site_id === currentSite.id)
+    : weekTemplates;
+  const ownWeekTemplates = companySites
+    ? weekTemplates.filter((t) => (t.site_id ?? null) === (currentSite?.id ?? null))
+    : weekTemplates;
   const shiftOnClosedDay = companySites && !currentSite
     ? (s, date) => isClosedDay(date, siteById.get(siteOfShift(s))?.open_days ?? openDays)
     : null;
@@ -480,13 +508,11 @@ export default function AdminSchedule() {
           en semaine (avant, dans la barre : Semaine/Mois passait à la ligne,
           demande de Cédric de les remettre comme en semaine) */}
       {shownView !== 'week' && <TemplatePalette templates={templates} onTouchDrop={handleAnyDrop} compact />}
-      {shownView === 'week' && currentSite && (
-        <TemplatePalette templates={templates} onTouchDrop={handleAnyDrop} />
-      )}
-      {shownView === 'week' && !currentSite && (
+      {shownView === 'week' && (
         <TemplatePalette templates={templates} onTouchDrop={handleAnyDrop}>
           <WeekTemplatesMenu
-            weekTemplates={weekTemplates}
+            weekTemplates={tabWeekTemplates}
+            sites={companySites && !currentSite ? companySites : null}
             onApply={(t) => { setWeekNotice(''); setWeekModal({ kind: 'apply', source: t.id }); }}
             onCopyPrevious={() => { setWeekNotice(''); setWeekModal({ kind: 'apply', source: 'previous' }); }}
             onSave={() => { setWeekNotice(''); setWeekModal({ kind: 'save' }); }}
@@ -609,10 +635,11 @@ export default function AdminSchedule() {
         <ApplyWeekTemplateModal
           weekStart={toISO(weekDays[0])}
           initialSource={weekModal.source}
-          weekTemplates={weekTemplates}
+          weekTemplates={tabWeekTemplates}
           shiftTemplates={templates}
           employees={employees}
           shifts={shifts}
+          site={weekSite}
           onClose={() => setWeekModal(null)}
           onDone={(r, sourceName) => {
             setWeekModal(null);
@@ -621,6 +648,7 @@ export default function AdminSchedule() {
               + (r.replaced ? ` (dont ${r.replaced} remplacée${r.replaced > 1 ? 's' : ''})` : '')
               + (r.kept ? `, ${r.kept} déjà remplie${r.kept > 1 ? 's' : ''} gardée${r.kept > 1 ? 's' : ''}` : '')
               + (r.protected ? `, ${r.protected} congé${r.protected > 1 ? 's' : ''} ou absence${r.protected > 1 ? 's' : ''} gardé${r.protected > 1 ? 's' : ''}` : '')
+              + (r.elsewhere ? `, ${r.elsewhere} déjà au travail dans un autre magasin` : '')
               + '.');
             loadShifts();
           }}
@@ -631,13 +659,14 @@ export default function AdminSchedule() {
         <ClearWeekModal
           weekStart={toISO(weekDays[0])}
           employees={displayedEmployees}
-          allCount={employees.length}
+          allCount={viewEmployees.length}
           shifts={shifts}
+          site={weekSite}
           onClose={() => setWeekModal(null)}
           onDone={(r) => {
             setWeekModal(null);
             setWeekNotice(`Semaine vidée : ${r.deleted} case${r.deleted > 1 ? 's' : ''} effacée${r.deleted > 1 ? 's' : ''}.`);
-            setWeekUndo(r.slots.length ? { weekStart: toISO(weekDays[0]), slots: r.slots } : null);
+            setWeekUndo(r.slots.length ? { weekStart: toISO(weekDays[0]), slots: r.slots, siteId: currentSite?.id ?? null } : null);
             loadShifts();
           }}
         />
@@ -646,9 +675,10 @@ export default function AdminSchedule() {
       {weekModal?.kind === 'save' && (
         <SaveWeekTemplateModal
           weekStart={toISO(weekDays[0])}
-          weekTemplates={weekTemplates}
+          weekTemplates={ownWeekTemplates}
           employees={employees}
           shifts={shifts}
+          site={weekSite}
           onClose={() => setWeekModal(null)}
           onSaved={(saved, replaced) => {
             setWeekModal(null);

@@ -9,14 +9,17 @@ const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet'
 // « Vider cette semaine » (12 nov. 2026, demande de Cédric) : remet la
 // semaine à zéro pour les salariés affichés. Les congés et absences sont
 // gardés. Le planning propose ensuite « Annuler » pour tout remettre.
-export default function ClearWeekModal({ weekStart, employees, allCount, shifts, onDone, onClose }) {
+// site (multi-magasins, facultatif) : { id, keepShift } — onglet d'un magasin :
+// seulement ses créneaux et les repos de ses salariés.
+export default function ClearWeekModal({ weekStart, employees, allCount, shifts, site = null, onDone, onClose }) {
   const { token } = useAuth();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
   const end = addDaysISO(weekStart, 6);
   const ids = new Set(employees.map((e) => e.id));
-  const inWeek = shifts.filter((s) => ids.has(s.user_id) && s.date?.slice(0, 10) >= weekStart && s.date?.slice(0, 10) <= end);
+  const inWeek = shifts.filter((s) => ids.has(s.user_id) && s.date?.slice(0, 10) >= weekStart && s.date?.slice(0, 10) <= end
+    && (!site?.keepShift || site.keepShift(s)));
   const work = inWeek.filter((s) => (s.type || 'travail') === 'travail').length;
   const rest = inWeek.filter((s) => s.type === 'repos').length;
   const kept = inWeek.length - work - rest;
@@ -30,7 +33,7 @@ export default function ClearWeekModal({ weekStart, employees, allCount, shifts,
     setSaving(true);
     setError('');
     try {
-      onDone(await clearWeek({ weekStart, userIds: employees.map((e) => e.id) }, token));
+      onDone(await clearWeek({ weekStart, userIds: employees.map((e) => e.id), ...(site?.id ? { siteId: site.id } : {}) }, token));
     } catch (err) {
       setError(err.message);
       setSaving(false);

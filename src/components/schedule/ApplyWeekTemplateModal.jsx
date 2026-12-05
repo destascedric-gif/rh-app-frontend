@@ -25,8 +25,10 @@ const listText = (items, employees) => {
 // Fenêtre « Appliquer une semaine type » (11 nov. 2026, maquette validée par
 // Cédric) : choix de la source (semaine précédente ou une semaine type),
 // aperçu, mode (cases vides par défaut / tout remplacer), résumé exact.
+// site (multi-magasins, 5 déc. 2026, facultatif) : { id, keepShift,
+// siteOfShift, slotSite, shiftSite } — id = magasin de l'onglet (null = « Tous »).
 export default function ApplyWeekTemplateModal({
-  weekStart, initialSource, weekTemplates, shiftTemplates, employees, shifts, onDone, onClose,
+  weekStart, initialSource, weekTemplates, shiftTemplates, employees, shifts, site = null, onDone, onClose,
 }) {
   const { token } = useAuth();
   // 'previous' ou l'id d'une semaine type
@@ -44,13 +46,15 @@ export default function ApplyWeekTemplateModal({
     if (source !== 'previous' || previousSlots) return;
     const prev = addDaysISO(weekStart, -7);
     getAdminSchedule(prev, addDaysISO(prev, 6), null, token)
-      .then((data) => setPreviousSlots(slotsFromShifts(data, prev, new Set(employees.filter(isActive).map((e) => e.id)))))
+      .then((data) => setPreviousSlots(slotsFromShifts(data, prev, new Set(employees.filter(isActive).map((e) => e.id)), site)))
       .catch((err) => setError(err.message));
-  }, [source, previousSlots, weekStart, token, employees]);
+  }, [source, previousSlots, weekStart, token, employees, site]);
 
   const template = weekTemplates.find((t) => t.id === source);
-  const slots = source === 'previous' ? previousSlots : template?.slots;
-  const plan = slots ? planApply(slots, shifts, weekStart, mode, activeIds) : null;
+  // Onglet d'un magasin : seulement les cases de ce magasin
+  const sourceSlots = source === 'previous' ? previousSlots : template?.slots;
+  const slots = sourceSlots && site?.id ? sourceSlots.filter((x) => site.slotSite(x) === site.id) : sourceSlots;
+  const plan = slots ? planApply(slots, shifts, weekStart, mode, activeIds, site) : null;
   const sourceName = source === 'previous' ? 'La semaine précédente' : template?.name;
   const nothing = plan && plan.counts.added + plan.counts.replaced === 0;
 
@@ -58,9 +62,10 @@ export default function ApplyWeekTemplateModal({
     setSaving(true);
     setError('');
     try {
-      const body = source === 'previous'
-        ? { weekStart, mode, copyPrevious: true }
-        : { weekStart, mode, templateId: source };
+      const body = {
+        ...(source === 'previous' ? { weekStart, mode, copyPrevious: true } : { weekStart, mode, templateId: source }),
+        ...(site?.id ? { siteId: site.id } : {}),
+      };
       const result = await applyWeekTemplate(body, token);
       onDone(result, sourceName);
     } catch (err) {
@@ -119,6 +124,9 @@ export default function ApplyWeekTemplateModal({
               <p>• Congés et absences gardés : {listText(plan.protectedList, employees)}.</p>
             ) : (
               <p>• Les congés et absences ne sont jamais modifiés.</p>
+            )}
+            {plan.elsewhereList.length > 0 && (
+              <p>• Déjà au travail dans un autre magasin, gardé{plan.elsewhereList.length > 1 ? 's' : ''} : {listText(plan.elsewhereList, employees)}.</p>
             )}
             {plan.counts.ignored > 0 && (
               <p>• {plan.counts.ignored} case{plan.counts.ignored > 1 ? 's' : ''} d'un salarié parti {plan.counts.ignored > 1 ? 'sont ignorées' : 'est ignorée'}.</p>

@@ -1004,7 +1004,12 @@ export default function Settings() {
               )}
 
               {planningTab === 'weeks' && (
-                <WeekTemplatesManager weekTemplates={weekTemplates} shiftTemplates={templates} onChange={setWeekTemplates} />
+                <WeekTemplatesManager
+                  weekTemplates={weekTemplates}
+                  shiftTemplates={templates}
+                  onChange={setWeekTemplates}
+                  sites={sitesData?.sites.length > 1 ? sitesData.sites : null}
+                />
               )}
 
               {planningTab === 'presence' && saved.aiPlanningEnabled && (

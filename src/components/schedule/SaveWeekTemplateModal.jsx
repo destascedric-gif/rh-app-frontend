@@ -9,7 +9,9 @@ const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet'
 
 // Fenêtre « Enregistrer comme semaine type » (11 nov. 2026) : la semaine
 // affichée devient une nouvelle semaine type, ou remplace une existante.
-export default function SaveWeekTemplateModal({ weekStart, weekTemplates, employees, shifts, onSaved, onClose }) {
+// site (multi-magasins, facultatif) : { id, keepShift } — onglet d'un magasin :
+// seuls ses créneaux sont enregistrés, la semaine type lui appartient.
+export default function SaveWeekTemplateModal({ weekStart, weekTemplates, employees, shifts, site = null, onSaved, onClose }) {
   const { token } = useAuth();
   const [choice, setChoice] = useState('new');
   const [name, setName] = useState(weekTemplates.length === 0 ? 'Semaine A' : '');
@@ -18,7 +20,7 @@ export default function SaveWeekTemplateModal({ weekStart, weekTemplates, employ
   const [error, setError] = useState('');
 
   const activeIds = new Set(employees.filter(isActive).map((e) => e.id));
-  const sum = summarize(slotsFromShifts(shifts, weekStart, activeIds));
+  const sum = summarize(slotsFromShifts(shifts, weekStart, activeIds, site));
   const empty = sum.work + sum.rest === 0;
   const a = new Date(`${weekStart}T12:00:00`);
   const b = new Date(`${addDaysISO(weekStart, 6)}T12:00:00`);
@@ -32,8 +34,8 @@ export default function SaveWeekTemplateModal({ weekStart, weekTemplates, employ
     setSaving(true);
     try {
       const saved = choice === 'new'
-        ? await createWeekTemplate({ name: name.trim(), weekStart }, token)
-        : await updateWeekTemplate(replaceId, { weekStart }, token);
+        ? await createWeekTemplate({ name: name.trim(), weekStart, ...(site?.id ? { siteId: site.id } : {}) }, token)
+        : await updateWeekTemplate(replaceId, { weekStart, ...(site?.id ? { siteId: site.id } : {}) }, token);
       onSaved(saved, choice === 'replace');
     } catch (err) {
       setError(err.message);

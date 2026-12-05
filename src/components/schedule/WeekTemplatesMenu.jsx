@@ -18,7 +18,9 @@ export const WeekIcon = (props) => (
 // remplir la semaine avec une semaine type, copier la semaine précédente,
 // enregistrer la semaine affichée, aller gérer la liste (Paramètres).
 // onClear : bouton « Vider la semaine » (12 nov. 2026), à côté du menu
-export default function WeekTemplatesMenu({ weekTemplates, onApply, onCopyPrevious, onSave, onManage, onClear }) {
+// sites : onglet « Tous » d'une entreprise à plusieurs magasins, pour dire de
+// quel magasin vient chaque semaine type
+export default function WeekTemplatesMenu({ weekTemplates, onApply, onCopyPrevious, onSave, onManage, onClear, sites = null }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -54,13 +56,20 @@ export default function WeekTemplatesMenu({ weekTemplates, onApply, onCopyPrevio
             <p className="wt-menu-empty">
               Aucune semaine type pour l'instant. Préparez une semaine, puis enregistrez-la ci-dessous.
             </p>
-          ) : weekTemplates.map((t) => (
-            <button key={t.id} type="button" role="menuitem" className="wt-menu-item" onClick={pick(() => onApply(t))}>
-              <WeekLoadIcon slots={t.slots} />
-              <span className="wt-menu-text">{t.name}</span>
-              <small>{summarize(t.slots).people} salarié{summarize(t.slots).people > 1 ? 's' : ''}</small>
-            </button>
-          ))}
+          ) : weekTemplates.map((t) => {
+            const people = summarize(t.slots).people;
+            const site = sites && t.site_id ? sites.find((x) => x.id === t.site_id) : null;
+            return (
+              <button key={t.id} type="button" role="menuitem" className="wt-menu-item" onClick={pick(() => onApply(t))}>
+                <WeekLoadIcon slots={t.slots} />
+                <span className="wt-menu-text">{t.name}</span>
+                <small>
+                  {site && <><span className="site-dot badge-site-dot" style={{ background: site.color }} aria-hidden="true" />{site.name} · </>}
+                  {people} salarié{people > 1 ? 's' : ''}
+                </small>
+              </button>
+            );
+          })}
           <div className="wt-menu-sep" />
           <button type="button" role="menuitem" className="wt-menu-item" onClick={pick(onCopyPrevious)}>
             <svg {...icon}><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></svg>

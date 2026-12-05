@@ -28,14 +28,17 @@ export const shortTime = (t) => {
 export const isActive = (e) => e.is_active !== false;
 
 // Contenu d'une semaine déjà chargée (créneaux de l'écran), même forme que
-// les semaines types enregistrées par le serveur
-export const slotsFromShifts = (shifts, weekStart, activeIds) => {
+// les semaines types enregistrées par le serveur.
+// site (multi-magasins, 5 déc. 2026, facultatif) : { keepShift, siteOfShift }
+// — seulement les créneaux du magasin de l'onglet, et le magasin de chaque case.
+export const slotsFromShifts = (shifts, weekStart, activeIds, site = null) => {
   const end = addDaysISO(weekStart, 6);
   return shifts
     .filter((s) => {
       const date = s.date?.slice(0, 10);
       const type = s.type || 'travail';
-      return date >= weekStart && date <= end && activeIds.has(s.user_id) && (type === 'travail' || type === 'repos');
+      return date >= weekStart && date <= end && activeIds.has(s.user_id) && (type === 'travail' || type === 'repos')
+        && (!site?.keepShift || site.keepShift(s));
     })
     .map((s) => {
       const date = s.date.slice(0, 10);
@@ -49,6 +52,7 @@ export const slotsFromShifts = (shifts, weekStart, activeIds) => {
         startTime: s.start_time?.slice(0, 5),
         endTime: s.end_time?.slice(0, 5),
         breaks: type === 'travail' ? (s.breaks ?? []) : [],
+        ...(site?.siteOfShift ? { siteId: site.siteOfShift(s) } : {}),
       };
     });
 };
@@ -70,11 +74,14 @@ export const countText = (work, rest) => {
 
 // Ce que donnerait l'application d'une semaine type sur la semaine weekStart.
 // cells : clé `${userId}|${weekday}` → { slot, status, existing } ;
-// status : 'added' | 'replaced' | 'kept' | 'protected' | 'ignored'
-export const planApply = (slots, shifts, weekStart, mode, activeIds) => {
+// status : 'added' | 'replaced' | 'kept' | 'protected' | 'ignored' | 'elsewhere'
+// site (multi-magasins, facultatif) : { slotSite, shiftSite } ; une case déjà
+// au travail dans un autre magasin est gardée (« elsewhere »), comme sur le serveur.
+export const planApply = (slots, shifts, weekStart, mode, activeIds, site = null) => {
   const existing = new Map(shifts.map((s) => [`${s.user_id}|${s.date?.slice(0, 10)}`, s]));
   const cells = new Map();
-  const counts = { added: 0, replaced: 0, kept: 0, protected: 0, ignored: 0, work: 0, rest: 0 };
+  const counts = { added: 0, replaced: 0, kept: 0, protected: 0, ignored: 0, elsewhere: 0, work: 0, rest: 0 };
+  const elsewhereList = [];
   const keptList = [];
   const protectedList = [];
   for (const slot of slots) {
@@ -83,15 +90,17 @@ export const planApply = (slots, shifts, weekStart, mode, activeIds) => {
     const type = current ? (current.type || 'travail') : null;
     let status;
     if (current && PROTECTED.includes(type)) status = 'protected';
+    else if (current && type === 'travail' && site?.slotSite && site.shiftSite(current) !== site.slotSite(slot)) status = 'elsewhere';
     else if (current && mode === 'empty') status = 'kept';
     else status = current ? 'replaced' : 'added';
     counts[status] += 1;
     if (status === 'added' || status === 'replaced') counts[slot.type === 'repos' ? 'rest' : 'work'] += 1;
     if (status === 'kept') keptList.push({ slot, current });
     if (status === 'protected') protectedList.push({ slot, current });
+    if (status === 'elsewhere') elsewhereList.push({ slot, current });
     cells.set(`${slot.userId}|${slot.weekday}`, { slot, status, existing: current });
   }
-  return { cells, counts, keptList, protectedList };
+  return { cells, counts, keptList, protectedList, elsewhereList };
 };
 
 // Libellé court d'un créneau existant : « 10h–19h », « Repos », « Congé »
