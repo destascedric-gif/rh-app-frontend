@@ -19,7 +19,9 @@ const req = async (method, url, token, body = null) => {
 
 // Planning généré par IA (gérant)
 // Ce qu'Orgaly sait avant de générer : { warnings, people, range, … }
-export const getAiPlanningFacts = (year, month, token) => req('GET', `/ai-planning/facts?year=${year}&month=${month}`, token);
+// siteId : magasin planifié (à partir de deux magasins)
+export const getAiPlanningFacts = (year, month, token, siteId = null) =>
+  req('GET', `/ai-planning/facts?year=${year}&month=${month}${siteId ? `&siteId=${siteId}` : ''}`, token);
 // Générations utilisées ce mois-ci : { used, limit, remaining }
 export const getAiPlanningUsage = (token) => req('GET', '/ai-planning/usage', token);
 // « Oui, la fiche est juste »

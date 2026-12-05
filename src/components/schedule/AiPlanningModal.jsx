@@ -87,7 +87,12 @@ function ProposalWeek({ weekStart, people, slotAt, existingAt, shiftTemplates, i
 // Notes/Planning par IA - règles.md). 1. Préparer : mois, points à vérifier,
 // demandes ; 2. l'IA prépare ; 3. Proposition : aperçu, remarques, retouches,
 // puis « Appliquer au planning ». Rien n'est écrit avant ce dernier clic.
-export default function AiPlanningModal({ initialMonth, employees, shiftTemplates, onClose, onDone }) {
+// site : magasin planifié (plusieurs magasins : l'IA travaille magasin par
+// magasin) ; canEditFiles : false pour un responsable de magasin (il ne
+// modifie pas les fiches salariés).
+export default function AiPlanningModal({ initialMonth, employees, shiftTemplates, onClose, onDone, site = null, canEditFiles = true }) {
+  const siteId = site?.id ?? null;
+  const withSite = (body) => (siteId ? { ...body, siteId } : body);
   const { token } = useAuth();
   const [period, setPeriod] = useState(initialMonth);
   // Faits du mois choisi ; ceux d'un autre mois ne s'affichent pas pendant le chargement
@@ -111,10 +116,10 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
 
   const loadFacts = useCallback(() => {
     const key = `${period.year}-${period.month}`;
-    getAiPlanningFacts(period.year, period.month, token)
+    getAiPlanningFacts(period.year, period.month, token, siteId)
       .then((data) => setLoadedFacts({ key, data }))
       .catch((err) => setError(err.message));
-  }, [period, token]);
+  }, [period, token, siteId]);
   useEffect(() => { loadFacts(); }, [loadFacts]);
 
   const confirm = async (userId) => {
@@ -131,7 +136,7 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
     setError('');
     setStep('loading');
     try {
-      const body = { year: period.year, month: period.month, mode, requests };
+      const body = withSite({ year: period.year, month: period.month, mode, requests });
       if (withRefinement) Object.assign(body, { previous: { slots: proposal.slots }, refinement });
       const [result, shifts] = await Promise.all([
         generateAiPlanning(body, token),
@@ -153,7 +158,7 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
     setBusy(true);
     setError('');
     try {
-      const result = await applyAiPlanning({ year: period.year, month: period.month, mode, slots: proposal.slots }, token);
+      const result = await applyAiPlanning(withSite({ year: period.year, month: period.month, mode, slots: proposal.slots }), token);
       onDone(result, monthText(period), period);
     } catch (err) {
       setError(err.problems?.length ? `${err.message} ${err.problems[0].message}` : err.message);
@@ -179,7 +184,7 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closeIfIdle(); }}>
       <div className="modal wt-modal ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-title">
-        <h3 id="ai-title"><span className="ai-spark" aria-hidden="true">✦</span> Générer le planning avec l'IA</h3>
+        <h3 id="ai-title"><span className="ai-spark" aria-hidden="true">✦</span> Générer le planning{site ? ` de ${site.name}` : ''} avec l'IA</h3>
 
         {step === 'prepare' && (
           <>
@@ -209,7 +214,7 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
                         {w.code === 'contrat_historique' && w.userId && (
                           <span className="ai-warning-actions">
                             <button type="button" className="btn-ghost btn-sm" onClick={() => confirm(w.userId)}>Oui, la fiche est juste</button>
-                            <Link className="btn-ghost btn-sm" to={`/employees/${w.userId}/edit`}>Corriger la fiche</Link>
+                            {canEditFiles && <Link className="btn-ghost btn-sm" to={`/employees/${w.userId}/edit`}>Corriger la fiche</Link>}
                           </span>
                         )}
                       </div>

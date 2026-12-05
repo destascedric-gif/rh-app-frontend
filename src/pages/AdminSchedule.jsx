@@ -397,8 +397,10 @@ export default function AdminSchedule() {
         titleAside={companySites && !manager && <SiteTabs sites={companySites} active={activeTab} onChange={chooseTab} />}
         actions={isPhone ? null : (
           <>
-            {/* IA : pour toute l'entreprise, depuis l'onglet « Tous » (magasins) */}
-            {aiEnabled && !currentSite && !manager && (
+            {/* IA : toute l'entreprise avec un seul magasin ; à partir de deux,
+                magasin par magasin (onglet du magasin ; le responsable pour le
+                sien, décision de Cédric du 5 déc. 2026) */}
+            {aiEnabled && (!companySites || currentSite) && (
               <button className="btn-secondary" onClick={() => { setAiNotice(''); setAiOpen(true); }}>
                 <span className="ai-spark" aria-hidden="true">✦</span> Générer avec l'IA
               </button>
@@ -586,6 +588,8 @@ export default function AdminSchedule() {
           })()}
           employees={employees}
           shiftTemplates={templates}
+          site={currentSite}
+          canEditFiles={!manager}
           onClose={() => setAiOpen(false)}
           onDone={(r, label, period) => {
             setAiOpen(false);
