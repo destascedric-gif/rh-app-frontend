@@ -100,6 +100,8 @@ export default function Billing() {
   const annual = Math.round(price.monthly * p.annualMonthsPaid * 100) / 100;
   // Le grand prix suit le choix « au mois / à l'année » tant que rien n'est payé
   const showYear = canPay && interval === 'year';
+  // Multi-magasins : plafond de 79 € HT par magasin (price.sites, price.cap)
+  const multiSites = price.sites > 1;
 
   const go = async (key, action, setErr) => {
     setErr('');
@@ -156,7 +158,7 @@ export default function Billing() {
               </ul>
               <p className="abo-pop-note">
                 {p.freeEmployees} salariés offerts, puis {euros(p.pricePerEmployee)} HT par salarié · {euros(p.monthlyCap)} HT
-                par mois au maximum · sans engagement · le gérant n'est pas compté · {EDITOR.vatMention}.
+                par mois au maximum{multiSites ? ` et par magasin (${price.sites} magasins : ${euros(price.cap)} HT)` : ''} · sans engagement · le gérant n'est pas compté · {EDITOR.vatMention}.
               </p>
             </MorePopover>
           </div>
@@ -178,7 +180,7 @@ export default function Billing() {
                 : showYear
                   ? `${plural(count, 'salarié')} · au lieu de ${euros(Math.round(price.monthly * 12 * 100) / 100)} payés au mois`
                   : price.capped
-                    ? `${plural(count, 'salarié')} · plafond atteint`
+                    ? `${plural(count, 'salarié')}${multiSites ? `, ${price.sites} magasins` : ''} · plafond atteint`
                     : `${plural(count, 'salarié')}, dont ${p.freeEmployees} offerts`}
           </p>
           {paying && billing.inTrial && !pro && (

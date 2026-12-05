@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createSite, updateSite, deleteSite } from '../api/sites';
 import { OPEN_DAY_LABELS } from '../utils/openDays';
 import Select from './Select';
+import { PRICING } from '../legal/legalInfo';
 
 // Paramètres → Magasins (multi-magasins, 5 déc. 2026). À gauche la liste des
 // magasins, à droite la fiche du magasin choisi. Le magasin principal ne se
@@ -266,6 +267,8 @@ export default function SitesManager({ token, data, employees, onChange, onClose
             {isNew ? (
               <span className="hint">
                 Une fois le magasin ajouté, choisissez-le dans la fiche de chaque salarié concerné.
+                {' '}Abonnement : chaque salarié compte une fois, et le plafond de {PRICING.monthlyCap} HT
+                par mois s'applique à chaque magasin.
               </span>
             ) : (
               <>
