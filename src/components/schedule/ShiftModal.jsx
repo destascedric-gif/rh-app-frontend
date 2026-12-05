@@ -13,7 +13,8 @@ const SHIFT_TYPES = [
   { value: 'absence', label: 'Absence' },
 ];
 
-export default function ShiftModal({ shift, date, userId, employees, onClose, onSaved }) {
+// siteId : magasin de l'onglet du planning (multi-magasins), donné aux créneaux créés
+export default function ShiftModal({ shift, date, userId, employees, siteId = null, onClose, onSaved }) {
   const { token } = useAuth();
   const isEdit    = !!shift;
 
@@ -112,7 +113,7 @@ export default function ShiftModal({ shift, date, userId, employees, onClose, on
     const failed = [];
     for (const id of form.userIds) {
       try {
-        onSaved?.(await createShift({ ...payload, userId: id }, token));
+        onSaved?.(await createShift({ ...payload, userId: id, ...(siteId ? { siteId } : {}) }, token));
       } catch (err) {
         failed.push({ id, message: err.message });
       }

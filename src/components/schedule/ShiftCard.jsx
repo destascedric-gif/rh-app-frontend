@@ -42,7 +42,7 @@ export default function ShiftCard({
         style={style}
         onClick={onClick}
         data-tooltip={isWorkShift
-          ? `${start} → ${end}${breakLabel ? ` · pause ${breakLabel}` : ''}`
+          ? `${start} → ${end}${breakLabel ? ` · pause ${breakLabel}` : ''}${shift.siteMark ? ` · ${shift.siteMark.name}` : ''}`
           : TYPE_LABELS[type]}
       >
         {isWorkShift ? (tiny ? (
@@ -54,7 +54,11 @@ export default function ShiftCard({
           // Ordinateur (11 nov. 2026) : horaires sur une ligne, pause en
           // dessous — case moins haute, la semaine tient dans l'écran
           <>
-            <span className="badge-times">{start} – {end}</span>
+            <span className="badge-times">
+              {/* Onglet « Tous » du planning à plusieurs magasins : pastille du magasin */}
+              {shift.siteMark && <span className="site-dot badge-site-dot" style={{ background: shift.siteMark.color }} aria-label={shift.siteMark.name} />}
+              {start} – {end}
+            </span>
             {breakLabel && <span className="badge-break">Pause {breakLabel}</span>}
           </>
         )) : showLabel ? (

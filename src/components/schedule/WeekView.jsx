@@ -42,6 +42,24 @@ const DayHeader = ({ date, openDays, pentecostWorked }) => {
   );
 };
 
+// Multi-magasins (5 déc. 2026) : dans l'onglet d'un magasin, le créneau
+// qu'une personne fait dans un autre magasin ce jour-là (shift.away = ce
+// magasin). Grisé et non modifiable ici : un seul créneau par jour.
+const hhmm = (t) => String(t ?? '').slice(0, 5);
+const AwayCard = ({ shift, tiny }) => (
+  <div
+    className={`away-card${tiny ? ' away-card--tiny' : ''}`}
+    title={`Travaille à ${shift.away.name} ce jour-là (${hhmm(shift.start_time)} – ${hhmm(shift.end_time)}). Se modifie dans l'onglet ${shift.away.name}.`}
+  >
+    <span className="away-card-site">
+      <span className="site-dot" style={{ background: shift.away.color }} aria-hidden="true" />
+      {/* Téléphone : la pastille seule (le nom ne tient pas) */}
+      {!tiny && <span className="away-card-name">À {shift.away.name}</span>}
+    </span>
+    {!tiny && <span className="away-card-time">{hhmm(shift.start_time)} – {hhmm(shift.end_time)}</span>}
+  </div>
+);
+
 // Poignée de réorganisation des employés (glisser-déposer une ligne) : six
 // points façon « grip », reconnaissable comme prise en main sans texte.
 const DragHandleIcon = () => (
@@ -63,7 +81,10 @@ const DragHandleIcon = () => (
 // 2026) — toute la semaine tient dans l'écran sans défilement de côté :
 // prénom seul avec le total de la semaine dessous (pas de colonne Total),
 // cases étroites (horaires sans pause, libellés courts).
-export default function WeekView({ days, shifts, meetings = [], countMeetings = false, employees, isAdmin, onShiftClick, onShiftDelete, onTemplateDrop, onMeetingClick, showTotals = true, currentUserId = null, onReorder, openDays, pentecostWorked = false, phone = false }) {
+// shiftOnClosedDay(shift, date) : créneau posé un jour où son magasin est
+// fermé (onglet « Tous » avec plusieurs magasins) ; par défaut, jours
+// d'ouverture de l'entreprise.
+export default function WeekView({ days, shifts, meetings = [], countMeetings = false, employees, isAdmin, onShiftClick, onShiftDelete, onTemplateDrop, onMeetingClick, showTotals = true, currentUserId = null, onReorder, openDays, pentecostWorked = false, phone = false, shiftOnClosedDay = null }) {
   const [dragOverCell, setDragOverCell] = useState(null);
 
   // Semaine resserrée (11 nov. 2026, question de Cédric : « avec 7, 8, 9
@@ -105,6 +126,13 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
       // Réunions hors créneau, si l'entreprise les compte comme travail
       const meetingHours = countMeetings ? meetingExtraMinutes(meetings, shift, userId, toISO(d)) / 60 : 0;
       return sum + (isWorkShift ? (shift.net_hours ?? 0) : 0) + meetingHours;
+    }, 0);
+  // Heures faites dans d'autres magasins (onglet d'un magasin) : le total
+  // reste celui de tous les magasins, « dont … h ici » précise la part du magasin
+  const getAwayTotal = (userId) =>
+    days.reduce((sum, d) => {
+      const shift = getShiftForUserAndDay(userId, toISO(d));
+      return sum + (shift?.away ? (shift.net_hours ?? 0) : 0);
     }, 0);
 
   // Un congé/repos/absence qui se poursuit la veille/le lendemain (même
@@ -184,7 +212,14 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                       ) : (
                         <div>
                           <div className="emp-name">{emp.first_name} {emp.last_name}</div>
-                          <div className="emp-email">{emp.id === currentUserId ? 'Vous' : emp.job_title}</div>
+                          {emp.fromSite ? (
+                            <div className="emp-email emp-from-site">
+                              <span className="site-dot" style={{ background: emp.fromSite.color }} aria-hidden="true" />
+                              Vient de {emp.fromSite.name}
+                            </div>
+                          ) : (
+                            <div className="emp-email">{emp.id === currentUserId ? 'Vous' : emp.job_title}</div>
+                          )}
                         </div>
                       )}
                     </div>
@@ -198,26 +233,30 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                     const cellKey    = `${emp.id}-${dateStr}`;
                     const isDragOver = dragOverCell === cellKey;
                     const cellMeetings = meetingsOn(meetings, dateStr, emp.id);
+                    // Case prise par un autre magasin : on n'y dépose rien
+                    const canDrop = Boolean(onTemplateDrop) && !shift?.away;
                     return (
                       <td
                         key={i}
-                        className={`week-td-cell${shift ? ' has-shift' : ''}${isPast ? ' past' : ''}${isWeekend ? ' weekend' : ''}${holiday ? ' holiday' : ''}${isDragOver ? ' drag-over' : ''}`}
+                        className={`week-td-cell${shift ? ' has-shift' : ''}${shift?.away ? ' away' : ''}${isPast ? ' past' : ''}${isWeekend ? ' weekend' : ''}${holiday ? ' holiday' : ''}${isDragOver ? ' drag-over' : ''}`}
                         // Repères pour le glisser au doigt (touchTemplateDrag)
-                        data-drop-emp={onTemplateDrop ? emp.id : undefined}
-                        data-drop-date={onTemplateDrop ? dateStr : undefined}
-                        onDragOver={(e) => { if (onTemplateDrop) e.preventDefault(); }}
-                        onDragEnter={(e) => { if (onTemplateDrop) { e.preventDefault(); setDragOverCell(cellKey); } }}
+                        data-drop-emp={canDrop ? emp.id : undefined}
+                        data-drop-date={canDrop ? dateStr : undefined}
+                        onDragOver={(e) => { if (canDrop) e.preventDefault(); }}
+                        onDragEnter={(e) => { if (canDrop) { e.preventDefault(); setDragOverCell(cellKey); } }}
                         onDragLeave={() => setDragOverCell((k) => (k === cellKey ? null : k))}
                         onDrop={(e) => {
                           e.preventDefault();
                           setDragOverCell(null);
-                          if (!onTemplateDrop) return;
+                          if (!canDrop) return;
                           const raw = e.dataTransfer.getData('application/json');
                           if (!raw) return;
                           onTemplateDrop(emp.id, dateStr, JSON.parse(raw));
                         }}
                       >
-                        {shift ? (
+                        {shift?.away ? (
+                          <AwayCard shift={shift} tiny={phone} />
+                        ) : shift ? (
                           <ShiftCard
                             shift={shift}
                             isAdmin={isAdmin}
@@ -231,7 +270,8 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                         ) : cellMeetings.length === 0 && (
                           <div className="cell-empty">{isWeekend ? 'Fermé' : '—'}</div>
                         )}
-                        {isAdmin && isWeekend && shift && (shift.type || 'travail') === 'travail' && (
+                        {isAdmin && shift && !shift.away && (shift.type || 'travail') === 'travail'
+                          && (shiftOnClosedDay ? shiftOnClosedDay(shift, d) : isWeekend) && (
                           <span className="week-closed-warn" title="Créneau placé un jour de fermeture">Jour fermé</span>
                         )}
                         {cellMeetings.map((m) => (
@@ -240,7 +280,16 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                       </td>
                     );
                   })}
-                  {totalCol && <td className="week-td-total">{frDecimal(getWeeklyTotal(emp.id))} h</td>}
+                  {totalCol && (() => {
+                    const total = getWeeklyTotal(emp.id);
+                    const away = getAwayTotal(emp.id);
+                    return (
+                      <td className="week-td-total" title={away > 0 ? 'Total de la semaine, tous magasins compris' : undefined}>
+                        {frDecimal(total)} h
+                        {away > 0 && <span className="week-total-here">dont {frDecimal(total - away)} h ici</span>}
+                      </td>
+                    );
+                  })()}
                 </tr>
               );
             })}

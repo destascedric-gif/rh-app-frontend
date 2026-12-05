@@ -28,6 +28,9 @@ import EmployeeMultiSelect from '../components/EmployeeMultiSelect';
 import useMediaQuery, { PHONE_QUERY } from '../utils/useMediaQuery';
 import PageHeader from '../components/PageHeader';
 import { weekLabel } from '../utils/weekLabel';
+import { useCompanySites } from '../hooks/useCompanySites';
+import Select from '../components/Select';
+import { isClosedDay } from '../utils/openDays';
 
 const getMondayOfWeek = (date = new Date()) => {
   const d   = new Date(date);
@@ -41,6 +44,10 @@ const getMondayOfWeek = (date = new Date()) => {
 const displayedEmployeesFor = (employees, ids) => (ids.length > 0
   ? employees.filter(e => ids.includes(e.id))
   : employees);
+
+// Multi-magasins (5 déc. 2026) : onglet du planning retenu d'une visite à l'autre
+const SITE_TAB_KEY = 'orgaly_planning_magasin';
+const isWork = (s) => (s.type || 'travail') === 'travail';
 
 const MONTH_NAMES = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 
@@ -88,6 +95,19 @@ export default function AdminSchedule() {
   // PDF du planning d'un mois (2 déc. 2026) : toutes les entreprises, sur
   // ordinateur seulement
   const [pdfOpen, setPdfOpen] = useState(false);
+
+  // ── Magasins (5 déc. 2026) ──
+  // Un onglet par magasin, plus « Tous », dès que l'entreprise en a deux.
+  // Dans l'onglet d'un magasin : ses salariés, plus ceux qui y ont un
+  // créneau ou qu'on vient d'ajouter en renfort ; leurs créneaux dans un
+  // autre magasin sont grisés ; les totaux restent tous magasins compris.
+  const companySites = useCompanySites(token);
+  const mainSiteId = companySites?.find((s) => s.is_main)?.id ?? null;
+  const [siteTab, setSiteTab] = useState(() => {
+    try { return localStorage.getItem(SITE_TAB_KEY) || ''; } catch { return ''; }
+  });
+  // Renforts ajoutés à la main (sans créneau ici pour l'instant)
+  const [addedIds, setAddedIds] = useState([]);
 
   useEffect(() => {
     getWeekTemplates(token).then(setWeekTemplates).catch(console.error);
@@ -213,6 +233,59 @@ export default function AdminSchedule() {
     }
   };
 
+  // Onglet affiché : un magasin (par défaut le principal) ou 'all'
+  const activeTab = !companySites ? null
+    : siteTab === 'all' ? 'all'
+    : companySites.some((s) => s.id === siteTab) ? siteTab : mainSiteId;
+  const currentSite = activeTab && activeTab !== 'all' ? companySites.find((s) => s.id === activeTab) : null;
+  const chooseTab = (id) => {
+    setSiteTab(id);
+    setAddedIds([]);
+    setFilteredIds([]);
+    try { localStorage.setItem(SITE_TAB_KEY, id); } catch { /* stockage indisponible */ }
+  };
+  const siteById = new Map((companySites ?? []).map((s) => [s.id, s]));
+  const siteOfShift = (s) => s.site_id ?? mainSiteId;
+  const homeOf = (e) => e.site_id ?? mainSiteId;
+
+  let viewEmployees = employees;
+  let viewShifts = shifts;
+  let renfortChoices = [];
+  if (currentSite) {
+    const here = currentSite.id;
+    const workingHere = new Set(shifts.filter((s) => isWork(s) && siteOfShift(s) === here).map((s) => s.user_id));
+    viewEmployees = employees
+      .filter((e) => homeOf(e) === here || workingHere.has(e.id) || addedIds.includes(e.id))
+      .map((e) => (homeOf(e) === here ? e : { ...e, fromSite: siteById.get(homeOf(e)) }));
+    viewShifts = shifts.map((s) => (isWork(s) && siteOfShift(s) !== here
+      ? { ...s, away: siteById.get(siteOfShift(s)) ?? { name: 'un autre magasin' } }
+      : s));
+    // Renfort : les salariés actifs des autres magasins, ceux prévus pour ici d'abord
+    const shown = new Set(viewEmployees.map((e) => e.id));
+    const planned = (e) => (e.backup_site_ids ?? []).includes(here);
+    renfortChoices = employees
+      .filter((e) => e.is_active !== false && e.role !== 'admin' && !shown.has(e.id))
+      .sort((a, b) => Number(planned(b)) - Number(planned(a)));
+  }
+  // Onglet « Tous » : chaque créneau de travail porte la pastille de son magasin
+  if (companySites && !currentSite) {
+    viewShifts = shifts.map((s) => (isWork(s) ? { ...s, siteMark: siteById.get(siteOfShift(s)) } : s));
+  }
+  // Mois : les créneaux du magasin seulement (plus les congés et repos de ses salariés)
+  const viewIds = new Set(viewEmployees.map((e) => e.id));
+  const monthShifts = currentSite
+    ? viewShifts.filter((s) => !s.away && (isWork(s) || viewIds.has(s.user_id)))
+    : shifts;
+  // Onglet « Tous » : un jour n'est fermé que si tous les magasins le sont ;
+  // un créneau est signalé « Jour fermé » selon les jours de son magasin
+  const allOpenDays = companySites && [0, 1, 2, 3, 4, 5, 6]
+    .map((i) => (companySites.some((s) => (s.open_days ?? openDays ?? '')[i] === '1') ? '1' : '0')).join('');
+  const viewOpenDays = currentSite?.open_days ?? allOpenDays ?? openDays;
+  const shiftOnClosedDay = companySites && !currentSite
+    ? (s, date) => isClosedDay(date, siteById.get(siteOfShift(s))?.open_days ?? openDays)
+    : null;
+  const siteId = currentSite?.id ?? null;
+
   // Dépose d'un horaire type sur une case du planning : crée le créneau
   // directement avec les horaires du modèle, sans passer par la fenêtre de
   // création (choix du client — la rapidité prime sur la confirmation).
@@ -220,7 +293,7 @@ export default function AdminSchedule() {
     // "Repos" glissé : jour entier non travaillé (mêmes bornes qu'un congé)
     if (template.kind === 'repos') {
       handleSaved(await createShift(
-        { userId, date, startTime: '00:00', endTime: '23:59', breaks: [], type: 'repos' },
+        { userId, date, startTime: '00:00', endTime: '23:59', breaks: [], type: 'repos', ...(siteId ? { siteId: siteId } : {}) },
         token
       ));
       return;
@@ -229,7 +302,7 @@ export default function AdminSchedule() {
       ? [{ start_time: template.break_start, end_time: template.break_end, label: 'Pause' }]
       : [];
     handleSaved(await createShift(
-      { userId, date, startTime: template.start_time, endTime: template.end_time, breaks, type: 'travail' },
+      { userId, date, startTime: template.start_time, endTime: template.end_time, breaks, type: 'travail', ...(siteId ? { siteId: siteId } : {}) },
       token
     ));
   };
@@ -246,7 +319,7 @@ export default function AdminSchedule() {
   // affiché (menu des employés) et libre ce jour-là : appliqué directement ;
   // sinon, fenêtre « À quels salariés ? ».
   const [assign, setAssign] = useState(null);
-  const assignPeople = displayedEmployeesFor(employees, filteredIds).filter(e => e.is_active !== false);
+  const assignPeople = displayedEmployeesFor(viewEmployees, filteredIds).filter(e => e.is_active !== false);
   const handleDayDrop = (date, template) => {
     const busy = (id) => shifts.some(s => s.user_id === id && s.date?.slice(0, 10) === date);
     if (filteredIds.length === 1 && assignPeople.length === 1 && !busy(assignPeople[0].id)) {
@@ -276,7 +349,7 @@ export default function AdminSchedule() {
   const weekDays = getWeekDays(monday);
   const range = getDateRange();
 
-  const displayedEmployees = displayedEmployeesFor(employees, filteredIds);
+  const displayedEmployees = displayedEmployeesFor(viewEmployees, filteredIds);
 
   // Date proposée pour une nouvelle réunion : aujourd'hui s'il est affiché
   const defaultMeetingDate = () => {
@@ -288,9 +361,36 @@ export default function AdminSchedule() {
     <div className="page page--wide">
       <PageHeader
         title="Planning"
+        titleAside={companySites && (
+          <div className="site-tabs role-toggle" role="tablist" aria-label="Magasins">
+            {companySites.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === s.id}
+                className={`role-btn${activeTab === s.id ? ' active' : ''}`}
+                onClick={() => chooseTab(s.id)}
+              >
+                <span className="site-dot" style={{ background: s.color }} aria-hidden="true" />
+                {s.name}
+              </button>
+            ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'all'}
+              className={`role-btn${activeTab === 'all' ? ' active' : ''}`}
+              onClick={() => chooseTab('all')}
+            >
+              Tous
+            </button>
+          </div>
+        )}
         actions={isPhone ? null : (
           <>
-            {aiEnabled && (
+            {/* IA : pour toute l'entreprise, depuis l'onglet « Tous » (magasins) */}
+            {aiEnabled && !currentSite && (
               <button className="btn-secondary" onClick={() => { setAiNotice(''); setAiOpen(true); }}>
                 <span className="ai-spark" aria-hidden="true">✦</span> Générer avec l'IA
               </button>
@@ -322,7 +422,7 @@ export default function AdminSchedule() {
           {filterOpen && (
             <div className="schedule-filter schedule-filter--phone">
               <EmployeeMultiSelect
-                employees={employees}
+                employees={viewEmployees}
                 value={filteredIds}
                 onChange={setFilteredIds}
                 allLabel="Tous les employés"
@@ -345,7 +445,7 @@ export default function AdminSchedule() {
       <div className="schedule-toolbar">
         <div className="schedule-filter">
           <EmployeeMultiSelect
-            employees={employees}
+            employees={viewEmployees}
             value={filteredIds}
             onChange={setFilteredIds}
             allLabel="Tous les employés"
@@ -380,7 +480,10 @@ export default function AdminSchedule() {
           en semaine (avant, dans la barre : Semaine/Mois passait à la ligne,
           demande de Cédric de les remettre comme en semaine) */}
       {shownView !== 'week' && <TemplatePalette templates={templates} onTouchDrop={handleAnyDrop} compact />}
-      {shownView === 'week' && (
+      {shownView === 'week' && currentSite && (
+        <TemplatePalette templates={templates} onTouchDrop={handleAnyDrop} />
+      )}
+      {shownView === 'week' && !currentSite && (
         <TemplatePalette templates={templates} onTouchDrop={handleAnyDrop}>
           <WeekTemplatesMenu
             weekTemplates={weekTemplates}
@@ -403,11 +506,11 @@ export default function AdminSchedule() {
       {loading ? (
         <p className="tab-loading">Chargement…</p>
       ) : view === 'month' && isPhone ? (
-        <PhoneCalendar openDays={openDays} pentecostWorked={pentecostWorked}
+        <PhoneCalendar openDays={viewOpenDays} pentecostWorked={pentecostWorked}
           key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
           year={monthDate.getFullYear()}
           month={monthDate.getMonth()}
-          shifts={shifts}
+          shifts={monthShifts}
           meetings={meetings}
           isAdmin
           selectedUserIds={filteredIds}
@@ -418,9 +521,10 @@ export default function AdminSchedule() {
           onTemplateDropDay={handleDayDrop}
         />
       ) : view === 'week' ? (
-        <WeekView openDays={openDays} pentecostWorked={pentecostWorked}
+        <>
+        <WeekView openDays={viewOpenDays} pentecostWorked={pentecostWorked}
           days={weekDays}
-          shifts={shifts}
+          shifts={viewShifts}
           meetings={meetings}
           countMeetings={countMeetings}
           employees={displayedEmployees}
@@ -431,13 +535,31 @@ export default function AdminSchedule() {
           onMeetingClick={(meeting) => setMeetingModal({ meeting })}
           onReorder={handleReorder}
           phone={isPhone}
+          shiftOnClosedDay={shiftOnClosedDay}
         />
+        {currentSite && renfortChoices.length > 0 && (
+          <div className="site-add-person">
+            <Select
+              value=""
+              onChange={(e) => e.target.value && setAddedIds((ids) => [...ids, e.target.value])}
+            >
+              <option value="">+ Ajouter quelqu'un d'un autre magasin cette semaine</option>
+              {renfortChoices.map((e) => (
+                <option key={e.id} value={e.id}>
+                  {`${e.first_name} ${e.last_name} · ${siteById.get(homeOf(e))?.name ?? ''}`
+                    + ((e.backup_site_ids ?? []).includes(currentSite.id) ? ' (renfort prévu)' : '')}
+                </option>
+              ))}
+            </Select>
+          </div>
+        )}
+        </>
       ) : (
-        <MonthView openDays={openDays} pentecostWorked={pentecostWorked}
+        <MonthView openDays={viewOpenDays} pentecostWorked={pentecostWorked}
           key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
           year={monthDate.getFullYear()}
           month={monthDate.getMonth()}
-          shifts={shifts}
+          shifts={monthShifts}
           meetings={meetings}
           isAdmin={true}
           selectedUserIds={filteredIds}
@@ -555,7 +677,11 @@ export default function AdminSchedule() {
           shift={modal.shift}
           date={modal.date}
           userId={modal.userId}
-          employees={employees}
+          // Onglet d'un magasin : ses salariés et les renforts prévus pour lui
+          employees={currentSite
+            ? [...viewEmployees, ...renfortChoices.filter((e) => (e.backup_site_ids ?? []).includes(currentSite.id))]
+            : employees}
+          siteId={siteId}
           onClose={() => setModal(null)}
           onSaved={handleSaved}
         />

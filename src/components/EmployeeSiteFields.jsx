@@ -31,7 +31,8 @@ export default function EmployeeSiteFields({ sites, siteId, backupSiteIds, first
           {sites.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
         </Select>
         <span className="hint">
-          Là où {who === 'Ce salarié' ? 'ce salarié' : who} travaille d'habitude. Son planning et ses congés y sont rangés.
+          Là où {who === 'Ce salarié' ? 'ce salarié' : who} travaille d'habitude. En changer déplace aussi
+          ses créneaux à venir de l'ancien magasin.
         </span>
       </div>
       <fieldset className="field">
