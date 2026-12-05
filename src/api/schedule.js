@@ -25,9 +25,10 @@ export const getAdminSchedule = (start, end, userId, token) =>
 
 // PDF du planning d'un mois (2 déc. 2026) : renvoie le fichier (Blob).
 // layout : 'ensemble' | 'semaines' ; period : 'semaines' (semaines complètes) | 'mois'
-export const downloadSchedulePdf = async ({ month, layout, period, userIds = [] }, token) => {
+export const downloadSchedulePdf = async ({ month, layout, period, userIds = [], siteId = null }, token) => {
   const params = new URLSearchParams({ month, layout, period });
   if (userIds.length > 0) params.set('userIds', userIds.join(','));
+  if (siteId) params.set('siteId', siteId);
   const res = await fetch(`${API}/schedule/admin/pdf?${params}`, {
     headers: { Authorization: `Bearer ${token}` },
   });

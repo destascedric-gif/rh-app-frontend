@@ -623,9 +623,10 @@ export default function AdminSchedule() {
         <SchedulePdfModal
           // Mois affiché, ou celui du jeudi de la semaine affichée
           initialMonth={view === 'month' ? monthDate : new Date(weekDays[3])}
-          employees={employees}
+          employees={currentSite ? employees.filter((e) => homeOf(e) === currentSite.id) : employees}
           filteredIds={filteredIds}
-          openDays={openDays}
+          openDays={viewOpenDays}
+          site={currentSite}
           pentecostWorked={pentecostWorked}
           onClose={() => setPdfOpen(false)}
         />

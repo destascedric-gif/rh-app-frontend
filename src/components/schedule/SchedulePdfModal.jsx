@@ -58,7 +58,9 @@ export const DownloadIcon = () => (
   </svg>
 );
 
-export default function SchedulePdfModal({ initialMonth, employees, filteredIds, openDays, pentecostWorked, onClose }) {
+// site : onglet d'un magasin (entreprise à plusieurs magasins) → PDF de ce
+// magasin ; employees = alors ses salariés (les renforts sont ajoutés par le serveur)
+export default function SchedulePdfModal({ initialMonth, employees, filteredIds, openDays, pentecostWorked, onClose, site = null }) {
   const { token } = useAuth();
   const [month, setMonth] = useState(new Date(initialMonth.getFullYear(), initialMonth.getMonth(), 1));
   const [layout, setLayout] = useState(() => readChoice(LAYOUT_KEY, ['ensemble', 'semaines'], 'semaines'));
@@ -79,7 +81,9 @@ export default function SchedulePdfModal({ initialMonth, employees, filteredIds,
   const chosen = filteredIds.length > 0;
   const who = chosen
     ? `${filteredIds.length} salarié${filteredIds.length > 1 ? 's' : ''} choisi${filteredIds.length > 1 ? 's' : ''} dans le menu`
-    : `tous les salariés (${active.length})`;
+    : site
+      ? `${site.name} : ${active.length} salarié${active.length > 1 ? 's' : ''} et les renforts`
+      : `tous les salariés (${active.length})`;
 
   const shiftMonth = (n) => { setError(''); setMonth(new Date(y, m + n, 1)); };
 
@@ -94,8 +98,9 @@ export default function SchedulePdfModal({ initialMonth, employees, filteredIds,
         layout,
         period,
         userIds: chosen ? filteredIds : [],
+        siteId: site?.id ?? null,
       }, token);
-      const name = `Planning ${MONTHS[m]} ${y} - ${layout === 'ensemble' ? 'vue d\'ensemble' : 'semaine par semaine'}.pdf`;
+      const name = `Planning ${MONTHS[m]} ${y}${site ? ` - ${site.name}` : ''} - ${layout === 'ensemble' ? 'vue d\'ensemble' : 'semaine par semaine'}.pdf`;
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
