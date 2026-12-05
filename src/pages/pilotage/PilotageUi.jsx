@@ -319,6 +319,7 @@ export function CompaniesTable({ companies, sort, onSort }) {
                 ? <span className="pil-ai-tag pil-ai-tag--on">IA</span>
                 : c.ai_option_requested_at && <span className="pil-ai-tag">IA demandée</span>}
               {c.payroll_enabled && <span className="pil-ai-tag pil-ai-tag--on">Paie</span>}
+              {c.multi_site_enabled && <span className="pil-ai-tag pil-ai-tag--on">{c.sites > 1 ? `${c.sites} magasins` : 'Magasins'}</span>}
             </td>
             <td>{fmtDate(c.created_at)}</td>
             <td>{c.employees}</td>

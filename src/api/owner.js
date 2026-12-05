@@ -29,6 +29,8 @@ export const getOwnerVisits      = (days, token)         => req('GET', `/owner/v
 export const setOwnerCompanyAi   = (id, enabled, token)  => req('PATCH', `/owner/companies/${id}/ai`, token, { enabled });
 // Paie sur demande (2 déc. 2026) : interrupteur « Paie » de la fiche entreprise
 export const setOwnerCompanyPayroll = (id, enabled, token) => req('PATCH', `/owner/companies/${id}/payroll`, token, { enabled });
+// Plusieurs magasins (5 déc. 2026) : interrupteur « Magasins » de la fiche entreprise
+export const setOwnerCompanyMultiSite = (id, enabled, token) => req('PATCH', `/owner/companies/${id}/multi-site`, token, { enabled });
 // Fermeture du compte à la demande du client (4 déc. 2026) : suppression
 // définitive ; confirmName = nom de l'entreprise retapé
 export const deleteOwnerCompany = (id, confirmName, token) => req('DELETE', `/owner/companies/${id}`, token, { confirmName });

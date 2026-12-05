@@ -18,6 +18,9 @@ import { DEFAULT_OPEN_DAYS, OPEN_DAY_LABELS } from '../utils/openDays';
 import { SHIFT_PALETTE, NEUTRAL_SHIFT_COLOR } from '../components/schedule/shiftColor';
 import { DEFAULT_PRIMARY_COLOR, normalizePrimaryColor } from '../utils/brandColor';
 import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal';
+import { getSites } from '../api/sites';
+import { getEmployees } from '../api/employees';
+import SitesManager from '../components/SitesManager';
 
 const EMPTY_PASSWORD_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 // color vide = couleur libre attribuée automatiquement par le serveur
@@ -58,6 +61,8 @@ const toForm = (data) => ({
   agreementChoice:             agreementChoice(data.idcc),
   // Accès au planning généré par IA (lecture seule : réglé par Orgaly)
   aiPlanningEnabled:           Boolean(data.ai_planning_enabled),
+  // Plusieurs magasins (lecture seule : activé par Orgaly, 5 déc. 2026)
+  multiSiteEnabled:            Boolean(data.multi_site_enabled),
 });
 
 // "1111110" → "Lun → Sam" ; jours non consécutifs : "Lun, Mer, Sam"
@@ -99,6 +104,18 @@ const SECTIONS = {
         <rect x="3.5" y="4.5" width="17" height="16" rx="2" />
         <path d="M8 3v3M16 3v3M3.5 9.5h17" />
         <circle cx="12" cy="15" r="2.2" />
+      </svg>
+    ),
+  },
+  // Multi-magasins (5 déc. 2026) : tuile visible seulement quand Orgaly a
+  // activé la fonction pour l'entreprise
+  sites: {
+    title: 'Magasins',
+    icon: (
+      <svg {...icon}>
+        <path d="M4 9.5V20h16V9.5" />
+        <path d="M3 9.5 5 4h14l2 5.5a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 9.5z" />
+        <path d="M10 20v-5h4v5" />
       </svg>
     ),
   },
@@ -235,6 +252,9 @@ export default function Settings() {
   const [presence, setPresence] = useState({ rules: [], jobTitles: [], loaded: false });
   // Derniers paramètres enregistrés : rétablis si on ferme une fenêtre sans enregistrer
   const savedRef = useRef(null);
+  // Magasins ({ enabled, colors, sites }) et salariés actifs, pour la fenêtre Magasins
+  const [sitesData, setSitesData] = useState(null);
+  const [siteEmployees, setSiteEmployees] = useState([]);
 
   const [pwForm, setPwForm] = useState(EMPTY_PASSWORD_FORM);
   const [pwSaving, setPwSaving] = useState(false);
@@ -264,6 +284,24 @@ export default function Settings() {
   useEffect(() => {
     getPresenceRules(token).then((data) => setPresence({ ...data, loaded: true })).catch(console.error);
   }, [token]);
+  // Magasins : chargés seulement si la fonction est activée pour l'entreprise
+  const multiSite = Boolean(form?.multiSiteEnabled);
+  useEffect(() => {
+    if (!multiSite) return;
+    getSites(token).then(setSitesData).catch(console.error);
+    getEmployees(token).then((list) => setSiteEmployees(list.filter((e) => e.is_active))).catch(console.error);
+  }, [token, multiSite]);
+
+  // Magasins modifiés : les jours d'ouverture du magasin principal sont ceux
+  // de l'entreprise (onglet Planning → Jours d'ouverture)
+  const handleSitesChange = (next) => {
+    setSitesData(next);
+    const mainDays = next.sites.find((s) => s.is_main)?.open_days;
+    if (mainDays && savedRef.current) {
+      savedRef.current = { ...savedRef.current, openDays: mainDays };
+      setForm((f) => ({ ...f, openDays: mainDays }));
+    }
+  };
 
   // Aperçu en direct de la couleur principale : appliquée au site pendant le
   // choix, mais annulée en quittant la page si elle n'a pas été enregistrée.
@@ -374,6 +412,10 @@ export default function Settings() {
     try {
       await updateSettings(form, token);
       savedRef.current = form;
+      // Jours d'ouverture de l'entreprise = ceux du magasin principal
+      setSitesData((d) => d && {
+        ...d, sites: d.sites.map((s) => (s.is_main ? { ...s, open_days: form.openDays } : s)),
+      });
       setOpenSection(null);
       setNotice('Paramètres enregistrés.');
     } catch (err) {
@@ -460,6 +502,17 @@ export default function Settings() {
         )}
       </>
     ),
+    sites: sitesData && (
+      <span className="settings-tile-chips">
+        <span>{sitesData.sites.length} magasin{sitesData.sites.length > 1 ? 's' : ''} :</span>
+        {sitesData.sites.map((s) => (
+          <span key={s.id} className="settings-tile-inline">
+            <span className="site-dot" style={{ background: s.color || sitesData.colors[0] }} aria-hidden="true" />
+            {s.name}
+          </span>
+        ))}
+      </span>
+    ),
     security: 'Mot de passe de connexion',
   };
 
@@ -493,7 +546,7 @@ export default function Settings() {
       {notice && <p className="settings-notice" role="status">{notice}</p>}
 
       <div className="settings-grid">
-        {Object.entries(SECTIONS).map(([id, s]) => (
+        {Object.entries(SECTIONS).filter(([id]) => id !== 'sites' || (saved.multiSiteEnabled && sitesData)).map(([id, s]) => (
           <button key={id} type="button" className="settings-tile" onClick={() => openWindow(id)}>
             <span className="settings-tile-icon">{s.icon}</span>
             <span className="settings-tile-body">
@@ -712,6 +765,12 @@ export default function Settings() {
                         Cliquez sur un jour pour l'ouvrir ou le fermer. Les jours fermés sont grisés dans le
                         planning. Ce réglage ne change pas le décompte des congés.
                       </span>
+                      {sitesData?.sites.length > 1 && (
+                        <span className="hint">
+                          Ce sont les jours du magasin principal ({sitesData.sites.find((s) => s.is_main)?.name}).
+                          Ceux des autres magasins se règlent dans Paramètres → Magasins.
+                        </span>
+                      )}
                     </div>
                   )}
                   {planningTab === 'manager' && (
@@ -958,6 +1017,18 @@ export default function Settings() {
               )}
             </div>
           </div>
+        </SettingsWindow>
+      )}
+
+      {openSection === 'sites' && sitesData && (
+        <SettingsWindow id="sites" tabs onClose={closeWindow}>
+          <SitesManager
+            token={token}
+            data={sitesData}
+            employees={siteEmployees}
+            onChange={handleSitesChange}
+            onClose={closeWindow}
+          />
         </SettingsWindow>
       )}
 

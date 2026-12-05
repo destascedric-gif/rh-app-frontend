@@ -4,6 +4,8 @@ import { useAuth } from '../context/AuthContext';
 import { getEmployee, updateEmployee } from '../api/employees';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
+import EmployeeSiteFields from '../components/EmployeeSiteFields';
+import { useCompanySites } from '../hooks/useCompanySites';
 
 const CONTRACT_TYPES = ['CDI', 'CDD', 'Alternance', 'Stage', 'Freelance'];
 const WORK_TIMES = ['Temps plein', 'Temps partiel'];
@@ -17,7 +19,10 @@ export default function EmployeeForm() {
     firstName: '', lastName: '', email: '', phone: '',
     jobTitle: '', department: '', contractType: '', workTime: '', weeklyHours: '',
     hireDate: '', grossSalary: '', birthDate: '',
+    siteId: '', backupSiteIds: [],
   });
+  // Magasins de l'entreprise (null : un seul magasin, rien ne change)
+  const sites = useCompanySites(token);
   const [loading,  setLoading]  = useState(true);
   const [saving,   setSaving]   = useState(false);
   const [error,    setError]    = useState('');
@@ -38,6 +43,8 @@ export default function EmployeeForm() {
         hireDate:       emp.hire_date?.slice(0,10) ?? '',
         grossSalary:    emp.gross_salary    ?? '',
         birthDate:      emp.birth_date?.slice(0,10) ?? '',
+        siteId:         emp.site_id ?? '',
+        backupSiteIds:  emp.backup_site_ids ?? [],
       });
     }).catch(err => setError(err.message))
       .finally(() => setLoading(false));
@@ -59,7 +66,9 @@ export default function EmployeeForm() {
     setSaving(true);
     setError('');
     try {
-      await updateEmployee(id, form, token);
+      // Magasin envoyé seulement quand l'entreprise en a plusieurs
+      const { siteId: _siteId, backupSiteIds: _backupSiteIds, ...rest } = form;
+      await updateEmployee(id, sites ? form : rest, token);
       setSuccess('Fiche mise à jour avec succès !');
       setTimeout(() => navigate(`/employees/${id}`), 1500);
     } catch (err) {
@@ -124,6 +133,15 @@ export default function EmployeeForm() {
               <input name="department" value={form.department} onChange={handleChange} placeholder="Tech, Vente…" />
             </div>
           </div>
+          {sites && (
+            <EmployeeSiteFields
+              sites={sites}
+              siteId={form.siteId}
+              backupSiteIds={form.backupSiteIds}
+              firstName={form.firstName}
+              onChange={(v) => setForm((f) => ({ ...f, ...v }))}
+            />
+          )}
           <div className="field-row">
             <div className="field">
               <label>Type de contrat</label>

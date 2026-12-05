@@ -1,7 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyPayroll, deleteOwnerCompany } from '../../api/owner';
+import {
+  getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyPayroll, setOwnerCompanyMultiSite, deleteOwnerCompany,
+} from '../../api/owner';
 import { PageHead, CardHead, Chart, JournalCard, PlanPill, Icon } from './PilotageUi';
 import { fmtDate, fmtEuro, fmtMonth, activityLabel, plural, isStale } from './pilotageUtils';
 
@@ -19,6 +21,8 @@ export default function PilEntreprise() {
   const [aiError, setAiError] = useState('');
   const [payrollSaving, setPayrollSaving] = useState(false);
   const [payrollError, setPayrollError] = useState('');
+  const [multiSiteSaving, setMultiSiteSaving] = useState(false);
+  const [multiSiteError, setMultiSiteError] = useState('');
   const [showTop, setShowTop] = useState(false);
   // Fermeture du compte à la demande du client (4 déc. 2026)
   const navigate = useNavigate();
@@ -70,6 +74,27 @@ export default function PilEntreprise() {
       setPayrollError(err.message);
     } finally {
       setPayrollSaving(false);
+    }
+  };
+
+  // Interrupteur « Magasins » (5 déc. 2026) : fonction réservée au début ;
+  // Cédric l’active pour une entreprise qui a plusieurs magasins. Couper
+  // garde les magasins déjà créés (le gérant ne peut plus en ajouter).
+  const toggleMultiSite = async () => {
+    const on = data.company.multi_site_enabled;
+    const question = on
+      ? `Couper les magasins multiples pour ${data.company.name} ? Elle ne pourra plus ajouter de magasin (rien n’est effacé).`
+      : `Activer les magasins multiples pour ${data.company.name} ? Le gérant verra « Magasins » dans ses Paramètres.`;
+    if (!window.confirm(question)) return;
+    setMultiSiteSaving(true);
+    setMultiSiteError('');
+    try {
+      const r = await setOwnerCompanyMultiSite(id, !on, token);
+      setData((d) => ({ ...d, company: { ...d.company, ...r } }));
+    } catch (err) {
+      setMultiSiteError(err.message);
+    } finally {
+      setMultiSiteSaving(false);
     }
   };
 
@@ -148,6 +173,21 @@ export default function PilEntreprise() {
             {c.payroll_enabled ? 'Paie activée' : 'Paie désactivée'}
           </button>
           {payrollError && <p className="pil-ai-error">{payrollError}</p>}
+          <button
+            type="button"
+            role="switch"
+            aria-checked={Boolean(c.multi_site_enabled)}
+            className={`pil-switch${c.multi_site_enabled ? ' on' : ''}`}
+            disabled={multiSiteSaving}
+            onClick={toggleMultiSite}
+            title={c.multi_site_enabled ? 'Couper les magasins multiples' : 'Activer les magasins multiples : « Magasins » apparaît dans ses Paramètres'}
+          >
+            <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
+            {c.multi_site_enabled
+              ? `Multi-magasins activé · ${c.sites} magasin${c.sites > 1 ? 's' : ''}`
+              : 'Multi-magasins désactivé'}
+          </button>
+          {multiSiteError && <p className="pil-ai-error">{multiSiteError}</p>}
         </div>
       </header>
 
