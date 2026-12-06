@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyMultiSite, deleteOwnerCompany,
+  getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyMultiSite, setOwnerCompanyQrClock,
+  deleteOwnerCompany,
 } from '../../api/owner';
 import { PageHead, CardHead, Chart, JournalCard, PlanPill, Icon } from './PilotageUi';
 import { fmtDate, fmtEuro, fmtMonth, activityLabel, plural, isStale } from './pilotageUtils';
@@ -21,6 +22,8 @@ export default function PilEntreprise() {
   const [aiError, setAiError] = useState('');
   const [multiSiteSaving, setMultiSiteSaving] = useState(false);
   const [multiSiteError, setMultiSiteError] = useState('');
+  const [qrSaving, setQrSaving] = useState(false);
+  const [qrError, setQrError] = useState('');
   const [showTop, setShowTop] = useState(false);
   // Fermeture du compte à la demande du client (4 déc. 2026)
   const navigate = useNavigate();
@@ -72,6 +75,26 @@ export default function PilEntreprise() {
       setMultiSiteError(err.message);
     } finally {
       setMultiSiteSaving(false);
+    }
+  };
+
+  // Interrupteur « Pointage QR » (6 déc. 2026) : fonction réservée au début.
+  // Couper n'efface rien, mais les affiches imprimées ne marchent plus.
+  const toggleQrClock = async () => {
+    const on = data.company.qr_clock_enabled;
+    const question = on
+      ? `Couper le pointage par QR code pour ${data.company.name} ? Les affiches imprimées ne marcheront plus (rien n’est effacé).`
+      : `Activer le pointage par QR code pour ${data.company.name} ? Le gérant verra « Pointage » dans ses Paramètres (affiche à imprimer).`;
+    if (!window.confirm(question)) return;
+    setQrSaving(true);
+    setQrError('');
+    try {
+      const r = await setOwnerCompanyQrClock(id, !on, token);
+      setData((d) => ({ ...d, company: { ...d.company, ...r } }));
+    } catch (err) {
+      setQrError(err.message);
+    } finally {
+      setQrSaving(false);
     }
   };
 
@@ -157,9 +180,25 @@ export default function PilEntreprise() {
               <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
               MULTI-MAG
             </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(c.qr_clock_enabled)}
+              aria-label="Pointage par QR code"
+              className={`pil-switch${c.qr_clock_enabled ? ' on' : ''}`}
+              disabled={qrSaving}
+              onClick={toggleQrClock}
+              title={c.qr_clock_enabled
+                ? 'Pointage par QR code activé. Cliquer pour couper.'
+                : 'Pointage par QR code désactivé. Cliquer pour activer : « Pointage » (affiche à imprimer) apparaît dans ses Paramètres.'}
+            >
+              <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
+              QR
+            </button>
           </div>
           {aiError && <p className="pil-ai-error">{aiError}</p>}
           {multiSiteError && <p className="pil-ai-error">{multiSiteError}</p>}
+          {qrError && <p className="pil-ai-error">{qrError}</p>}
         </div>
       </header>
 

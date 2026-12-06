@@ -3678,6 +3678,79 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .pcal-item-site { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--text-muted); }
 .pcal-item-site .site-dot { width: 7px; height: 7px; }
 
+/* ── Pointage par QR code (6 déc. 2026) ──────────────────────
+   Page ouverte par le QR imprimé du magasin (/pointer/…) : grande
+   confirmation lisible d'un coup d'œil sur le téléphone. */
+.clk-page {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 20px; background: var(--bg);
+}
+.clk-card {
+  width: 100%; max-width: 380px;
+  background: var(--bg-card); border-radius: var(--radius-xl); box-shadow: var(--shadow-md);
+  padding: 22px 24px 18px; text-align: center;
+}
+.clk-brand { display: inline-flex; align-items: center; gap: 8px; font: 600 15px 'Space Grotesk', sans-serif; color: var(--text); margin-bottom: 22px; }
+.clk-logo { width: 26px; height: 26px; border-radius: 7px; background: #3457D5; display: inline-flex; align-items: center; justify-content: center; }
+.clk-icon {
+  width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 30px 'Space Grotesk', sans-serif;
+}
+.clk-icon--in  { background: var(--success-bg); color: var(--success); }
+.clk-icon--out { background: var(--primary-light); color: var(--primary); }
+.clk-icon--error { background: var(--danger-bg); color: var(--danger); }
+.clk-icon--muted { background: var(--bg-hover); color: var(--text-muted); }
+.clk-kicker { margin: 0; font-weight: 600; font-size: 16px; color: var(--text-muted); }
+.clk-time { font: 700 52px/1.1 'Space Grotesk', sans-serif; color: var(--text); margin: 4px 0 2px; letter-spacing: -1px; }
+.clk-day { margin: 0 0 10px; color: var(--text-muted); font-size: 15px; }
+.clk-site { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 8px; font-weight: 600; font-size: 14px; }
+.clk-site span { width: 9px; height: 9px; border-radius: 50%; }
+.clk-planned { margin: 0 0 4px; font-size: 14px; color: var(--text-muted); }
+.clk-hello { margin: 14px 0 0; font-size: 15px; color: var(--text); }
+.clk-privacy { margin: 14px 0 0; font-size: 12.5px; color: var(--text-light); }
+.clk-title { font: 700 24px 'Space Grotesk', sans-serif; margin: 0 0 8px; }
+.clk-text { margin: 0; color: var(--text-muted); font-size: 15px; line-height: 1.5; }
+.clk-undo { margin-top: 16px; background: none; border: none; color: var(--text-light); font-size: 13.5px; text-decoration: underline; cursor: pointer; padding: 6px; }
+.clk-links { display: flex; justify-content: center; gap: 22px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border-soft); }
+.clk-links a { color: var(--primary); font-weight: 600; font-size: 14.5px; text-decoration: none; }
+
+/* Paramètres → Pointage : affiche de chaque magasin et alertes */
+.clkset-intro { margin: 0 0 14px; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
+.clkset-sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+.clkset-site {
+  display: flex; gap: 16px; align-items: center;
+  padding: 14px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--bg-subtle);
+}
+.clkset-qr { flex-shrink: 0; width: 104px; height: 104px; padding: 7px; background: #fff; border: 2px solid #3457D5; border-radius: 12px; }
+.clkset-qr svg { display: block; width: 100%; height: 100%; }
+.clkset-site-body { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.clkset-site-name { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; }
+.clkset-site-name .site-dot { width: 9px; height: 9px; }
+.clkset-site-date { font-size: 13px; color: var(--text-light); }
+.clkset-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.clkset-actions button { padding: 7px 12px; font-size: 13.5px; }
+.clkset-confirm p { margin: 0; font-size: 13.5px; color: var(--danger); }
+.clkset-hint { margin: 10px 0 0; font-size: 13px; color: var(--text-light); line-height: 1.5; }
+.clkset-title { margin: 22px 0 10px; font: 600 16px 'Space Grotesk', sans-serif; }
+.clkset-minutes { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 14px; }
+.clkset-minutes > :last-child { width: 110px; }
+.clkset-cases { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; margin-top: 12px; }
+.clkset-case { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
+.clkset-case input { width: 16px; height: 16px; accent-color: var(--primary); margin: 0; }
+@media (max-width: 640px) {
+  .clkset-cases { grid-template-columns: 1fr; }
+  .clkset-site { align-items: flex-start; }
+  .clkset-qr { width: 84px; height: 84px; }
+}
+/* Fiche salarié et Mon pointage : comment la ligne a été faite */
+.ts-source { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.ts-source-site { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.ts-source-site .site-dot { width: 7px; height: 7px; }
+/* Tableau de bord : écarts entre le pointage par QR code et le planning */
+.dash-subhead { margin: 16px 0 2px; padding-top: 12px; border-top: 1px solid var(--border-soft); font: 600 14px 'Space Grotesk', sans-serif; color: var(--text-muted); }
+
 /* ── Récap de paie pour l'expert-comptable (6 déc. 2026) ─── */
 .rc-info { display: flex; gap: 10px; align-items: center; color: var(--text-light); font-size: 12.5px; line-height: 1.45;
   padding: 0 2px; margin: -4px 0 12px; min-height: 26px; }

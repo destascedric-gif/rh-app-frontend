@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { login as apiLogin, loginCode as apiLoginCode } from '../api/auth';
 import { LegalLinks } from './legal/LegalLayout';
@@ -7,7 +7,12 @@ import PasswordInput from '../components/PasswordInput';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
+  // Arrivé ici depuis le QR code de pointage du magasin (6 déc. 2026) :
+  // retour à cette page une fois connecté, pour noter le pointage
+  const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/pointer/')
+    ? location.state.from : null;
 
   const [form, setForm]     = useState({ email: '', password: '' });
   const [error, setError]   = useState('');
@@ -25,6 +30,7 @@ export default function Login() {
     // renseignée) : on renvoie terminer l'étape 2 plutôt que de bloquer.
     if (data.user.role === 'owner') navigate('/pilotage');
     else if (!data.user.companyId) navigate('/setup/company');
+    else if (from) navigate(from, { replace: true });
     else if (data.user.role === 'admin') navigate('/dashboard');
     else navigate('/mon-espace');
   };

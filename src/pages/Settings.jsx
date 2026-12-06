@@ -21,6 +21,9 @@ import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal
 import { getSites } from '../api/sites';
 import { getEmployees } from '../api/employees';
 import SitesManager from '../components/SitesManager';
+import ClockSettings from '../components/ClockSettings';
+import { clockSummary } from '../utils/clockSettings';
+import { getClockSettings } from '../api/clock';
 import { getRecapSettings } from '../api/recap';
 import AccountantSettings from '../components/recap/AccountantSettings';
 import { reminderLabel } from '../components/recap/recapFormat';
@@ -66,6 +69,8 @@ const toForm = (data) => ({
   aiPlanningEnabled:           Boolean(data.ai_planning_enabled),
   // Plusieurs magasins (lecture seule : activé par Orgaly, 5 déc. 2026)
   multiSiteEnabled:            Boolean(data.multi_site_enabled),
+  // Pointage par QR code (lecture seule : activé par Orgaly, 6 déc. 2026)
+  qrClockEnabled:              Boolean(data.qr_clock_enabled),
 });
 
 // "1111110" → "Lun → Sam" ; jours non consécutifs : "Lun, Mer, Sam"
@@ -119,6 +124,19 @@ const SECTIONS = {
         <path d="M4 9.5V20h16V9.5" />
         <path d="M3 9.5 5 4h14l2 5.5a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 9.5z" />
         <path d="M10 20v-5h4v5" />
+      </svg>
+    ),
+  },
+  // Pointage par QR code (6 déc. 2026) : tuile visible seulement quand
+  // Orgaly a activé la fonction pour l'entreprise
+  clock: {
+    title: 'Pointage',
+    icon: (
+      <svg {...icon}>
+        <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.2" />
+        <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.2" />
+        <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.2" />
+        <path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 18.5v2M20.5 14v2" />
       </svg>
     ),
   },
@@ -267,6 +285,8 @@ export default function Settings() {
   const savedRef = useRef(null);
   // Magasins ({ enabled, colors, sites }) et salariés actifs, pour la fenêtre Magasins
   const [sitesData, setSitesData] = useState(null);
+  // Pointage par QR code : affiches des magasins et alertes
+  const [clockData, setClockData] = useState(null);
   const [siteEmployees, setSiteEmployees] = useState([]);
   // Expert-comptable (récap de paie)
   const [accountant, setAccountant] = useState(null);
@@ -307,6 +327,13 @@ export default function Settings() {
     getSites(token).then(setSitesData).catch(console.error);
     getEmployees(token).then((list) => setSiteEmployees(list.filter((e) => e.is_active))).catch(console.error);
   }, [token, multiSite]);
+
+  // Pointage par QR code : chargé seulement si la fonction est activée
+  const qrClock = Boolean(form?.qrClockEnabled);
+  useEffect(() => {
+    if (!qrClock) return;
+    getClockSettings(token).then(setClockData).catch(console.error);
+  }, [token, qrClock]);
 
   // Magasins modifiés : les jours d'ouverture du magasin principal sont ceux
   // de l'entreprise (onglet Planning → Jours d'ouverture)
@@ -529,6 +556,7 @@ export default function Settings() {
         ))}
       </span>
     ),
+    clock: clockSummary(clockData),
     accountant: accountant?.accountantEmail ? (
       <>
         {accountant.accountantFirm || accountant.accountantEmail}
@@ -571,7 +599,10 @@ export default function Settings() {
       {notice && <p className="settings-notice" role="status">{notice}</p>}
 
       <div className="settings-grid">
-        {Object.entries(SECTIONS).filter(([id]) => id !== 'sites' || (saved.multiSiteEnabled && sitesData)).map(([id, s]) => (
+        {Object.entries(SECTIONS)
+          .filter(([id]) => id !== 'sites' || (saved.multiSiteEnabled && sitesData))
+          .filter(([id]) => id !== 'clock' || (saved.qrClockEnabled && clockData))
+          .map(([id, s]) => (
           <button key={id} type="button" className="settings-tile" onClick={() => openWindow(id)}>
             <span className="settings-tile-icon">{s.icon}</span>
             <span className="settings-tile-body">
@@ -1059,6 +1090,12 @@ export default function Settings() {
             onChange={handleSitesChange}
             onClose={closeWindow}
           />
+        </SettingsWindow>
+      )}
+
+      {openSection === 'clock' && clockData && (
+        <SettingsWindow id="clock" wide onClose={closeWindow}>
+          <ClockSettings token={token} data={clockData} onChange={setClockData} onClose={closeWindow} />
         </SettingsWindow>
       )}
 
