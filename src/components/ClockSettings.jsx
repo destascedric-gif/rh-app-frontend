@@ -5,13 +5,14 @@ import { downloadClockPoster, renewClockCode, getClockSettings, updateClockSetti
 
 // ─────────────────────────────────────────────────────────────
 // Paramètres → Pointage (6 déc. 2026) : l'affiche à imprimer de chaque
-// magasin (QR code) et le réglage des alertes (quand le gérant est averti
-// d'un écart entre le pointage et le planning).
+// magasin (QR code), la pause (scannée ou non) et le réglage des alertes
+// (quand le gérant est averti d'un écart entre le pointage et le planning).
 // ─────────────────────────────────────────────────────────────
 
 export default function ClockSettings({ token, data, onChange, onClose }) {
   const [minutes, setMinutes] = useState(data.alert_minutes);
   const [cases, setCases] = useState(data.alert_cases);
+  const [pauseScan, setPauseScan] = useState(Boolean(data.pause_scan));
   const [saving, setSaving] = useState(false);
   const [busySite, setBusySite] = useState(null);
   const [confirmSite, setConfirmSite] = useState(null);
@@ -61,7 +62,7 @@ export default function ClockSettings({ token, data, onChange, onClose }) {
     setSaving(true);
     setError('');
     try {
-      const saved = await updateClockSettings({ alertMinutes: minutes, alertCases: cases }, token);
+      const saved = await updateClockSettings({ alertMinutes: minutes, alertCases: cases, pauseScan }, token);
       onChange({ ...data, ...saved });
       onClose();
     } catch (err) {
@@ -118,6 +119,21 @@ export default function ClockSettings({ token, data, onChange, onClose }) {
         de tout outil de pointage.
       </p>
       {notice && <p className="settings-notice" role="status">{notice}</p>}
+
+      <h4 className="clkset-title">La pause se scanne-t-elle ?</h4>
+      <div className="wt-opts" role="radiogroup" aria-label="Pause">
+        <label className={`wt-opt${!pauseScan ? ' wt-opt--on' : ''}`}>
+          <input type="radio" name="clk-pause" checked={!pauseScan} onChange={() => setPauseScan(false)} />
+          <span><b>Non, 2 scans par jour</b>Arrivée et départ. La pause prévue au planning est comptée.</span>
+        </label>
+        <label className={`wt-opt${pauseScan ? ' wt-opt--on' : ''}`}>
+          <input type="radio" name="clk-pause" checked={pauseScan} onChange={() => setPauseScan(true)} />
+          <span><b>Oui, 4 scans par jour</b>Le salarié scanne aussi en partant en pause et en revenant. S'il oublie, la pause du planning est comptée.</span>
+        </label>
+      </div>
+      {pauseScan !== Boolean(data.pause_scan) && (
+        <p className="clkset-hint">L'affiche l'indique : retéléchargez-la et remplacez l'ancienne après avoir enregistré.</p>
+      )}
 
       <h4 className="clkset-title">Quand êtes-vous averti ?</h4>
       <div className="clkset-minutes">

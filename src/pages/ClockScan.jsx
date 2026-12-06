@@ -75,6 +75,11 @@ export default function ClockScan() {
     }
   };
 
+  // Pause scannée (réglage du gérant) : un départ bien avant la fin prévue
+  // est sans doute une pause
+  const toMin = (hm) => { const [h, m] = String(hm).split(':').map(Number); return h * 60 + m; };
+  const pauseOut = result?.pause_scan && result.kind === 'départ' && !result.duplicate && result.planned
+    && toMin(result.time) < toMin(result.planned.end) - 30;
   // Annuler : seulement dans les 5 minutes
   const canUndo = result?.can_undo && !result.duplicate && Date.now() - (result.at ?? 0) < 4.5 * 60 * 1000;
   const arrival = result?.kind === 'arrivée';
@@ -124,13 +129,16 @@ export default function ClockScan() {
         <p className="clk-hello">
           {result.duplicate
             ? 'Ce scan avait déjà été pris en compte : rien de plus à faire.'
-            : arrival ? `Bonne journée, ${result.first_name} !` : `Bonne fin de journée, ${result.first_name} !`}
+            : arrival ? `Bonne journée, ${result.first_name} !`
+              : pauseOut ? 'En pause ? Scannez à nouveau en revenant.'
+                : `Bonne fin de journée, ${result.first_name} !`}
         </p>
         {canUndo && (
           <button type="button" className="clk-undo" onClick={cancel} disabled={busy}>
             Scan par erreur ? Annuler
           </button>
         )}
+        <p className="clk-privacy">Seule l'heure du scan est enregistrée, jamais votre position.</p>
       </>
     );
   }

@@ -37,8 +37,12 @@ export default function MyTimesheet() {
 
   // Pointage par QR code (6 déc. 2026) : activé pour l'entreprise ?
   const [qrClock, setQrClock] = useState(false);
+  const [pauseScan, setPauseScan] = useState(false);
   useEffect(() => {
-    getSettings(token).then((s) => setQrClock(Boolean(s.qr_clock_enabled))).catch(() => {});
+    getSettings(token).then((s) => {
+      setQrClock(Boolean(s.qr_clock_enabled));
+      setPauseScan(Boolean(s.clock_pause_scan));
+    }).catch(() => {});
   }, [token]);
 
   const load = useCallback(() => getMyTimesheets({ month, year }, token)
@@ -118,7 +122,8 @@ export default function MyTimesheet() {
 
         {qrClock && (
           <p className="notif-bar">
-            Pointez en visant l'affiche du magasin avec l'appareil photo de votre téléphone.
+            Pointez en visant l'affiche du magasin avec l'appareil photo de votre téléphone
+            {pauseScan ? ', en arrivant, en partant en pause, en revenant et en partant.' : ', en arrivant et en partant.'}
             Une entrée ajoutée à la main attend l'accord de votre responsable.
           </p>
         )}
