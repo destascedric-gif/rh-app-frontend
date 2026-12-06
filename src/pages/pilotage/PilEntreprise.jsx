@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyPayroll, setOwnerCompanyMultiSite, setOwnerCompanyQrClock,
+  getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyMultiSite, setOwnerCompanyQrClock,
   deleteOwnerCompany,
 } from '../../api/owner';
 import { PageHead, CardHead, Chart, JournalCard, PlanPill, Icon } from './PilotageUi';
@@ -20,8 +20,6 @@ export default function PilEntreprise() {
   const [error, setError] = useState('');
   const [aiSaving, setAiSaving] = useState(false);
   const [aiError, setAiError] = useState('');
-  const [payrollSaving, setPayrollSaving] = useState(false);
-  const [payrollError, setPayrollError] = useState('');
   const [multiSiteSaving, setMultiSiteSaving] = useState(false);
   const [multiSiteError, setMultiSiteError] = useState('');
   const [qrSaving, setQrSaving] = useState(false);
@@ -56,27 +54,6 @@ export default function PilEntreprise() {
       setAiError(err.message);
     } finally {
       setAiSaving(false);
-    }
-  };
-
-  // Interrupteur « Paie » (2 déc. 2026) : la paie est cachée par défaut ;
-  // Cédric l’active après avoir prévenu le gérant que les bulletins sont
-  // indicatifs. Couper n’efface aucun bulletin.
-  const togglePayroll = async () => {
-    const on = data.company.payroll_enabled;
-    const question = on
-      ? `Couper la paie pour ${data.company.name} ? Le menu « Paie » et les bulletins disparaîtront de son logiciel (rien n’est effacé).`
-      : `Activer la paie pour ${data.company.name} ? As-tu bien prévenu le gérant que les bulletins sont indicatifs (pas de vraies fiches de paie) ?`;
-    if (!window.confirm(question)) return;
-    setPayrollSaving(true);
-    setPayrollError('');
-    try {
-      const r = await setOwnerCompanyPayroll(id, !on, token);
-      setData((d) => ({ ...d, company: { ...d.company, ...r } }));
-    } catch (err) {
-      setPayrollError(err.message);
-    } finally {
-      setPayrollSaving(false);
     }
   };
 
@@ -147,7 +124,7 @@ export default function PilEntreprise() {
     { label: 'Créneaux de planning créés', value: c.shifts_30d },
     { label: 'Demandes de congés', value: c.leaves_30d },
     { label: 'Pointages', value: c.timesheets_30d },
-    { label: 'Bulletins de paie générés', value: c.payslips_30d },
+    { label: 'Récaps de paie envoyés', value: c.recaps_30d },
     { label: 'Réunions créées', value: c.meetings_30d },
   ];
   const weekTotal = data.weeks.reduce((s, w) => s + w.count, 0);
@@ -206,21 +183,6 @@ export default function PilEntreprise() {
             <button
               type="button"
               role="switch"
-              aria-checked={Boolean(c.payroll_enabled)}
-              aria-label="Paie"
-              className={`pil-switch${c.payroll_enabled ? ' on' : ''}`}
-              disabled={payrollSaving}
-              onClick={togglePayroll}
-              title={c.payroll_enabled
-                ? 'Paie activée. Cliquer pour couper.'
-                : 'Paie désactivée. Cliquer pour activer : le menu « Paie » apparaît dans son logiciel.'}
-            >
-              <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
-              PAIE
-            </button>
-            <button
-              type="button"
-              role="switch"
               aria-checked={Boolean(c.qr_clock_enabled)}
               aria-label="Pointage par QR code"
               className={`pil-switch${c.qr_clock_enabled ? ' on' : ''}`}
@@ -236,7 +198,6 @@ export default function PilEntreprise() {
           </div>
           {aiError && <p className="pil-ai-error">{aiError}</p>}
           {multiSiteError && <p className="pil-ai-error">{multiSiteError}</p>}
-          {payrollError && <p className="pil-ai-error">{payrollError}</p>}
           {qrError && <p className="pil-ai-error">{qrError}</p>}
         </div>
       </header>
@@ -299,7 +260,7 @@ export default function PilEntreprise() {
         <CardHead title="Fermer le compte" sub="à la demande écrite du gérant" />
         <p className="pil-note-card">
           Supprime tout de suite et pour toujours l’entreprise et toutes ses données (salariés, plannings,
-          congés, pointages, bulletins). Si le gérant veut ses données, envoie-lui l’export avant.
+          congés, pointages, récaps de paie). Si le gérant veut ses données, envoie-lui l’export avant.
           On garde seulement, pendant 5 ans, son nom, l’e-mail du gérant et les dates d’acceptation des CGU et CGV.
         </p>
         {paidSubscription ? (

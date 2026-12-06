@@ -12,7 +12,7 @@ const EXAMPLES = [4, 6, 10, 15];
 
 const INCLUDED = [
   'Planning semaine et mois', 'Horaires types à glisser', 'Semaines types', 'Accès des salariés sur téléphone',
-  'Demandes et soldes de congés', 'Heures calculées, pointage en plus', 'Bulletins indicatifs en PDF, sur demande', 'Réunions et notifications',
+  'Demandes et soldes de congés', 'Heures calculées, pointage en plus', 'Récap de paie pour le comptable (PDF et Excel)', 'Réunions et notifications',
 ];
 
 // Ce que fait l'option IA (carte bleu nuit)
@@ -89,7 +89,7 @@ export default function Tarifs() {
               </ul>
             )}
             <h2 className="s-hide-phone">Tout l'abonnement, sans engagement</h2>
-            <p className="s-sub s-hide-phone">Planning, congés, heures et paie indicative : tout est inclus.</p>
+            <p className="s-sub s-hide-phone">Planning, congés, heures et récap de paie : tout est inclus.</p>
             <p className="s-price-sum s-phone-only">
               {PRICING.freeEmployees} salariés offerts, puis {euros(PRICING.pricePerEmployeeCents)} HT par salarié · {euros(PRICING.monthlyCapCents)} HT par mois au maximum
             </p>

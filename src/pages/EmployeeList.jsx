@@ -1,12 +1,13 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getEmployees, deactivateEmployee, reactivateEmployee } from '../api/employees';
+import { getEmployees } from '../api/employees';
 import { resendInvite } from '../api/auth';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import { useSiteFilter } from '../hooks/useSiteFilter';
 import SiteTabs, { SiteBadge } from '../components/SiteTabs';
+import EmployeeStatusModal from '../components/EmployeeStatusModal';
 
 const Avatar = ({ firstName, lastName, photoUrl }) => {
   if (photoUrl) {
@@ -69,22 +70,10 @@ export default function EmployeeList() {
     }
   };
 
-  const handleConfirmAction = async () => {
-    if (!confirmTarget) return;
-    setBusy(true);
-    try {
-      if (confirmTarget.action === 'deactivate') {
-        await deactivateEmployee(confirmTarget.employee.id, token);
-      } else {
-        await reactivateEmployee(confirmTarget.employee.id, token);
-      }
-      setConfirmTarget(null);
-      await load();
-    } catch (err) {
-      setActionMsg(err.message);
-    } finally {
-      setBusy(false);
-    }
+  // Désactivation ou réactivation faite : on recharge la liste
+  const handleStatusDone = async () => {
+    setConfirmTarget(null);
+    await load();
   };
 
   const visible = (showInactive ? employees : employees.filter((e) => e.is_active))
@@ -173,25 +162,12 @@ export default function EmployeeList() {
       )}
 
       {confirmTarget && (
-        <div className="modal-overlay">
-          <div className="modal">
-            <h3>{confirmTarget.action === 'deactivate' ? 'Désactiver cet employé ?' : 'Réactiver cet employé ?'}</h3>
-            <p>
-              <strong>{confirmTarget.employee.first_name} {confirmTarget.employee.last_name}</strong>
-              {confirmTarget.action === 'deactivate'
-                ? ' ne pourra plus se connecter à l\'application. Ses données (bulletins, pointage, documents) sont conservées et il pourra être réactivé à tout moment.'
-                : ' pourra de nouveau se connecter à l\'application.'}
-            </p>
-            <div className="form-actions">
-              <button className="btn-ghost" onClick={() => setConfirmTarget(null)} disabled={busy}>
-                Annuler
-              </button>
-              <button className="btn-primary" onClick={handleConfirmAction} disabled={busy}>
-                {busy ? 'Enregistrement…' : 'Confirmer'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <EmployeeStatusModal
+          employee={confirmTarget.employee}
+          action={confirmTarget.action}
+          onClose={() => setConfirmTarget(null)}
+          onDone={handleStatusDone}
+        />
       )}
     </div>
   );

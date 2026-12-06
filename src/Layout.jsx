@@ -13,14 +13,11 @@ import TopbarContext from './context/TopbarContext'
 import NotificationBell from './components/NotificationBell'
 import BrandMark from './components/BrandMark'
 import { normalizePrimaryColor } from './utils/brandColor'
-import usePayrollEnabled from './utils/usePayrollEnabled'
 
 export default function Layout({ children }) {
   const navigate  = useNavigate()
   const location  = useLocation()
   const { user, token, logout, isAdmin, managedSite } = useAuth()
-  // Paie sur demande (2 déc. 2026) : menu « Paie » seulement si Cédric l'a activée
-  const payrollEnabled = usePayrollEnabled()
   // Menu mobile ouvert pour la page affichée : il se referme tout seul quand
   // on change de page (sans effet qui remet l'état à zéro après coup)
   const [menuPath, setMenuPath] = useState(null)
@@ -67,9 +64,8 @@ export default function Layout({ children }) {
             <button className={isActive('/dashboard')} onClick={() => go('/dashboard')}><DashboardIcon /> Tableau de bord</button>
             <button className={isActive('/admin/schedule')} onClick={() => go('/admin/schedule')}><ScheduleIcon /> Planning</button>
             <button className={isActive('/admin/leaves')} onClick={() => go('/admin/leaves')}><LeavesIcon /> Congés et absences</button>
-            {payrollEnabled && (
-              <button className={isActive('/admin/payroll')} onClick={() => go('/admin/payroll')}><PayrollIcon /> Paie</button>
-            )}
+            {/* Récap de paie pour l'expert-comptable (6 déc. 2026, remplace la Paie) */}
+            <button className={isActive('/admin/payroll')} onClick={() => go('/admin/payroll')}><PayrollIcon /> Récap de paie</button>
             <button className={isActive('/employees')} onClick={() => go('/employees')}><EmployeesIcon /> Équipe</button>
           </>
         ) : (

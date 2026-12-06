@@ -45,8 +45,7 @@ export default function MonthlySummaryTab({ employeeId }) {
         <p className="tab-loading">Chargement…</p>
       ) : (
         <>
-          {/* Paie sur demande (2 déc. 2026) : sans la paie, ni net ni bulletin */}
-          <div className={`timesheet-summary${summary.payrollEnabled ? '' : ' timesheet-summary--2'}`}>
+          <div className="timesheet-summary timesheet-summary--2">
             <div className="summary-card">
               <div className="summary-value">{frDecimal(summary.totalHours)} h</div>
               <div className="summary-label">Heures travaillées</div>
@@ -55,14 +54,6 @@ export default function MonthlySummaryTab({ employeeId }) {
               <div className="summary-value">{summary.daysWorked}</div>
               <div className="summary-label">Jours travaillés</div>
             </div>
-            {summary.payrollEnabled && (
-              <div className="summary-card">
-                <div className="summary-value">
-                  {summary.payslip ? `${Number(summary.payslip.net_amount).toLocaleString('fr-FR')} €` : '—'}
-                </div>
-                <div className="summary-label">Net du mois</div>
-              </div>
-            )}
           </div>
 
           <section className="info-section">
@@ -80,26 +71,6 @@ export default function MonthlySummaryTab({ employeeId }) {
               </div>
             )}
           </section>
-
-          {summary.payrollEnabled && (
-          <section className="info-section">
-            <h2>Bulletin de paie</h2>
-            {summary.payslip ? (
-              <div className="info-grid">
-                <div className="info-row">
-                  <span className="info-label">Brut</span>
-                  <span className="info-value">{Number(summary.payslip.gross_amount).toLocaleString('fr-FR')} €</span>
-                </div>
-                <div className="info-row">
-                  <span className="info-label">Net</span>
-                  <span className="info-value">{Number(summary.payslip.net_amount).toLocaleString('fr-FR')} €</span>
-                </div>
-              </div>
-            ) : (
-              <p className="empty-state">Aucun bulletin généré pour cette période.</p>
-            )}
-          </section>
-          )}
         </>
       )}
     </div>

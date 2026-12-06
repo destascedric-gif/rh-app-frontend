@@ -28,7 +28,6 @@ export const getOwnerVisits      = (days, token)         => req('GET', `/owner/v
 // Interrupteur de l'option « IA avancée » d'une entreprise : { enabled }
 export const setOwnerCompanyAi   = (id, enabled, token)  => req('PATCH', `/owner/companies/${id}/ai`, token, { enabled });
 // Paie sur demande (2 déc. 2026) : interrupteur « Paie » de la fiche entreprise
-export const setOwnerCompanyPayroll = (id, enabled, token) => req('PATCH', `/owner/companies/${id}/payroll`, token, { enabled });
 // Plusieurs magasins (5 déc. 2026) : interrupteur « Magasins » de la fiche entreprise
 export const setOwnerCompanyMultiSite = (id, enabled, token) => req('PATCH', `/owner/companies/${id}/multi-site`, token, { enabled });
 // Pointage par QR code (6 déc. 2026)

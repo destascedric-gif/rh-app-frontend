@@ -50,8 +50,8 @@ const FAQ = [
     a: `Non. Vous créez votre espace avec votre adresse e-mail, et rien ne vous est demandé pendant les ${PRICING.trialMonths} mois d'essai.`,
   },
   {
-    q: 'Les bulletins de paie sont-ils officiels ?',
-    a: "Non. Sur demande, Orgaly prépare des bulletins indicatifs pour vous faire gagner du temps, mais ce n'est pas un logiciel de paie certifié : faites-les vérifier par votre expert-comptable.",
+    q: 'Orgaly fait-il les fiches de paie ?',
+    a: "Non. Orgaly prépare chaque mois le récap des éléments de paie (heures, heures sup., absences, primes) et l'envoie à votre expert-comptable, qui établit les bulletins et les déclarations.",
   },
   {
     q: 'Que deviennent mes données ?',
@@ -232,11 +232,11 @@ export default function Landing() {
           <div className="s-feat-txt">
             <span className="s-tag">Heures</span>
             <h3>Les heures se calculent toutes seules</h3>
-            <p>Dès que le planning est fait, Orgaly additionne les heures de chacun et repère les heures supplémentaires. Le pointage est disponible en plus, si vous le souhaitez. Les bulletins préparés sont indicatifs : à faire vérifier par votre expert-comptable.</p>
+            <p>Dès que le planning est fait, Orgaly additionne les heures de chacun et repère les heures supplémentaires. Le pointage est disponible en plus, si vous le souhaitez. Chaque mois, le récap des heures et des absences part chez votre expert-comptable en un clic.</p>
             <ul>
               <li>Heures supplémentaires et complémentaires</li>
               <li>Récapitulatif du mois par salarié</li>
-              <li>Bulletins indicatifs en PDF, sur demande</li>
+              <li>Récap de paie envoyé à votre comptable (PDF et Excel)</li>
             </ul>
           </div>
           <div className="s-stage">
