@@ -897,8 +897,8 @@ export default function Settings() {
                         <strong>Compter les réunions dans les heures de travail</strong>
                         <span className="hint">
                           Le temps de réunion en dehors du créneau (un jour de repos, avant ou après les
-                          horaires, pendant une pause) s'ajoute aux heures de la semaine et à la paie
-                          indicative. Une réunion pendant le créneau est déjà comptée : elle ne s'ajoute pas
+                          horaires, pendant une pause) s'ajoute aux heures de la semaine et au récap de
+                          paie. Une réunion pendant le créneau est déjà comptée : elle ne s'ajoute pas
                           une deuxième fois.
                         </span>
                       </span>

@@ -9,7 +9,7 @@ export default function Cgu() {
       <p>
         Les présentes conditions générales d'utilisation (« CGU ») encadrent l'accès et l'utilisation
         d'Orgaly, logiciel en ligne de gestion des ressources humaines (fiches employés, congés,
-        planning, pointage, aide à l'établissement des bulletins de paie), édité par {EDITOR.name}
+        planning, pointage, préparation des éléments de paie transmis à l'expert-comptable), édité par {EDITOR.name}
         (« l'Éditeur »).
       </p>
       <p>
@@ -60,14 +60,15 @@ export default function Cgu() {
         <Link to="/confidentialite">politique de confidentialité</Link>.
       </p>
 
-      <h2>7. Module de paie : document indicatif</h2>
+      <h2>7. Récap de paie</h2>
       <p>
-        Orgaly n'est <strong>pas un logiciel de paie certifié</strong> et n'effectue aucune
-        déclaration sociale nominative (DSN). Les bulletins générés reposent sur des taux de
-        cotisation simplifiés et ne tiennent compte ni de la convention collective, ni des allègements
-        de charges, ni du prélèvement à la source. Ils constituent une aide au calcul : le Client doit
-        les faire vérifier par un professionnel de la paie avant toute remise au salarié et reste seul
-        responsable de leur exactitude et des déclarations obligatoires.
+        Orgaly n'est <strong>pas un logiciel de paie</strong> : il n'établit ni bulletin de paie ni
+        déclaration sociale nominative (DSN). Le récap de paie rassemble les éléments variables du mois
+        (heures, heures supplémentaires et complémentaires, absences, primes, acomptes, entrées et
+        sorties) à partir du planning, des congés validés et des montants saisis par le Client. Il est
+        envoyé, à la demande du Client, à l'adresse qu'il indique. Le Client vérifie le récap avant
+        l'envoi et reste seul responsable de son exactitude ; les bulletins et les déclarations sont
+        établis par son expert-comptable ou par lui-même.
       </p>
 
       <h2>8. Disponibilité</h2>
@@ -75,7 +76,7 @@ export default function Cgu() {
         L'Éditeur s'efforce de rendre le service accessible en permanence, sans garantie de
         disponibilité continue. Il peut l'interrompre pour maintenance, si possible en dehors des
         heures ouvrées, ou en cas de défaillance d'un prestataire technique. Il est conseillé au Client
-        de télécharger régulièrement les documents qu'il doit conserver (bulletins, etc.).
+        de télécharger régulièrement les documents qu'il doit conserver (récaps de paie, plannings, etc.).
       </p>
 
       <h2>9. Propriété intellectuelle</h2>

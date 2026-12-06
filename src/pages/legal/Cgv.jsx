@@ -122,11 +122,12 @@ export default function Cgv() {
         consommation ne s'applique pas, sous réserve des dispositions d'ordre public.
       </p>
 
-      <h2>9. Module de paie</h2>
+      <h2>9. Récap de paie</h2>
       <p>
-        Le module de paie fournit des bulletins à titre indicatif : Orgaly n'est pas un logiciel de
-        paie certifié et n'effectue aucune déclaration sociale (voir l'article 7 des CGU). L'abonnement
-        ne comprend aucune prestation de paie, de conseil social ou juridique.
+        Le récap de paie prépare les éléments variables de paie que le Client transmet à son
+        expert-comptable (voir l'article 7 des CGU). Orgaly n'est pas un logiciel de paie :
+        l'abonnement ne comprend ni bulletin de paie, ni déclaration sociale, ni prestation de paie,
+        de conseil social ou juridique.
       </p>
 
       <h2>10. Responsabilité</h2>

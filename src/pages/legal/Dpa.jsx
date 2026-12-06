@@ -18,13 +18,13 @@ export default function Dpa() {
         <dt>Durée</dt>
         <dd>Durée de l'utilisation d'Orgaly par le Client, puis la période de restitution et de suppression prévue à l'article 9.</dd>
         <dt>Nature des opérations</dt>
-        <dd>Hébergement, enregistrement, consultation, calcul (soldes de congés, heures, montants de paie), génération de documents, envoi d'e-mails d'invitation, suppression.</dd>
+        <dd>Hébergement, enregistrement, consultation, calcul (soldes de congés, heures, heures supplémentaires), génération de documents, envoi d'e-mails (invitations, récap de paie à l'expert-comptable désigné par le Client), suppression.</dd>
         <dt>Personnes concernées</dt>
         <dd>Salariés et administrateurs du Client.</dd>
         <dt>Catégories de données</dt>
         <dd>
           Identité et coordonnées professionnelles ; poste, contrat, date d'embauche, temps de travail ;
-          rémunération et bulletins de paie ; planning et pointages ; congés et absences, dont le type
+          rémunération, primes et acomptes saisis pour le récap de paie, date de départ ; planning et pointages ; congés et absences, dont le type
           d'absence (un arrêt maladie constitue une donnée concernant la santé au sens de l'article 9
           du RGPD, sans qu'aucun motif médical ne doive être saisi) ; documents RH déposés par le Client.
         </dd>

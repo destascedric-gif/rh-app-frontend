@@ -55,7 +55,7 @@ export const SUBPROCESSORS = [
   },
   {
     name:     'Sendinblue SAS (Brevo)',
-    purpose:  'Envoi des e-mails du service (invitations, mot de passe oublié, réponses aux demandes de congé)',
+    purpose:  'Envoi des e-mails du service (invitations, mot de passe oublié, réponses aux demandes de congé, récap de paie envoyé à l\'expert-comptable)',
     location: 'France (Union européenne)',
   },
   {
@@ -101,6 +101,6 @@ export const PRICING = {
 };
 
 // Versions en vigueur (identiques au backend, src/config/legal.js)
-export const CGU_VERSION = '2026-12-04'; // article 11 : comptes inutilisés pendant 2 ans
-export const CGV_VERSION = '2026-12-05'; // article 2 : plafond par établissement (magasin)
-export const LEGAL_UPDATED_AT = '5 décembre 2026';
+export const CGU_VERSION = '2026-12-06'; // articles 1, 7 et 8 : récap de paie
+export const CGV_VERSION = '2026-12-06'; // article 9 : récap de paie
+export const LEGAL_UPDATED_AT = '6 décembre 2026'; // à corriger si la mise en ligne a lieu un autre jour
