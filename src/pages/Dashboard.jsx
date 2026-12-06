@@ -14,6 +14,7 @@ import { notifyRequestsChanged } from '../utils/notifications';
 import { frDate } from '../utils/frDate';
 import { useSiteFilter } from '../hooks/useSiteFilter';
 import SiteTabs, { SiteBadge } from '../components/SiteTabs';
+import ClockAdjustModal from '../components/ClockAdjustModal';
 
 const TYPE_LABELS = { conge: 'Congé', repos: 'Repos', absence: 'Absence' };
 
@@ -79,6 +80,9 @@ const RequestItem = ({ r }) => (
     <div className="dash-request-main">
       <div className="dash-row-name">{r.name} <SiteBadge site={r.site} /></div>
       <div className="dash-row-sub">{r.detail}</div>
+      {r.onAdjust && (
+        <button type="button" className="dash-adjust" disabled={r.busy} onClick={r.onAdjust}>{r.adjustLabel}</button>
+      )}
       {r.alert ? (
         <div className="dash-request-actions">
           <button type="button" className="btn-primary btn-sm" disabled={r.busy} onClick={r.onSeen}>Vu</button>
@@ -109,6 +113,8 @@ export default function Dashboard() {
   const [timesheets, setTimesheets] = useState([]);
   // Écarts entre le pointage par QR code et le planning (6 déc. 2026)
   const [clockAlerts, setClockAlerts] = useState([]);
+  // Écart ouvert dans « Mettre le planning à l'heure pointée »
+  const [adjusting, setAdjusting] = useState(null);
   const [weekShifts, setWeekShifts] = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [busyId,     setBusyId]     = useState(null);
@@ -244,7 +250,9 @@ export default function Dashboard() {
   // « 09:24 » → « 9h24 » ; détail d'un écart : ce qui a été pointé face au planning
   const alertDetail = (a) => a.cases.map((c) => {
     if (c.key === 'late') return `Arrivée ${shortTime(a.clock_in)}, prévue ${shortTime(a.planned_start)} (+${c.minutes} min)`;
+    if (c.key === 'early_in') return `Arrivée ${shortTime(a.clock_in)}, prévue ${shortTime(a.planned_start)} (−${c.minutes} min)`;
     if (c.key === 'early') return `Départ ${shortTime(a.clock_out)}, prévu ${shortTime(a.planned_end)} (−${c.minutes} min)`;
+    if (c.key === 'late_out') return `Départ ${shortTime(a.clock_out)}, prévu ${shortTime(a.planned_end)} (+${c.minutes} min)`;
     if (c.key === 'missing_out') return `Départ non pointé (arrivée ${shortTime(a.clock_in)})`;
     return `Pointé ${shortTime(a.clock_in)}${a.clock_out ? ` – ${shortTime(a.clock_out)}` : ''} sans créneau au planning`;
   }).join(' · ');
@@ -267,6 +275,25 @@ export default function Dashboard() {
       onRefuse: () => decideTimesheet(t, 'refusé'),
     })),
   ];
+  // « Mettre le planning à l'heure pointée » : écart d'arrivée ou de départ ;
+  // « Ajouter au planning » : jour pointé sans créneau (départ pointé)
+  const adjustAction = (a) => {
+    const keys = a.cases.map((c) => c.key);
+    if (['late', 'early_in', 'early', 'late_out'].some((k) => keys.includes(k))) {
+      return { adjustLabel: 'Mettre le planning à l\'heure pointée', onAdjust: () => setAdjusting(a) };
+    }
+    if (keys.includes('unplanned') && a.clock_out) {
+      return { adjustLabel: 'Ajouter au planning', onAdjust: () => setAdjusting(a) };
+    }
+    return {};
+  };
+  const adjusted = () => {
+    setClockAlerts((prev) => prev.filter((x) => x.id !== adjusting.id));
+    setAdjusting(null);
+    notifyRequestsChanged();
+    load(); // le planning de la semaine affiché peut changer
+  };
+
   // Écarts entre le pointage par QR code et le planning : sous les demandes
   const alertItems = [
     ...shownAlerts.map((a) => ({
@@ -275,6 +302,8 @@ export default function Dashboard() {
       detail: `${shortDate(a.date)} · ${alertDetail(a)}`,
       busy: busyId === a.id,
       onSeen: () => seeAlert(a),
+      // Recopier l'heure pointée dans le planning (gérant et responsable)
+      ...adjustAction(a),
       // Le gérant corrige dans la fiche du salarié (onglet Pointage)
       onFix: locked ? null : () => navigate(`/employees/${a.employee_id}?onglet=timesheet&mois=${a.date.slice(0, 7)}`),
     })),
@@ -372,6 +401,9 @@ export default function Dashboard() {
           )}
         </section>
       </div>
+      {adjusting && (
+        <ClockAdjustModal alert={adjusting} token={token} onDone={adjusted} onClose={() => setAdjusting(null)} />
+      )}
     </div>
   );
 }

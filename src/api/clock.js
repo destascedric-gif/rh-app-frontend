@@ -42,3 +42,9 @@ export const downloadClockPoster = async (siteId, token) => {
 export const getClockAlerts = (token) => request('GET', '/clock/alerts', token);
 export const markClockAlertSeen = (timesheetId, cases, token) =>
   request('PATCH', `/clock/alerts/${timesheetId}/seen`, token, { cases });
+
+// « Mettre le planning à l'heure pointée » : aperçu (fenêtre de
+// confirmation) puis application. Renvoie { kind: 'update' | 'create',
+// employee_name, date, before, after: { start, end, minutes }, … }
+export const previewClockAdjust = (timesheetId, token) => request('GET', `/clock/alerts/${timesheetId}/adjust`, token);
+export const applyClockAdjust = (timesheetId, token) => request('POST', `/clock/alerts/${timesheetId}/adjust`, token);

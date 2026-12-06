@@ -3,7 +3,9 @@
 
 export const CLOCK_CASES = [
   { key: 'late', label: 'Arrivée en retard' },
+  { key: 'early_in', label: 'Arrivée en avance' },
   { key: 'early', label: 'Départ en avance' },
+  { key: 'late_out', label: 'Départ après l\'heure prévue' },
   { key: 'missing_out', label: 'Départ non pointé (vu le lendemain)' },
   { key: 'unplanned', label: 'Pointage un jour sans créneau au planning' },
 ];

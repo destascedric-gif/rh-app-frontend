@@ -542,6 +542,13 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .dash-request-main { flex: 1; min-width: 0; }
 .dash-request-actions { display: flex; gap: 8px; margin-top: 10px; }
 .dash-request-actions button { flex: 1; }
+/* Écart QR : « Mettre le planning à l'heure pointée » / « Ajouter au planning » (6 déc. 2026) */
+.dash-adjust {
+  display: inline-block; margin-top: 4px; padding: 0; border: 0; background: none;
+  font: inherit; font-size: 13px; font-weight: 600; color: var(--primary); text-align: left; cursor: pointer;
+}
+.dash-adjust:hover:not(:disabled) { text-decoration: underline; }
+.dash-adjust:disabled { opacity: 0.5; cursor: default; }
 
 @media (max-width: 900px) {
   .dash-grid { grid-template-columns: 1fr; }
@@ -3477,6 +3484,11 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .wt-sum p { margin: 0; }
 .wt-sum b { color: var(--text); }
 .wt-ok { margin-right: 6px; font-weight: 700; color: var(--success); }
+
+/* « Mettre le planning à l'heure pointée » (6 déc. 2026) : ClockAdjustModal */
+.clkadj-sum { margin-bottom: 10px; }
+.clkadj-sum p + p { margin-top: 2px; }
+.clkadj-sum s { color: var(--text-light); }
 
 /* PDF du planning d'un mois (2 déc. 2026) : fenêtre d'export (SchedulePdfModal) */
 .pdfx-icon { margin-right: 6px; vertical-align: -2px; }
