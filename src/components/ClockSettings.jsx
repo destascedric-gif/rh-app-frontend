@@ -124,11 +124,11 @@ export default function ClockSettings({ token, data, onChange, onClose }) {
       <div className="wt-opts" role="radiogroup" aria-label="Pause">
         <label className={`wt-opt${!pauseScan ? ' wt-opt--on' : ''}`}>
           <input type="radio" name="clk-pause" checked={!pauseScan} onChange={() => setPauseScan(false)} />
-          <span><b>Non, 2 scans par jour</b>Arrivée et départ. La pause prévue au planning est comptée.</span>
+          <span><b>Non, 2 scans par jour</b>Arrivée et départ. La pause prévue au planning est déduite du temps pointé.</span>
         </label>
         <label className={`wt-opt${pauseScan ? ' wt-opt--on' : ''}`}>
           <input type="radio" name="clk-pause" checked={pauseScan} onChange={() => setPauseScan(true)} />
-          <span><b>Oui, 4 scans par jour</b>Le salarié scanne aussi en partant en pause et en revenant. S'il oublie, la pause du planning est comptée.</span>
+          <span><b>Oui, 4 scans par jour</b>Le salarié scanne aussi en partant en pause et en revenant. S'il oublie, la pause prévue au planning est déduite.</span>
         </label>
       </div>
       {pauseScan !== Boolean(data.pause_scan) && (
