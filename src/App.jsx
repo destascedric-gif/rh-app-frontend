@@ -19,6 +19,7 @@ import MySchedule from './pages/MySchedule'
 import AdminPayroll from './pages/AdminPayroll'
 import InviteEmployee from './pages/InviteEmployee'
 import MyTimesheet from './pages/MyTimesheet'
+import ClockScan from './pages/ClockScan'
 import MyAccount from './pages/MyAccount'
 import Settings from './pages/Settings'
 import Billing from './pages/Billing'
@@ -117,6 +118,8 @@ function App() {
           <Route path="/mes-conges" element={<PrivateRoute><MyLeaves /></PrivateRoute>} />
           <Route path="/mon-planning" element={<PrivateRoute><MySchedule /></PrivateRoute>} />
           <Route path="/mon-pointage" element={<PrivateRoute><MyTimesheet /></PrivateRoute>} />
+          {/* QR code imprimé du magasin (6 déc. 2026) : page à part, sans menu */}
+          <Route path="/pointer/:code" element={<ClockScan />} />
           <Route path="/mon-compte" element={<PrivateRoute><MyAccount /></PrivateRoute>} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

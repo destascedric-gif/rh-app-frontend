@@ -31,6 +31,8 @@ export const setOwnerCompanyAi   = (id, enabled, token)  => req('PATCH', `/owner
 export const setOwnerCompanyPayroll = (id, enabled, token) => req('PATCH', `/owner/companies/${id}/payroll`, token, { enabled });
 // Plusieurs magasins (5 déc. 2026) : interrupteur « Magasins » de la fiche entreprise
 export const setOwnerCompanyMultiSite = (id, enabled, token) => req('PATCH', `/owner/companies/${id}/multi-site`, token, { enabled });
+// Pointage par QR code (6 déc. 2026)
+export const setOwnerCompanyQrClock = (id, enabled, token) => req('PATCH', `/owner/companies/${id}/qr-clock`, token, { enabled });
 // Fermeture du compte à la demande du client (4 déc. 2026) : suppression
 // définitive ; confirmName = nom de l'entreprise retapé
 export const deleteOwnerCompany = (id, confirmName, token) => req('DELETE', `/owner/companies/${id}`, token, { confirmName });

@@ -5,6 +5,7 @@ import { getPlanningPeople, getPendingTimesheets, reviewTimesheet } from '../api
 import { getAllRequests, reviewRequest } from '../api/leaves';
 import { getAdminSchedule } from '../api/schedule';
 import { getSettings } from '../api/settings';
+import { getClockAlerts, markClockAlertSeen } from '../api/clock';
 import { isClosedDay } from '../utils/openDays';
 import { getWeekDays, toISO } from '../components/schedule/weekDays';
 import { shiftColorVar } from '../components/schedule/shiftColor';
@@ -71,6 +72,28 @@ const TodayRow = ({ emp, shift, away, closed }) => {
   );
 };
 
+// Une demande à traiter (congé, pointage à la main) ou un écart de pointage
+const RequestItem = ({ r }) => (
+  <li className="dash-request">
+    <span className="dash-avatar dash-avatar--small">{initials(r.name)}</span>
+    <div className="dash-request-main">
+      <div className="dash-row-name">{r.name} <SiteBadge site={r.site} /></div>
+      <div className="dash-row-sub">{r.detail}</div>
+      {r.alert ? (
+        <div className="dash-request-actions">
+          <button type="button" className="btn-primary btn-sm" disabled={r.busy} onClick={r.onSeen}>Vu</button>
+          {r.onFix && <button type="button" className="btn-secondary btn-sm" disabled={r.busy} onClick={r.onFix}>Corriger</button>}
+        </div>
+      ) : (
+        <div className="dash-request-actions">
+          <button type="button" className="btn-primary btn-sm" disabled={r.busy} onClick={r.onAccept}>Valider</button>
+          <button type="button" className="btn-secondary btn-sm" disabled={r.busy} onClick={r.onRefuse}>Refuser</button>
+        </div>
+      )}
+    </div>
+  </li>
+);
+
 const svg = (paths) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{paths}</svg>
 );
@@ -84,6 +107,8 @@ export default function Dashboard() {
   const [employees,  setEmployees]  = useState([]);
   const [leaves,     setLeaves]     = useState([]);
   const [timesheets, setTimesheets] = useState([]);
+  // Écarts entre le pointage par QR code et le planning (6 déc. 2026)
+  const [clockAlerts, setClockAlerts] = useState([]);
   const [weekShifts, setWeekShifts] = useState([]);
   const [loading,    setLoading]    = useState(true);
   const [busyId,     setBusyId]     = useState(null);
@@ -92,15 +117,17 @@ export default function Dashboard() {
   const load = useCallback(async () => {
     try {
       const days = getWeekDays(getMonday());
-      const [emps, lvs, ts, shifts] = await Promise.all([
+      const [emps, lvs, ts, shifts, alerts] = await Promise.all([
         getPlanningPeople(token),
         getAllRequests('en_attente', token),
         getPendingTimesheets(token),
         getAdminSchedule(toISO(days[0]), toISO(days[6]), null, token),
+        getClockAlerts(token).catch(() => []),
       ]);
       setEmployees(emps);
       setLeaves(lvs);
       setTimesheets(ts);
+      setClockAlerts(alerts);
       setWeekShifts(shifts);
     } catch (err) {
       console.error(err);
@@ -129,6 +156,22 @@ export default function Dashboard() {
       setLeaves((prev) => prev.filter((l) => l.id !== leave.id));
       notifyRequestsChanged();
       if (status === 'approuvé') load(); // le congé apparaît dans le planning
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  // « Vu » : l'écart n'est plus signalé (rien ne change dans la paie,
+  // calculée sur le planning)
+  const seeAlert = async (a) => {
+    setBusyId(a.id);
+    setError('');
+    try {
+      await markClockAlertSeen(a.id, a.cases.map((c) => c.key), token);
+      setClockAlerts((prev) => prev.filter((x) => x.id !== a.id));
+      notifyRequestsChanged();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -197,6 +240,14 @@ export default function Dashboard() {
 
   const shownLeaves = leaves.filter((l) => keep(l.employee_site_id ?? mainSiteId));
   const shownTimesheets = timesheets.filter((t) => keep(t.employee_site_id ?? mainSiteId));
+  const shownAlerts = clockAlerts.filter((a) => keep(a.site_id ?? mainSiteId));
+  // « 09:24 » → « 9h24 » ; détail d'un écart : ce qui a été pointé face au planning
+  const alertDetail = (a) => a.cases.map((c) => {
+    if (c.key === 'late') return `Arrivée ${shortTime(a.clock_in)}, prévue ${shortTime(a.planned_start)} (+${c.minutes} min)`;
+    if (c.key === 'early') return `Départ ${shortTime(a.clock_out)}, prévu ${shortTime(a.planned_end)} (−${c.minutes} min)`;
+    if (c.key === 'missing_out') return `Départ non pointé (arrivée ${shortTime(a.clock_in)})`;
+    return `Pointé ${shortTime(a.clock_in)}${a.clock_out ? ` – ${shortTime(a.clock_out)}` : ''} sans créneau au planning`;
+  }).join(' · ');
 
   // Congés puis pointages, dans une seule liste
   const requests = [
@@ -209,10 +260,23 @@ export default function Dashboard() {
     })),
     ...shownTimesheets.map((t) => ({
       key: `t-${t.id}`, name: t.employee_name, site: bySite ? siteById.get(t.employee_site_id) : null,
-      detail: `Pointage · ${shortDate(t.date)} · ${t.clock_in ? shortTime(t.clock_in) : '?'} – ${t.clock_out ? shortTime(t.clock_out) : '?'}`,
+      // Toujours une saisie à la main (un scan du QR code est validé d'emblée)
+      detail: `Pointage à la main · ${shortDate(t.date)} · ${t.clock_in ? shortTime(t.clock_in) : '?'} – ${t.clock_out ? shortTime(t.clock_out) : '?'}${t.note ? ` · « ${t.note} »` : ''}`,
       busy: busyId === t.id,
       onAccept: () => decideTimesheet(t, 'validé'),
       onRefuse: () => decideTimesheet(t, 'refusé'),
+    })),
+  ];
+  // Écarts entre le pointage par QR code et le planning : sous les demandes
+  const alertItems = [
+    ...shownAlerts.map((a) => ({
+      key: `a-${a.id}`, name: a.employee_name, site: bySite ? siteById.get(a.site_id) : null,
+      alert: true,
+      detail: `${shortDate(a.date)} · ${alertDetail(a)}`,
+      busy: busyId === a.id,
+      onSeen: () => seeAlert(a),
+      // Le gérant corrige dans la fiche du salarié (onglet Pointage)
+      onFix: locked ? null : () => navigate(`/employees/${a.employee_id}?onglet=timesheet&mois=${a.date.slice(0, 7)}`),
     })),
   ];
 
@@ -238,7 +302,8 @@ export default function Dashboard() {
           icon={svg(<><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6" /><circle cx="18" cy="9" r="2.6" /><path d="M15.3 14.1c2.7.4 4.7 2.8 4.7 5.9" /></>)} />
         <Metric tone="amber" value={shownLeaves.length} label="Congés en attente"
           icon={svg(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>)} />
-        <Metric tone="amber" value={shownTimesheets.length} label="Pointages à valider"
+        <Metric tone="amber" value={shownTimesheets.length + shownAlerts.length} label="Pointages à valider"
+          sub={shownAlerts.length > 0 ? `dont ${shownAlerts.length} écart${shownAlerts.length > 1 ? 's' : ''} avec le planning` : null}
           icon={svg(<><circle cx="12" cy="12" r="9" /><path d="m9 12 2 2 4-4" /></>)} />
         <Metric tone="grey" value={`${Math.round(weekHours)} h`} label="Heures planifiées cette semaine"
           sub={bySite ? sites.map((st) => `${halfHours(hoursAt(st.id))} à ${st.name}`).join(' · ') : null}
@@ -294,20 +359,16 @@ export default function Dashboard() {
             <p className="dash-empty">Aucune demande en attente.</p>
           ) : (
             <ul className="dash-requests">
-              {requests.map((r) => (
-                <li key={r.key} className="dash-request">
-                  <span className="dash-avatar dash-avatar--small">{initials(r.name)}</span>
-                  <div className="dash-request-main">
-                    <div className="dash-row-name">{r.name} <SiteBadge site={r.site} /></div>
-                    <div className="dash-row-sub">{r.detail}</div>
-                    <div className="dash-request-actions">
-                      <button type="button" className="btn-primary btn-sm" disabled={r.busy} onClick={r.onAccept}>Valider</button>
-                      <button type="button" className="btn-secondary btn-sm" disabled={r.busy} onClick={r.onRefuse}>Refuser</button>
-                    </div>
-                  </div>
-                </li>
-              ))}
+              {requests.map((r) => <RequestItem key={r.key} r={r} />)}
             </ul>
+          )}
+          {alertItems.length > 0 && (
+            <>
+              <h3 className="dash-subhead">Écarts avec le planning</h3>
+              <ul className="dash-requests">
+                {alertItems.map((r) => <RequestItem key={r.key} r={r} />)}
+              </ul>
+            </>
           )}
         </section>
       </div>

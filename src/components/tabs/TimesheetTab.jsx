@@ -20,12 +20,16 @@ const formatTime = (t) => t ? t.slice(0, 5) : '—';
 
 const EMPTY_FORM = { date: '', clockIn: '', clockOut: '', breakMinutes: 0, note: '' };
 
-export default function TimesheetTab({ employeeId }) {
+// Comment la ligne a été faite (pointage par QR code, 6 déc. 2026)
+const SOURCE_LABELS = { qr: 'QR code', 'corrigé': 'QR, corrigé', saisie: 'À la main' };
+
+// initialMonth : « 2026-12 » (lien « Corriger » d'un écart du tableau de bord)
+export default function TimesheetTab({ employeeId, initialMonth = null }) {
   const { token } = useAuth();
 
   const now = new Date();
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year,  setYear]  = useState(now.getFullYear());
+  const [month, setMonth] = useState(initialMonth ? Number(initialMonth.slice(5, 7)) : now.getMonth() + 1);
+  const [year,  setYear]  = useState(initialMonth ? Number(initialMonth.slice(0, 4)) : now.getFullYear());
   const [rows,  setRows]  = useState([]);
   // « Chargement… » tant que le mois choisi n'est pas celui reçu
   const [loadedKey, setLoadedKey] = useState(null);
@@ -47,6 +51,8 @@ export default function TimesheetTab({ employeeId }) {
   const totalHours = validatedRows.reduce((sum, r) => sum + (parseFloat(r.total_hours) || 0), 0);
   const daysWorked = validatedRows.filter((r) => r.clock_in).length;
   const pendingCount = rows.filter((r) => r.status === 'en_attente').length;
+  // Colonne « Pointé » seulement quand des lignes viennent du QR code
+  const showSource = rows.some((r) => r.source && r.source !== 'saisie');
   const years = Array.from({ length: 3 }, (_, i) => now.getFullYear() - i);
 
   const openNew = () => {
@@ -163,6 +169,7 @@ export default function TimesheetTab({ employeeId }) {
               <th>Pause</th>
               <th>Total</th>
               <th>Note</th>
+              {showSource && <th>Pointé</th>}
               <th>Statut</th>
               <th></th>
             </tr>
@@ -178,6 +185,14 @@ export default function TimesheetTab({ employeeId }) {
                   <td>{r.break_minutes ? `${r.break_minutes} min` : '—'}</td>
                   <td><strong>{r.total_hours ? `${r.total_hours} h` : '—'}</strong></td>
                   <td className="text-muted">{r.note || ''}</td>
+                  {showSource && (
+                    <td className="ts-source">
+                      {SOURCE_LABELS[r.source] ?? ''}
+                      {r.site_name && r.source !== 'saisie' && (
+                        <span className="ts-source-site"><span className="site-dot" style={{ background: r.site_color }} aria-hidden="true" />{r.site_name}</span>
+                      )}
+                    </td>
+                  )}
                   <td><span className={`badge ${badge.className}`}>{badge.label}</span></td>
                   <td>
                     <div style={{ display: 'flex', gap: 6 }}>

@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { getMyTimesheets, addMyTimesheet, updateMyTimesheet, deleteMyTimesheet } from '../api/employees';
+import { getSettings } from '../api/settings';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import { frDecimal } from '../utils/formatNumber';
@@ -33,6 +34,12 @@ export default function MyTimesheet() {
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+
+  // Pointage par QR code (6 déc. 2026) : activé pour l'entreprise ?
+  const [qrClock, setQrClock] = useState(false);
+  useEffect(() => {
+    getSettings(token).then((s) => setQrClock(Boolean(s.qr_clock_enabled))).catch(() => {});
+  }, [token]);
 
   const load = useCallback(() => getMyTimesheets({ month, year }, token)
     .then(setRows)
@@ -104,8 +111,17 @@ export default function MyTimesheet() {
               {years.map((y) => <option key={y} value={y}>{y}</option>)}
             </Select>
           </div>
-          <button className="btn-primary" onClick={openNew}>+ Ajouter une entrée</button>
+          <button className={qrClock ? 'btn-ghost' : 'btn-primary'} onClick={openNew}>
+            {qrClock ? 'Oubli de scan ? Ajouter à la main' : '+ Ajouter une entrée'}
+          </button>
         </div>
+
+        {qrClock && (
+          <p className="notif-bar">
+            Pointez en visant l'affiche du magasin avec l'appareil photo de votre téléphone.
+            Une entrée ajoutée à la main attend l'accord de votre responsable.
+          </p>
+        )}
 
         <div className="timesheet-summary">
           <div className="summary-card">
@@ -146,10 +162,15 @@ export default function MyTimesheet() {
                     <td className="text-muted">{r.note || ''}</td>
                     <td><span className={`badge ${badge.className}`}>{badge.label}</span></td>
                     <td>
-                      <div style={{ display: 'flex', gap: 6 }}>
-                        <button className="btn-ghost" style={{ padding: '3px 8px' }} onClick={() => openEdit(r)}>Modifier</button>
-                        <button className="btn-ghost" style={{ padding: '3px 8px', color: 'var(--danger)' }} onClick={() => handleDelete(r.id)} disabled={saving}>×</button>
-                      </div>
+                      {/* Ligne faite par les scans du QR code : seul le responsable la corrige */}
+                      {r.source && r.source !== 'saisie' ? (
+                        <span className="ts-source">{r.source === 'qr' ? 'QR code' : 'QR, corrigé'}</span>
+                      ) : (
+                        <div style={{ display: 'flex', gap: 6 }}>
+                          <button className="btn-ghost" style={{ padding: '3px 8px' }} onClick={() => openEdit(r)}>Modifier</button>
+                          <button className="btn-ghost" style={{ padding: '3px 8px', color: 'var(--danger)' }} onClick={() => handleDelete(r.id)} disabled={saving}>×</button>
+                        </div>
+                      )}
                     </td>
                   </tr>
                 );

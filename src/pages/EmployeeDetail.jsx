@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getEmployee, deactivateEmployee, reactivateEmployee } from '../api/employees';
 import { resendInvite } from '../api/auth';
@@ -37,7 +37,13 @@ export default function EmployeeDetail() {
   const tabs = TABS.filter((t) => t.key !== 'payslips' || payrollEnabled);
 
   const [employee, setEmployee] = useState(null);
-  const [activeTab, setActiveTab] = useState('resume');
+  // ?onglet=timesheet&mois=2026-12 : ouvert depuis un écart de pointage du
+  // tableau de bord (6 déc. 2026)
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(() => (
+    TABS.some((t) => t.key === searchParams.get('onglet')) ? searchParams.get('onglet') : 'resume'
+  ));
+  const monthParam = /^\d{4}-(0[1-9]|1[0-2])$/.test(searchParams.get('mois') ?? '') ? searchParams.get('mois') : null;
   const [loading, setLoading]   = useState(true);
   const [error, setError]       = useState('');
   const [confirmAction, setConfirmAction] = useState(null); // 'deactivate' | 'reactivate'
@@ -171,7 +177,7 @@ export default function EmployeeDetail() {
         {activeTab === 'summary'   && <MonthlySummaryTab employeeId={id} />}
         {activeTab === 'payslips'  && payrollEnabled && <PayslipsTab  employeeId={id} />}
         {activeTab === 'documents' && <DocumentsTab employeeId={id} />}
-        {activeTab === 'timesheet' && <TimesheetTab employeeId={id} />}
+        {activeTab === 'timesheet' && <TimesheetTab employeeId={id} initialMonth={monthParam} />}
       </div>
 
       {confirmAction && (

@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getAllRequests, getNotifications, markAllRead } from '../api/leaves';
 import { getPendingTimesheets } from '../api/employees';
+import { getClockAlerts } from '../api/clock';
 import { getMeetingNotifications, markMeetingNotificationsRead } from '../api/meetings';
 
 const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
@@ -11,7 +12,8 @@ const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 const NOTIFICATIONS_CHANGED = 'orgaly:notifications-changed';
 
 // Cloche de la barre du haut, reliée aux vraies données :
-// - gérant : demandes de congé et pointages en attente de décision ;
+// - gérant : demandes de congé et pointages en attente de décision, écarts
+//   entre le pointage par QR code et le planning ;
 // - employé : réponses à ses demandes de congé et réunions (invitation,
 //   modification, annulation), les plus récentes d'abord.
 // Rechargée à chaque changement de page, pour refléter les actions faites.
@@ -39,12 +41,18 @@ export default function NotificationBell() {
     let cancelled = false;
 
     const load = isAdmin
-      ? Promise.all([getAllRequests('en_attente', token), getPendingTimesheets(token)])
-        .then(([leaves, timesheets]) => {
+      ? Promise.all([
+        getAllRequests('en_attente', token),
+        getPendingTimesheets(token),
+        // Écarts du pointage par QR code (6 déc. 2026) ; liste vide si la fonction est coupée
+        getClockAlerts(token).catch(() => []),
+      ])
+        .then(([leaves, timesheets, alerts]) => {
           const list = [];
           if (leaves.length) list.push({ key: 'leaves', label: `${plural(leaves.length, 'demande de congé', 'demandes de congé')} à traiter`, to: '/admin/leaves' });
           if (timesheets.length) list.push({ key: 'ts', label: `${plural(timesheets.length, 'pointage', 'pointages')} à valider`, to: '/dashboard' });
-          return { list, total: leaves.length + timesheets.length };
+          if (alerts.length) list.push({ key: 'clk', label: `${plural(alerts.length, 'écart', 'écarts')} entre pointage et planning`, to: '/dashboard' });
+          return { list, total: leaves.length + timesheets.length + alerts.length };
         })
       : Promise.all([
         getNotifications(token),
