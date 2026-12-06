@@ -17,7 +17,7 @@ const INCLUDED = [
   'Planning semaine et mois', 'Horaires et semaines types',
   'Salariés sur leur téléphone', 'Demandes de congés',
   'Heures et heures sup.', 'Pointage en plus',
-  'Bulletins indicatifs', 'Réunions et notifications',
+  'Récap de paie pour le comptable', 'Réunions et notifications',
 ];
 
 const AI_FEATURES = [
@@ -152,8 +152,7 @@ export default function Billing() {
             <MorePopover label="Ce qui est inclus">
               <ul className="abo-pop-list">
                 {INCLUDED.map((x) => (
-                  // Paie sur demande (2 déc. 2026)
-                  <li key={x}>{x === 'Bulletins indicatifs' && !billing.payrollEnabled ? 'Bulletins indicatifs (sur demande)' : x}</li>
+                  <li key={x}>{x}</li>
                 ))}
               </ul>
               <p className="abo-pop-note">

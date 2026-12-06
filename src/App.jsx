@@ -16,7 +16,7 @@ import MyLeaves from './pages/MyLeaves'
 import MySpace from './pages/MySpace'
 import AdminSchedule from './pages/AdminSchedule'
 import MySchedule from './pages/MySchedule'
-import AdminPayroll from './pages/AdminPayroll'
+import RecapPaie from './pages/RecapPaie'
 import InviteEmployee from './pages/InviteEmployee'
 import MyTimesheet from './pages/MyTimesheet'
 import MyAccount from './pages/MyAccount'
@@ -110,7 +110,7 @@ function App() {
           <Route path="/invite" element={<PrivateRoute adminOnly><InviteEmployee /></PrivateRoute>} />
           <Route path="/admin/leaves" element={<PrivateRoute adminOnly managerOk><AdminLeaves /></PrivateRoute>} />
           <Route path="/admin/schedule" element={<PrivateRoute adminOnly managerOk><AdminSchedule /></PrivateRoute>} />
-          <Route path="/admin/payroll" element={<PrivateRoute adminOnly><AdminPayroll /></PrivateRoute>} />
+          <Route path="/admin/payroll" element={<PrivateRoute adminOnly><RecapPaie /></PrivateRoute>} />
           <Route path="/parametres" element={<PrivateRoute adminOnly><Settings /></PrivateRoute>} />
           <Route path="/abonnement" element={<PrivateRoute adminOnly><Billing /></PrivateRoute>} />
           <Route path="/mon-espace" element={<PrivateRoute><MySpace /></PrivateRoute>} />

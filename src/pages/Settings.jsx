@@ -21,6 +21,9 @@ import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal
 import { getSites } from '../api/sites';
 import { getEmployees } from '../api/employees';
 import SitesManager from '../components/SitesManager';
+import { getRecapSettings } from '../api/recap';
+import AccountantSettings from '../components/recap/AccountantSettings';
+import { reminderLabel } from '../components/recap/recapFormat';
 
 const EMPTY_PASSWORD_FORM = { currentPassword: '', newPassword: '', confirmPassword: '' };
 // color vide = couleur libre attribuée automatiquement par le serveur
@@ -116,6 +119,16 @@ const SECTIONS = {
         <path d="M4 9.5V20h16V9.5" />
         <path d="M3 9.5 5 4h14l2 5.5a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 9.5z" />
         <path d="M10 20v-5h4v5" />
+      </svg>
+    ),
+  },
+  // Récap de paie (6 déc. 2026) : à qui l'envoyer, et rappel mensuel
+  accountant: {
+    title: 'Expert-comptable',
+    icon: (
+      <svg {...icon}>
+        <rect x="4.5" y="3.5" width="15" height="17" rx="2" />
+        <path d="M8 8h8M8 12h8M8 16h5" />
       </svg>
     ),
   },
@@ -255,6 +268,8 @@ export default function Settings() {
   // Magasins ({ enabled, colors, sites }) et salariés actifs, pour la fenêtre Magasins
   const [sitesData, setSitesData] = useState(null);
   const [siteEmployees, setSiteEmployees] = useState([]);
+  // Expert-comptable (récap de paie)
+  const [accountant, setAccountant] = useState(null);
 
   const [pwForm, setPwForm] = useState(EMPTY_PASSWORD_FORM);
   const [pwSaving, setPwSaving] = useState(false);
@@ -281,6 +296,7 @@ export default function Settings() {
 
   useEffect(() => { loadTemplates(); }, [loadTemplates]);
   useEffect(() => { getWeekTemplates(token).then(setWeekTemplates).catch(console.error); }, [token]);
+  useEffect(() => { getRecapSettings(token).then(setAccountant).catch(console.error); }, [token]);
   useEffect(() => {
     getPresenceRules(token).then((data) => setPresence({ ...data, loaded: true })).catch(console.error);
   }, [token]);
@@ -513,6 +529,15 @@ export default function Settings() {
         ))}
       </span>
     ),
+    accountant: accountant?.accountantEmail ? (
+      <>
+        {accountant.accountantFirm || accountant.accountantEmail}
+        <br />
+        {accountant.accountantFirm && <>{accountant.accountantEmail} · </>}reçoit le récap de paie
+        <br />
+        Rappel : {reminderLabel(accountant.reminder).toLowerCase()}
+      </>
+    ) : 'Pas encore indiqué · reçoit le récap de paie',
     security: 'Mot de passe de connexion',
   };
 
@@ -576,7 +601,7 @@ export default function Settings() {
                 <option value="other">Autre convention…</option>
               </Select>
               <span className="hint">
-                Imprimée sur les bulletins de paie (mention obligatoire). Vous la trouverez sur un
+                Indiquée sur le récap de paie envoyé au comptable. Vous la trouverez sur un
                 bulletin de paie ou un contrat de travail existant, ou sur code.travail.gouv.fr
                 (« Trouver sa convention collective »).
               </span>
@@ -1034,6 +1059,22 @@ export default function Settings() {
             onChange={handleSitesChange}
             onClose={closeWindow}
           />
+        </SettingsWindow>
+      )}
+
+      {openSection === 'accountant' && (
+        <SettingsWindow id="accountant" onClose={closeWindow}>
+          {accountant ? (
+            <AccountantSettings
+              initial={accountant}
+              onCancel={closeWindow}
+              onSaved={(next) => {
+                setAccountant(next);
+                setOpenSection(null);
+                setNotice('Expert-comptable enregistré.');
+              }}
+            />
+          ) : <p className="tab-loading">Chargement…</p>}
         </SettingsWindow>
       )}
 

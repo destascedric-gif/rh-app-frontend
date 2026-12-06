@@ -217,7 +217,7 @@ export default function SitesManager({ token, data, employees, onChange, onClose
               value={form.siret}
               onChange={(e) => set('siret', e.target.value.replace(/[^\d ]/g, ''))}
             />
-            <span className="hint">Imprimé sur les bulletins des salariés de ce magasin.</span>
+            <span className="hint">Indiqué sur le récap de paie, si ce magasin a son propre SIRET.</span>
           </div>
         </div>
 

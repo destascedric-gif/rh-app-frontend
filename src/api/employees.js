@@ -25,10 +25,13 @@ export const getEmployee        = (id, token)       => request('GET',  `/employe
 // Sa propre fiche (page « Mon compte »), lecture seule
 export const getMyProfile       = (token)           => request('GET',  '/employees/me', token);
 export const updateEmployee     = (id, data, token) => request('PUT',  `/employees/${id}`, token, data);
-export const deactivateEmployee = (id, token)       => request('DELETE', `/employees/${id}`, token);
+// Désactivation : date de départ obligatoire si le salarié a déjà travaillé
+// (planning) ; elle apparaît comme sortie dans le récap de paie
+export const deactivateEmployee = (id, token, departureDate = null) =>
+  request('DELETE', `/employees/${id}`, token, departureDate ? { departureDate } : null);
+export const getDepartureInfo   = (id, token)       => request('GET',  `/employees/${id}/departure`, token);
 export const reactivateEmployee = (id, token)       => request('PUT',  `/employees/${id}/reactivate`, token);
 
-export const getPayslips        = (id, token)       => request('GET',  `/employees/${id}/payslips`, token);
 export const getDocuments       = (id, token)       => request('GET',  `/employees/${id}/documents`, token);
 export const addDocument        = (id, data, token) => request('POST', `/employees/${id}/documents`, token, data);
 

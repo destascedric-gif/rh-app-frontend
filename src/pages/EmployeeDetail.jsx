@@ -1,20 +1,18 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getEmployee, deactivateEmployee, reactivateEmployee } from '../api/employees';
+import { getEmployee } from '../api/employees';
 import { resendInvite } from '../api/auth';
 import ResumeTab    from '../components/tabs/ResumeTab';
-import PayslipsTab  from '../components/tabs/PayslipsTab';
 import DocumentsTab from '../components/tabs/DocumentsTab';
 import TimesheetTab from '../components/tabs/TimesheetTab';
 import MonthlySummaryTab from '../components/tabs/MonthlySummaryTab';
 import PageHeader from '../components/PageHeader';
-import usePayrollEnabled from '../utils/usePayrollEnabled';
+import EmployeeStatusModal from '../components/EmployeeStatusModal';
 
 const TABS = [
   { key: 'resume',    label: 'Résumé général' },
   { key: 'summary',   label: 'Récap mensuel' },
-  { key: 'payslips',  label: 'Bulletins de paie' },
   { key: 'documents', label: 'Documents' },
   { key: 'timesheet', label: 'Pointage' },
 ];
@@ -32,9 +30,6 @@ export default function EmployeeDetail() {
   const { id }    = useParams();
   const { token } = useAuth();
   const navigate  = useNavigate();
-  // Paie sur demande (2 déc. 2026) : onglet « Bulletins de paie » seulement si activée
-  const payrollEnabled = usePayrollEnabled();
-  const tabs = TABS.filter((t) => t.key !== 'payslips' || payrollEnabled);
 
   const [employee, setEmployee] = useState(null);
   const [activeTab, setActiveTab] = useState('resume');
@@ -72,18 +67,10 @@ export default function EmployeeDetail() {
     }
   };
 
-  const handleConfirmAction = async () => {
-    setBusy(true);
-    try {
-      if (confirmAction === 'deactivate') await deactivateEmployee(id, token);
-      else await reactivateEmployee(id, token);
-      setConfirmAction(null);
-      await load();
-    } catch (err) {
-      setActionMsg(err.message);
-    } finally {
-      setBusy(false);
-    }
+  // Désactivation ou réactivation faite : on recharge la fiche
+  const handleStatusDone = async () => {
+    setConfirmAction(null);
+    await load();
   };
 
   if (loading) return <div className="page-loading">Chargement…</div>;
@@ -154,7 +141,7 @@ export default function EmployeeDetail() {
 
       {/* Onglets */}
       <div className="tabs">
-        {tabs.map((tab) => (
+        {TABS.map((tab) => (
           <button
             key={tab.key}
             className={`tab-btn ${activeTab === tab.key ? 'active' : ''}`}
@@ -169,31 +156,17 @@ export default function EmployeeDetail() {
       <div className="tab-content">
         {activeTab === 'resume'    && <ResumeTab    employee={employee} formatDate={formatDate} />}
         {activeTab === 'summary'   && <MonthlySummaryTab employeeId={id} />}
-        {activeTab === 'payslips'  && payrollEnabled && <PayslipsTab  employeeId={id} />}
         {activeTab === 'documents' && <DocumentsTab employeeId={id} />}
         {activeTab === 'timesheet' && <TimesheetTab employeeId={id} />}
       </div>
 
       {confirmAction && (
-        <div className="modal-overlay">
-          <div className="modal">
-            <h3>{confirmAction === 'deactivate' ? 'Désactiver cet employé ?' : 'Réactiver cet employé ?'}</h3>
-            <p>
-              <strong>{fullName}</strong>
-              {confirmAction === 'deactivate'
-                ? ' ne pourra plus se connecter à l\'application. Ses données sont conservées et il pourra être réactivé à tout moment.'
-                : ' pourra de nouveau se connecter à l\'application.'}
-            </p>
-            <div className="form-actions">
-              <button className="btn-ghost" onClick={() => setConfirmAction(null)} disabled={busy}>
-                Annuler
-              </button>
-              <button className="btn-primary" onClick={handleConfirmAction} disabled={busy}>
-                {busy ? 'Enregistrement…' : 'Confirmer'}
-              </button>
-            </div>
-          </div>
-        </div>
+        <EmployeeStatusModal
+          employee={employee}
+          action={confirmAction}
+          onClose={() => setConfirmAction(null)}
+          onDone={handleStatusDone}
+        />
       )}
     </div>
   );

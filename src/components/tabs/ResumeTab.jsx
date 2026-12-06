@@ -34,6 +34,9 @@ export default function ResumeTab({ employee, formatDate }) {
             value={employee.work_time ? `${employee.work_time} (${employee.weekly_hours ?? '—'} h/semaine)` : null}
           />
           <InfoRow label="Date d'embauche"  value={formatDate(employee.hire_date)} />
+          {employee.departure_date && (
+            <InfoRow label="Date de départ" value={formatDate(employee.departure_date)} />
+          )}
           <InfoRow
             label="Salaire brut"
             value={
