@@ -116,15 +116,15 @@ export default function MyTimesheet() {
             </Select>
           </div>
           <button className={qrClock ? 'btn-ghost' : 'btn-primary'} onClick={openNew}>
-            {qrClock ? 'Oubli de scan ? Ajouter à la main' : '+ Ajouter une entrée'}
+            {qrClock ? 'Oubli de scan ? Ajouter à la main' : '+ Ajouter un pointage'}
           </button>
         </div>
 
         {qrClock && (
           <p className="notif-bar">
             Pointez en visant l'affiche du magasin avec l'appareil photo de votre téléphone
-            {pauseScan ? ', en arrivant, en partant en pause, en revenant et en partant.' : ', en arrivant et en partant.'}
-            Une entrée ajoutée à la main attend l'accord de votre responsable.
+            {pauseScan ? ", à l'entrée, en partant en pause, en revenant et à la sortie." : ", à l'entrée et à la sortie."}
+            Un pointage ajouté à la main attend l'accord de votre responsable.
           </p>
         )}
 
@@ -151,7 +151,7 @@ export default function MyTimesheet() {
           <table className="rh-table">
             <thead>
               <tr>
-                <th>Date</th><th>Arrivée</th><th>Départ</th><th>Pause</th><th>Total</th><th>Note</th><th>Statut</th><th></th>
+                <th>Date</th><th>Entrée</th><th>Sortie</th><th>Pause</th><th>Total</th><th>Note</th><th>Statut</th><th></th>
               </tr>
             </thead>
             <tbody>
@@ -188,7 +188,7 @@ export default function MyTimesheet() {
       {editingId && (
         <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: 420 }}>
-            <h3>{editingId === 'new' ? 'Ajouter une entrée de pointage' : "Modifier l'entrée"}</h3>
+            <h3>{editingId === 'new' ? 'Ajouter un pointage' : 'Modifier le pointage'}</h3>
             <form onSubmit={handleSave}>
               <div className="field">
                 <label>Date *</label>
@@ -196,11 +196,11 @@ export default function MyTimesheet() {
               </div>
               <div className="field-row">
                 <div className="field">
-                  <label>Arrivée</label>
+                  <label>Entrée</label>
                   <input type="time" value={form.clockIn} onChange={(e) => setForm(f => ({ ...f, clockIn: e.target.value }))} />
                 </div>
                 <div className="field">
-                  <label>Départ</label>
+                  <label>Sortie</label>
                   <input type="time" value={form.clockOut} onChange={(e) => setForm(f => ({ ...f, clockOut: e.target.value }))} />
                 </div>
               </div>

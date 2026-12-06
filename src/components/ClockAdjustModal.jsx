@@ -67,10 +67,10 @@ export default function ClockAdjustModal({ alert, token, onDone, onClose }) {
         {preview && !create && (
           <div className="wt-sum clkadj-sum">
             {preview.changed.start && (
-              <p>Arrivée : <s>{hText(preview.before.start)}</s> → <b>{hText(preview.after.start)}</b></p>
+              <p>Entrée : <s>{hText(preview.before.start)}</s> → <b>{hText(preview.after.start)}</b></p>
             )}
             {preview.changed.end && (
-              <p>Départ : <s>{hText(preview.before.end)}</s> → <b>{hText(preview.after.end)}</b></p>
+              <p>Sortie : <s>{hText(preview.before.end)}</s> → <b>{hText(preview.after.end)}</b></p>
             )}
             <p>Heures de la journée : {durText(preview.before.minutes)} → <b>{durText(preview.after.minutes)}</b></p>
             {preview.removed_breaks > 0 && (

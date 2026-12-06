@@ -74,7 +74,7 @@ export default function ClockSettings({ token, data, onChange, onClose }) {
   return (
     <form onSubmit={save} className="clkset">
       <p className="clkset-intro">
-        Imprimez l'affiche et collez-la près de la caisse. En arrivant et en partant, chaque salarié
+        Imprimez l'affiche et collez-la près de la caisse. À l'entrée et à la sortie, chaque salarié
         la vise avec l'appareil photo de son téléphone : Orgaly note l'heure. Les heures de paie
         restent celles du planning.
       </p>
@@ -124,7 +124,7 @@ export default function ClockSettings({ token, data, onChange, onClose }) {
       <div className="wt-opts" role="radiogroup" aria-label="Pause">
         <label className={`wt-opt${!pauseScan ? ' wt-opt--on' : ''}`}>
           <input type="radio" name="clk-pause" checked={!pauseScan} onChange={() => setPauseScan(false)} />
-          <span><b>Non, 2 scans par jour</b>Arrivée et départ. La pause prévue au planning est déduite du temps pointé.</span>
+          <span><b>Non, 2 scans par jour</b>Entrée et sortie. La pause prévue au planning est déduite du temps pointé.</span>
         </label>
         <label className={`wt-opt${pauseScan ? ' wt-opt--on' : ''}`}>
           <input type="radio" name="clk-pause" checked={pauseScan} onChange={() => setPauseScan(true)} />

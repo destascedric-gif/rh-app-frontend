@@ -2,11 +2,11 @@
 // la fenêtre Paramètres → Pointage et le résumé de sa tuile
 
 export const CLOCK_CASES = [
-  { key: 'late', label: 'Arrivée en retard' },
-  { key: 'early_in', label: 'Arrivée en avance' },
-  { key: 'early', label: 'Départ en avance' },
-  { key: 'late_out', label: 'Départ après l\'heure prévue' },
-  { key: 'missing_out', label: 'Départ non pointé (vu le lendemain)' },
+  { key: 'late', label: 'Entrée en retard' },
+  { key: 'early_in', label: 'Entrée en avance' },
+  { key: 'early', label: 'Sortie en avance' },
+  { key: 'late_out', label: 'Sortie après l\'heure prévue' },
+  { key: 'missing_out', label: 'Sortie non pointée (vue le lendemain)' },
   { key: 'unplanned', label: 'Pointage un jour sans créneau au planning' },
 ];
 export const CLOCK_MINUTES = [5, 10, 15, 30, 60];

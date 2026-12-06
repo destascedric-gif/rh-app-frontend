@@ -127,12 +127,12 @@ export default function TimesheetTab({ employeeId, initialMonth = null }) {
             {years.map((y) => <option key={y} value={y}>{y}</option>)}
           </Select>
         </div>
-        <button className="btn-primary" onClick={openNew}>+ Ajouter une entrée</button>
+        <button className="btn-primary" onClick={openNew}>+ Ajouter un pointage</button>
       </div>
 
       {pendingCount > 0 && (
         <p className="notif-bar">
-          🕐 {pendingCount} entrée{pendingCount > 1 ? 's' : ''} saisie{pendingCount > 1 ? 's' : ''} par l'employé en attente de validation.
+          🕐 {pendingCount} pointage{pendingCount > 1 ? 's' : ''} saisi{pendingCount > 1 ? 's' : ''} par l'employé en attente de validation.
         </p>
       )}
 
@@ -164,8 +164,8 @@ export default function TimesheetTab({ employeeId, initialMonth = null }) {
           <thead>
             <tr>
               <th>Date</th>
-              <th>Arrivée</th>
-              <th>Départ</th>
+              <th>Entrée</th>
+              <th>Sortie</th>
               <th>Pause</th>
               <th>Total</th>
               <th>Note</th>
@@ -216,7 +216,7 @@ export default function TimesheetTab({ employeeId, initialMonth = null }) {
       {editingId && (
         <div className="modal-overlay">
           <div className="modal" style={{ maxWidth: 420 }}>
-            <h3>{editingId === 'new' ? 'Ajouter une entrée de pointage' : 'Modifier l\'entrée'}</h3>
+            <h3>{editingId === 'new' ? 'Ajouter un pointage' : 'Modifier le pointage'}</h3>
             <form onSubmit={handleSave}>
               <div className="field">
                 <label>Date *</label>
@@ -230,11 +230,11 @@ export default function TimesheetTab({ employeeId, initialMonth = null }) {
               </div>
               <div className="field-row">
                 <div className="field">
-                  <label>Arrivée</label>
+                  <label>Entrée</label>
                   <input type="time" value={form.clockIn} onChange={(e) => setForm(f => ({ ...f, clockIn: e.target.value }))} />
                 </div>
                 <div className="field">
-                  <label>Départ</label>
+                  <label>Sortie</label>
                   <input type="time" value={form.clockOut} onChange={(e) => setForm(f => ({ ...f, clockOut: e.target.value }))} />
                 </div>
               </div>

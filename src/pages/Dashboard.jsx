@@ -249,11 +249,11 @@ export default function Dashboard() {
   const shownAlerts = clockAlerts.filter((a) => keep(a.site_id ?? mainSiteId));
   // « 09:24 » → « 9h24 » ; détail d'un écart : ce qui a été pointé face au planning
   const alertDetail = (a) => a.cases.map((c) => {
-    if (c.key === 'late') return `Arrivée ${shortTime(a.clock_in)}, prévue ${shortTime(a.planned_start)} (+${c.minutes} min)`;
-    if (c.key === 'early_in') return `Arrivée ${shortTime(a.clock_in)}, prévue ${shortTime(a.planned_start)} (−${c.minutes} min)`;
-    if (c.key === 'early') return `Départ ${shortTime(a.clock_out)}, prévu ${shortTime(a.planned_end)} (−${c.minutes} min)`;
-    if (c.key === 'late_out') return `Départ ${shortTime(a.clock_out)}, prévu ${shortTime(a.planned_end)} (+${c.minutes} min)`;
-    if (c.key === 'missing_out') return `Départ non pointé (arrivée ${shortTime(a.clock_in)})`;
+    if (c.key === 'late') return `Entrée ${shortTime(a.clock_in)}, prévue ${shortTime(a.planned_start)} (+${c.minutes} min)`;
+    if (c.key === 'early_in') return `Entrée ${shortTime(a.clock_in)}, prévue ${shortTime(a.planned_start)} (−${c.minutes} min)`;
+    if (c.key === 'early') return `Sortie ${shortTime(a.clock_out)}, prévue ${shortTime(a.planned_end)} (−${c.minutes} min)`;
+    if (c.key === 'late_out') return `Sortie ${shortTime(a.clock_out)}, prévue ${shortTime(a.planned_end)} (+${c.minutes} min)`;
+    if (c.key === 'missing_out') return `Sortie non pointée (entrée ${shortTime(a.clock_in)})`;
     return `Pointé ${shortTime(a.clock_in)}${a.clock_out ? ` – ${shortTime(a.clock_out)}` : ''} sans créneau au planning`;
   }).join(' · ');
 

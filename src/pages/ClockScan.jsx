@@ -117,7 +117,7 @@ export default function ClockScan() {
         <div className={`clk-icon ${arrival ? 'clk-icon--in' : 'clk-icon--out'}`} aria-hidden="true">
           <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
         </div>
-        <p className="clk-kicker">{result.duplicate ? 'Déjà noté' : arrival ? 'Arrivée notée' : 'Départ noté'}</p>
+        <p className="clk-kicker">{result.duplicate ? 'Déjà noté' : arrival ? 'Entrée notée' : 'Sortie notée'}</p>
         <div className="clk-time">{hText(result.time)}</div>
         <p className="clk-day">{dayText(result.day)}</p>
         {result.site?.show && (
