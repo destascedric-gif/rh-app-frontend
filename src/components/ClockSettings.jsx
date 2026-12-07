@@ -87,7 +87,7 @@ export default function ClockSettings({ token, data, onChange, onClose }) {
             <div className="clkset-site-body">
               {multi && (
                 <div className="clkset-site-name">
-                  <span className="site-dot" style={{ background: s.color }} aria-hidden="true" />{s.name}
+                  {s.name}
                 </div>
               )}
               <div className="clkset-site-date">QR du {s.code_on}</div>

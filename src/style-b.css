@@ -609,3 +609,54 @@
   .ts-grid { grid-template-columns: 1fr 1fr; }
   .ts-grid .ts-date, .ts-grid .ts-note { grid-column: 1 / -1; }
 }
+
+/* ═════════════════════════════════════════════
+   LOT 4 : Paramètres et Abonnement (maquettes validées le 7 déc. 2026)
+   Les fenêtres des Paramètres reçoivent la classe « modal-b » (lot 2).
+   ═════════════════════════════════════════════ */
+.settings-window.modal-b .settings-window-head { align-items: center; margin-bottom: 18px; }
+.settings-window.modal-b .settings-window-head h3 { margin: 0; }
+.settings-window :focus-visible { outline: 2px solid rgba(52, 87, 213, 0.35); outline-offset: 2px; }
+/* Onglets de gauche : l'onglet ouvert = fond bleu clair, sans cadre */
+.settings-tab { border: none; box-shadow: none; border-radius: 10px; }
+.settings-tab.active { background: #EEF2FD; color: #3457D5; font-weight: 600; }
+.settings-tab.active small { color: #6A80C9; font-weight: 400; }
+.settings-tabs { border-right-color: #EEE8DE; }
+/* Dans une fenêtre à onglets, les boutons du bas restent dans la colonne de droite */
+.settings-tabs-layout .settings-tab-panel .form-actions { box-shadow: none; margin: 18px 0 0; padding: 12px 0 18px; }
+.settings-open-days { border-bottom: none; }
+.site-tab small { margin-left: 0; }
+
+/* Jours d'ouverture : ouvert = bleu clair, fermé = barré ; plus de gros boutons bleus pleins */
+.open-day-chip {
+  height: 38px; min-width: 56px; padding: 0; border-radius: 10px; border: 1px solid #E6E0D6;
+  background: #fff; color: #A39A8E; box-shadow: none;
+}
+.open-day-chip.on { background: #EEF2FD; border-color: #C3D0F6; color: #2E4FC4; }
+.open-day-chip:not(.on) { text-decoration: line-through; text-decoration-color: rgba(0, 0, 0, 0.25); }
+
+/* Interrupteurs (gérant, réunions, planning de l'équipe) : sans boîte grise */
+.settings-window .settings-switch { background: none; border: none; box-shadow: none; padding: 4px 0; }
+
+/* Règles de présence : le nombre se lit */
+.presence-rule-count { width: 58px; text-align: center; height: 38px; padding: 0 6px; }
+
+/* Pointage : affiches sur fond crème sans contour ; un seul bouton bleu (Enregistrer) */
+.clkset-site { border: none; background: #F7F5F1; border-radius: 14px; }
+.clkset-site .clkset-actions .btn-primary { background: #fff; color: #3457D5; border: 1px solid #D9E1F8; box-shadow: none; }
+.clkset-site .clkset-actions .btn-primary:hover:not(:disabled) { background: #F6F8FE; }
+.clkset-site .clkset-actions .btn-ghost { border: none; background: none; box-shadow: none; color: #7A7166; padding-left: 6px; padding-right: 6px; }
+.clkset-qr { border-color: #C9D3F2; }
+
+/* Magasins : équipe habituelle */
+.sites-people-title { font-weight: 600; }
+
+@media (max-width: 699px) {
+  .open-day-chip { min-width: 0; flex: 1 1 0; height: 36px; font-size: 13px; }
+}
+@media (max-width: 640px) {
+  /* Défaut corrigé : sur téléphone, la liste des magasins gardait 240 px à gauche et écrasait la fiche */
+  .sites-layout { grid-template-columns: minmax(0, 1fr); }
+  .sites-panel .field-row { grid-template-columns: minmax(0, 1fr); }
+  .modal.modal-b.settings-window { border-radius: 0; }
+}

@@ -86,7 +86,7 @@ export default function WeekTemplatesManager({ weekTemplates, shiftTemplates, on
                         {sites && (() => {
                           const site = sites.find((x) => x.id === t.site_id);
                           return site
-                            ? <span className="wt-site"><span className="site-dot" style={{ background: site.color }} aria-hidden="true" />{site.name}</span>
+                            ? <span className="wt-site">{site.name}</span>
                             : <span className="wt-site">Tous les magasins</span>;
                         })()}
                       </strong>
@@ -99,7 +99,7 @@ export default function WeekTemplatesManager({ weekTemplates, shiftTemplates, on
                         {openId === t.id ? 'Masquer' : 'Voir'}
                       </button>
                       <button type="button" className="btn-ghost btn-sm" onClick={() => setRenaming({ id: t.id, name: t.name })}>Renommer</button>
-                      <button type="button" className="btn-ghost btn-sm" style={{ color: 'var(--danger)' }} onClick={() => remove(t)}>Supprimer</button>
+                      <button type="button" className="btn-ghost btn-sm btn-danger-text" onClick={() => remove(t)}>Supprimer</button>
                     </span>
                   )}
                 </div>

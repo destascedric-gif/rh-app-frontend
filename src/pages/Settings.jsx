@@ -238,7 +238,7 @@ function SettingsWindow({ id, wide = false, tabs = false, onClose, children }) {
     <div className="modal-overlay settings-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div
         ref={ref}
-        className={`modal settings-window${wide ? ' settings-window--wide' : ''}${tabs ? ' settings-window--tabs' : ''}`}
+        className={`modal modal-b settings-window${wide ? ' settings-window--wide' : ''}${tabs ? ' settings-window--tabs' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby={`settings-${id}-title`}
@@ -550,7 +550,6 @@ export default function Settings() {
         <span>{sitesData.sites.length} magasin{sitesData.sites.length > 1 ? 's' : ''} :</span>
         {sitesData.sites.map((s) => (
           <span key={s.id} className="settings-tile-inline">
-            <span className="site-dot" style={{ background: s.color || sitesData.colors[0] }} aria-hidden="true" />
             {s.name}
           </span>
         ))}
@@ -968,8 +967,7 @@ export default function Settings() {
                                 <button type="button" className="btn-ghost btn-sm" onClick={() => openEditTemplate(t)}>Modifier</button>
                                 <button
                                   type="button"
-                                  className="btn-ghost btn-sm"
-                                  style={{ color: 'var(--danger)' }}
+                                  className="btn-ghost btn-sm btn-danger-text"
                                   onClick={() => handleTemplateDelete(t.id)}
                                 >Supprimer</button>
                               </div>

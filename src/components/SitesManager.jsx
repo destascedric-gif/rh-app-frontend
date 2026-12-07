@@ -145,19 +145,13 @@ export default function SitesManager({ token, data, employees, onChange, onClose
             className={`settings-tab site-tab${selectedId === s.id ? ' active' : ''}`}
             onClick={() => select(s)}
           >
-            <span className="site-tab-name">
-              <span className="site-dot" style={{ background: s.color || colors[0] }} aria-hidden="true" />
-              {s.name}
-            </span>
+            <span className="site-tab-name">{s.name}</span>
             <small>{siteSubtitle(s)}</small>
           </button>
         ))}
         {isNew && (
           <button type="button" role="tab" aria-selected className="settings-tab site-tab active">
-            <span className="site-tab-name">
-              <span className="site-dot" style={{ background: form.color }} aria-hidden="true" />
-              {form.name.trim() || 'Nouveau magasin'}
-            </span>
+            <span className="site-tab-name">{form.name.trim() || 'Nouveau magasin'}</span>
           </button>
         )}
         {enabled && !isNew && (
@@ -171,6 +165,9 @@ export default function SitesManager({ token, data, employees, onChange, onClose
       </div>
 
       <form className="settings-tab-panel sites-panel" onSubmit={handleSubmit}>
+        {/* Refonte (lot 4, 7 déc. 2026) : plus de choix de couleur (les magasins
+            s'affichent par leur nom seul) ; nom + SIRET, puis l'adresse en entier.
+            La couleur reste enregistrée (choisie automatiquement à la création). */}
         <div className="field-row">
           <div className="field">
             <label htmlFor="site-name">Nom du magasin</label>
@@ -179,34 +176,6 @@ export default function SitesManager({ token, data, employees, onChange, onClose
               placeholder="ex. Lieusaint"
               value={form.name}
               onChange={(e) => set('name', e.target.value)}
-            />
-          </div>
-          <fieldset className="field color-field">
-            <legend>Couleur</legend>
-            <div className="color-swatches">
-              {colors.map((c) => (
-                <label key={c} className="color-swatch site-swatch">
-                  <input
-                    type="radio" name="site-color" value={c}
-                    checked={form.color === c}
-                    onChange={() => set('color', c)}
-                  />
-                  <span style={{ background: c }} />
-                  <span className="sr-only">Couleur {c}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </div>
-
-        <div className="field-row">
-          <div className="field">
-            <label htmlFor="site-address">Adresse</label>
-            <input
-              id="site-address" maxLength={255}
-              placeholder="ex. 4 rue de la Gare, 77127 Lieusaint"
-              value={form.address}
-              onChange={(e) => set('address', e.target.value)}
             />
           </div>
           <div className="field">
@@ -219,6 +188,16 @@ export default function SitesManager({ token, data, employees, onChange, onClose
             />
             <span className="hint">Indiqué sur le récap de paie, si ce magasin a son propre SIRET.</span>
           </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="site-address">Adresse</label>
+          <input
+            id="site-address" maxLength={255}
+            placeholder="ex. 4 rue de la Gare, 77127 Lieusaint"
+            value={form.address}
+            onChange={(e) => set('address', e.target.value)}
+          />
         </div>
 
         <div className="settings-open-days">
@@ -263,7 +242,7 @@ export default function SitesManager({ token, data, employees, onChange, onClose
             </span>
           </div>
           <div className="field sites-people">
-            <span className="sites-people-title">Salariés</span>
+            <span className="sites-people-title">Équipe habituelle</span>
             {isNew ? (
               <span className="hint">
                 Une fois le magasin ajouté, choisissez-le dans la fiche de chaque salarié concerné.
@@ -272,17 +251,14 @@ export default function SitesManager({ token, data, employees, onChange, onClose
               </span>
             ) : (
               <>
-                <p>
-                  <b>{attached.length} rattaché{attached.length > 1 ? 's' : ''}{attached.length ? ' :' : ''}</b>{' '}
-                  {attached.map(fullName).join(', ')}
-                </p>
+                <p>{attached.length ? attached.map(fullName).join(', ') : 'Personne pour l\'instant'}</p>
                 {backups.length > 0 && (
                   <p>
-                    <b>Renfort possible :</b>{' '}
+                    <b>En renfort :</b>{' '}
                     {backups.map((e) => `${fullName(e)} (${siteName(homeOf(e))})`).join(', ')}
                   </p>
                 )}
-                <span className="hint">Se règle dans la fiche de chaque salarié.</span>
+                <span className="hint">Se change dans la fiche de chaque salarié (« Magasin principal »).</span>
               </>
             )}
           </div>
