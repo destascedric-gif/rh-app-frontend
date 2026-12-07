@@ -9,6 +9,7 @@ import { meetingsOn } from './meetingUtils';
 import { holidayName } from '../../utils/holidays';
 import { isClosedDay, DEFAULT_OPEN_DAYS } from '../../utils/openDays';
 import { dayNum } from '../../utils/frDate';
+import { TrashIcon } from '../NavIcons';
 
 const DAY_LABELS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
 const TYPE_LABELS = { travail: 'Travail', conge: 'Congé', repos: 'Repos', absence: 'Absence', absent: 'Absent' };
@@ -344,13 +345,15 @@ export default function MonthView({
                               </span>
                             )}
                             {showLabel && <span className="badge-hours">{hours}</span>}
-                            <ChipSiteDot shift={shift} />
+                            {/* Gérant : le magasin est dans la bulle (nom seul, sans pastille, 7 déc. 2026) */}
+                            {!isAdmin && <ChipSiteDot shift={shift} />}
                             {isAdmin && (
                               <button
-                                className="shift-delete-btn-inline"
+                                className="shift-delete-btn-inline shift-trash"
                                 onClick={(e) => { e.stopPropagation(); onShiftDelete?.(shift); }}
                                 data-tooltip="Supprimer"
-                              >×</button>
+                                aria-label="Supprimer"
+                              ><TrashIcon /></button>
                             )}
                           </div>
                         );

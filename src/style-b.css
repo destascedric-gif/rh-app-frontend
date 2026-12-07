@@ -1,0 +1,344 @@
+/* =============================================
+   ORGALY — STYLE B « Bleu nuit épuré » (refonte, décembre 2026)
+   Choisi par Cédric le 7 déc. 2026, maquettes validées lot par lot.
+   Ce fichier est chargé APRÈS global.css (main.jsx) : à sélecteur égal, il
+   a le dernier mot. Il garde l'identité d'Orgaly (menu bleu nuit, fond
+   crème, bleu #3457D5, Space Grotesk + Public Sans) et retire les cadres en
+   trop : barre du haut posée sur le fond, cartes blanches sans contour avec
+   une ombre très douce, toute la largeur de l'écran.
+   Charte complète : doc « Refonte du style d'Orgaly : inventaire des écrans ».
+   Rangé par lot (un lot = un groupe d'écrans validé et mis en ligne ensemble).
+   Le site public (accueil, tarifs) a sa propre feuille (site.css) : non concerné.
+   ============================================= */
+
+/* ── Charte commune ─────────────────────────── */
+:root {
+  --bg:          #F6F5F1;
+  --border:      #E9E3D8;
+  --border-soft: #F1ECE4;
+  --shadow:      0 1px 2px rgba(40, 32, 20, 0.04), 0 2px 10px rgba(40, 32, 20, 0.045);
+  --shadow-md:   0 4px 10px rgba(40, 32, 20, 0.06), 0 14px 32px rgba(40, 32, 20, 0.10);
+  --radius:      10px;
+  --radius-lg:   16px;
+  /* Contour léger des boutons blancs et des champs posés sur la page */
+  --line-soft:   #E6DFD3;
+}
+
+/* Ordinateur : le menu de gauche ne change pas (bleu nuit, flottant) ; la
+   barre du haut n'est plus une carte, le titre se pose sur le fond crème ;
+   la page prend toute la largeur (avant : 1 100 px au plus). */
+@media (min-width: 769px) {
+  .topbar {
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: rgba(246, 245, 241, 0.94);
+    backdrop-filter: blur(6px);
+    height: 76px;
+    padding: 0 30px 0 34px;
+    top: 0;
+  }
+  .topbar-title { font-size: 24px; font-weight: 700; letter-spacing: -0.4px; }
+  .bell-btn { border: none; background: #fff; box-shadow: var(--shadow); border-radius: 12px; }
+  .page { max-width: none; padding: 4px 30px 40px 34px; }
+}
+/* Cloche toujours tout à droite (après les boutons de la page) */
+.topbar-right .bell { order: 2; }
+.topbar-right .topbar-actions { order: 1; }
+.bell-count { background: #C2410C; }
+
+/* Boutons : un seul bleu plein par écran ; les autres blancs avec un
+   contour léger ; coins de 10 px */
+.btn-primary { border-radius: 10px; padding: 9px 16px; font-weight: 600; }
+.btn-secondary, .btn-ghost {
+  border: none;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--line-soft), 0 1px 2px rgba(40, 32, 20, 0.05);
+  border-radius: 10px;
+  color: var(--text);
+  font-weight: 500;
+}
+.btn-ghost:hover, .btn-secondary:hover { background: #FBF9F6; border-color: transparent; }
+.btn-sm { padding: 5px 10px; }
+/* Lien d'action (« Ouvrir le planning », « Ouvrir les pointages ») : texte bleu */
+.btn-link {
+  padding: 0; border: 0; background: none; cursor: pointer;
+  font: 600 13.5px 'Public Sans', sans-serif; color: var(--primary);
+}
+.btn-link:hover { text-decoration: underline; }
+
+/* Champs posés sur la page (recherche, filtres, mois/année) : blancs, contour léger */
+.page .field input, .page .field select, .page .oselect-field, .page .field .ems-field,
+.search-input, .team-filters select, .page select, .page .ems-field {
+  background: #fff;
+  border: none;
+  box-shadow: 0 0 0 1px var(--line-soft), 0 1px 2px rgba(40, 32, 20, 0.04);
+  border-radius: 10px;
+}
+.search-input { height: 40px; }
+.notif-bar { border-radius: 12px; }
+
+/* Cartes et tableaux de l'appli : blancs, sans contour, ombre douce, coins de 16 px */
+.app-layout .table-wrap, .app-layout .table-wrapper { border: none; box-shadow: var(--shadow); border-radius: 16px; }
+.app-layout .rh-table th { background: #FBFAF7; border-bottom-color: var(--border-soft); }
+.app-layout .rh-table td { border-bottom-color: var(--border-soft); }
+
+/* Magasins : le nom seul, sans pastille de couleur (choix de Cédric, 7 déc.) */
+.site-badge { border: none; padding: 0; background: none; color: var(--text-light); font-weight: 500; }
+
+/* ═════════════════════════════════════════════
+   LOT 1 — écrans du gérant les plus utilisés
+   Tableau de bord, Planning (semaine, mois, magasin), Équipe, Fiche
+   salarié, nouvelle page Pointages.
+   ═════════════════════════════════════════════ */
+
+/* ── Tableau de bord ── */
+/* Chiffres-clés compacts : icône à gauche, chiffre et libellé à droite */
+.metrics { gap: 16px; margin-bottom: 22px; }
+.metric-card { border: none; box-shadow: var(--shadow); border-radius: 16px; }
+.metric-card--icon {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 14px;
+  align-items: center;
+  align-content: center;
+  padding: 16px 18px;
+}
+.metric-card--icon .metric-icon { grid-row: 1 / 3; align-self: start; width: 44px; height: 44px; border-radius: 12px; margin: 0; }
+.metric-value { font-size: 24px; line-height: 1.1; font-weight: 700; }
+.metric-label-strong { margin: 0; font-size: 12.5px; font-weight: 500; color: var(--text-muted); }
+/* Plusieurs magasins : « 4 à Combs-la-Ville », une ligne par magasin, sous le libellé */
+.metric-card--icon .metric-sub { grid-column: 2; margin-top: 6px; font-size: 12px; line-height: 1.45; }
+.metric-sites { display: flex; flex-direction: column; gap: 1px; }
+
+.dash-grid { gap: 22px; }
+@media (min-width: 901px) {
+  .dash-grid { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+}
+.dash-card { border: none; box-shadow: var(--shadow); border-radius: 16px; padding: 20px 24px; }
+.dash-card-head h2 { font-size: 16px; font-weight: 700; font-family: var(--font-display); }
+.dash-row { padding: 9px 0; border-bottom-color: var(--border-soft); }
+.dash-avatar { width: 34px; height: 34px; }
+.dash-avatar--small { width: 32px; height: 32px; font-size: 11px; }
+.dash-chip { border-radius: 8px; }
+.dash-link { margin-top: 14px; }
+/* Colonne de droite : demandes de congé, puis la tuile Pointages */
+.dash-side { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.dash-leaves { list-style: none; margin: 0; padding: 0; }
+.dash-leave {
+  display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 10px 0; border-bottom: 1px solid var(--border-soft);
+}
+.dash-leave:first-child { padding-top: 2px; }
+.dash-leave:last-child { border-bottom: none; padding-bottom: 0; }
+.dash-leave-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.dash-leave-name { font-weight: 600; font-size: 13.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dash-leave-site { margin-left: 6px; font-weight: 400; font-size: 12px; color: var(--text-light); }
+.dash-leave-detail { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.dash-leave-detail b { color: var(--text); font-weight: 600; }
+.dash-actions { display: flex; gap: 6px; justify-content: flex-end; }
+.dash-actions button { height: 30px; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
+.dash-actions .btn-primary { padding: 0 12px; }
+/* Tuile « Pointages » : compteurs et lien vers la page Pointages */
+.ptg-summary { display: flex; flex-direction: column; gap: 8px; margin-top: 2px; }
+.ptg-summary-line { display: flex; align-items: center; gap: 10px; font-size: 13.5px; color: var(--text-muted); }
+.ptg-count {
+  min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: 700 13px 'Space Grotesk', sans-serif;
+}
+.ptg-count--wait { background: var(--primary-light); color: var(--primary); }
+.ptg-count--gap { background: #FDF1DE; color: #9A5B07; }
+.ptg-summary .btn-link { margin-top: 6px; align-self: flex-start; }
+@media (max-width: 760px) {
+  .dash-leave { grid-template-columns: 32px minmax(0, 1fr); align-items: start; }
+  .dash-leave .dash-actions { grid-column: 2; justify-content: flex-start; margin-top: 4px; }
+}
+
+/* ── Planning ── */
+.schedule-toolbar { margin-bottom: 14px; }
+.schedule-period { min-width: 150px; font-weight: 600; font-size: 15px; font-family: var(--font-display); }
+.schedule-nav { gap: 6px; }
+.role-toggle { border: none; background: #ECE7DF; border-radius: 10px; }
+.template-chip { border: none; box-shadow: 0 0 0 1px var(--line-soft); border-radius: 8px; }
+.template-chip--colored { box-shadow: inset 3px 0 0 var(--shift-color), 0 0 0 1px var(--line-soft); border-left: none; padding-left: 14px; }
+.wt-btn { border: none; box-shadow: 0 0 0 1px var(--line-soft); border-radius: 10px; background: #fff; }
+.wt-clear-btn { border: none; background: transparent; }
+/* Tuiles gardées, plus légères : espace de 3 px, gris bleuté plus clair */
+.week-grid, .month-grid { background: #EDF0F4; border: none; border-radius: 16px; box-shadow: none; padding: 2px; }
+.week-table, .month-table { border-spacing: 3px; }
+.week-td-emp, .week-td-cell, .week-td-total { border-radius: 10px; }
+.week-table .week-td-emp, .week-table .week-td-cell:not(.holiday):not(.drag-over), .week-table .week-td-total { box-shadow: none; }
+.week-td-total { background: #F8F9FB; }
+.month-th { background: transparent; }
+.month-td { border-radius: 10px; }
+.month-table .month-td:not(.selected):not(.holiday):not(.drag-over) { box-shadow: none; }
+.week-shift-badge { border-radius: 7px; }
+/* Aujourd'hui : le numéro du jour dans un rond bleu */
+.week-th-day.today .week-day-num {
+  background: var(--primary); color: #fff; border-radius: 999px;
+  width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px;
+}
+/* Vue « Tous » : nom du magasin sous la pause, en gris foncé */
+.badge-site { font-size: 10.5px; font-weight: 600; line-height: 1.3; color: #596072; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Supprimer un créneau : poubelle rouge posée sur le coin haut droit de la
+   case, au survol (elle ne cache ni les horaires ni la pause), une seule bulle */
+.shift-delete-btn-inline.shift-trash {
+  position: absolute; top: -7px; right: -7px; z-index: 3;
+  display: inline-grid; place-items: center;
+  width: 20px; height: 20px; padding: 0; margin: 0;
+  border-radius: 6px; background: #fff; color: #D92D20;
+  box-shadow: 0 1px 3px rgba(40, 32, 20, 0.18);
+}
+.shift-delete-btn-inline.shift-trash svg { width: 13px; height: 13px; }
+.shift-delete-btn-inline.shift-trash:hover { background: #FEECEB; }
+.month-shift-badge { position: relative; }
+.week-shift-badge:has(.shift-delete-btn-inline:hover)::after,
+.week-shift-badge:has(.shift-delete-btn-inline:hover)::before,
+.month-shift-badge:has(.shift-delete-btn-inline:hover)::after,
+.month-shift-badge:has(.shift-delete-btn-inline:hover)::before { display: none; }
+
+/* ── Choix du magasin en liste (4 magasins et plus, 3 sur téléphone, ou noms longs) ── */
+.site-pick { position: relative; display: inline-flex; vertical-align: middle; }
+.site-pick-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px;
+  border-radius: 10px; background: #fff; border: 1px solid var(--line-soft);
+  font: 600 14px 'Public Sans', sans-serif; color: var(--text); cursor: pointer;
+  box-shadow: 0 1px 2px rgba(20, 24, 40, 0.04);
+}
+.site-pick-btn > svg:first-child { color: var(--primary); flex-shrink: 0; }
+.site-pick-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-pick-chev { color: #8A8F9C; display: inline-flex; margin-left: 2px; }
+.site-pick-menu {
+  position: absolute; top: 44px; left: 0; z-index: 80; width: 250px; max-height: 360px; overflow-y: auto;
+  background: #fff; border: 1px solid #EEE8DF; border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(20, 24, 40, 0.16); padding: 6px; margin: 0; list-style: none;
+}
+.site-pick-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+  min-height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: none; text-align: left;
+  font: 500 14px 'Public Sans', sans-serif; color: #2A2F3B; cursor: pointer;
+}
+.site-pick-item:hover { background: #F6F4F0; }
+.site-pick-item.on { background: var(--primary-light); color: var(--primary); font-weight: 600; }
+.site-pick-sep { height: 1px; background: var(--border-soft); margin: 5px 4px; }
+@media (max-width: 768px) {
+  .site-pick { display: flex; width: 100%; }
+  .site-pick-btn { width: 100%; height: 42px; font-size: 15px; }
+  .site-pick-chev { margin-left: auto; }
+  .site-pick-menu { width: 100%; top: 48px; }
+}
+
+/* ── Équipe ── */
+.team-grid { gap: 16px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.team-card { border: none; box-shadow: var(--shadow); border-radius: 16px; }
+.team-card-actions { border-top: none; padding-top: 0; }
+/* Action qui désactive = texte rouge sans cadre */
+.team-card-actions .btn-ghost { color: var(--danger); box-shadow: none; background: transparent; padding-left: 0; }
+
+/* ── Fiche salarié : en-tête et onglets réunis dans une même carte ── */
+.back-btn { border: none; background: transparent; box-shadow: none; padding: 0; color: var(--text-muted); margin-bottom: 12px; }
+.employee-header {
+  border: none; box-shadow: var(--shadow); border-radius: 16px 16px 0 0;
+  margin-bottom: 0; padding: 24px 24px 18px; align-items: center;
+}
+.employee-header-info h1 { font-size: 24px; font-weight: 700; }
+.employee-header-actions { flex-direction: row-reverse; align-items: center; }
+.employee-header-actions .btn-ghost { color: var(--danger); box-shadow: none; background: transparent; }
+.avatar-lg, .avatar-initials-lg { width: 60px; height: 60px; }
+.tag { border: none; background: #F3EFE8; border-radius: 999px; }
+.employee-header + .tabs {
+  background: #fff; border-radius: 0 0 16px 16px; padding: 0 20px; box-shadow: var(--shadow);
+  border-bottom: none; margin-bottom: 26px; clip-path: inset(0 -20px -20px -20px);
+}
+.employee-header + .tabs .tab-btn { padding: 12px 6px; margin-right: 14px; font-weight: 500; border-bottom-width: 3px; }
+.info-section h2 { color: var(--text); font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 700; font-family: var(--font-display); }
+.info-grid { border: none; box-shadow: var(--shadow); border-radius: 16px; }
+.info-row { border-color: var(--border-soft); }
+.summary-card { border: none; box-shadow: var(--shadow); border-radius: 16px; }
+.timesheet-tab > .rh-table { border-collapse: separate; border-spacing: 0; background: #fff; border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; }
+
+/* ── Page Pointages (nouvelle, n° 44) ── */
+.ptg-page { display: flex; flex-direction: column; gap: 22px; }
+.ptg-week-nav {
+  display: inline-flex; align-items: center; gap: 4px; background: #fff; border-radius: 10px;
+  box-shadow: 0 0 0 1px #EFEAE2; padding: 3px;
+}
+.ptg-week-nav button { width: 30px; height: 30px; border: 0; background: none; border-radius: 8px; font-size: 16px; color: #5B6275; cursor: pointer; }
+.ptg-week-nav button:hover { background: #F6F4F0; }
+.ptg-week-nav span { font: 600 13.5px 'Public Sans', sans-serif; padding: 0 8px; color: var(--text); white-space: nowrap; }
+.ptg-head-tools { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.ptg-sub { font: 600 12.5px 'Public Sans', sans-serif; color: var(--text-light); margin: 14px 0 2px; letter-spacing: 0.2px; }
+.ptg-sub:first-of-type { margin-top: 4px; }
+.ptg-list { list-style: none; margin: 0; padding: 0; }
+.ptg-row {
+  display: grid; grid-template-columns: 32px 180px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 9px 0; border-bottom: 1px solid var(--border-soft);
+}
+.ptg-row:last-child { border-bottom: none; }
+.ptg-name { font-weight: 600; font-size: 13.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ptg-site { display: block; font-weight: 400; font-size: 12px; color: var(--text-light); }
+.ptg-detail { font-size: 13px; color: var(--text-muted); line-height: 1.4; }
+.ptg-detail b { color: var(--text); font-weight: 600; }
+.ptg-detail .dash-adjust { display: inline-block; margin: 0 0 0 10px; white-space: nowrap; }
+.ptg-empty { font-size: 13px; color: var(--text-light); margin: 4px 0 0; }
+.ptg-legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--text-muted); }
+.ptg-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.ptg-week-wrap { overflow-x: auto; }
+.ptg-week { width: 100%; min-width: 760px; border-collapse: separate; border-spacing: 0; font-size: 13px; table-layout: fixed; }
+.ptg-week th { font: 600 12.5px 'Public Sans', sans-serif; color: var(--text-light); text-align: left; padding: 0 6px 8px; }
+.ptg-week th:first-child { width: 170px; padding-left: 0; }
+.ptg-week th.is-today { color: var(--primary); }
+.ptg-week td { padding: 4px; vertical-align: top; border-top: 1px solid var(--border-soft); }
+.ptg-week td:first-child { padding: 10px 8px 10px 0; }
+.ptg-week-site td { border-top: none; padding: 14px 0 4px; font: 600 13px 'Space Grotesk', sans-serif; color: var(--text); }
+.ptg-week-name { font-weight: 600; color: var(--text); }
+.ptg-cell { border-radius: 8px; padding: 7px 8px; min-height: 34px; line-height: 1.3; box-sizing: border-box; }
+.ptg-cell b { font-weight: 600; color: var(--text); white-space: nowrap; }
+.ptg-cell small { display: block; font-size: 11.5px; margin-top: 1px; }
+.ptg-cell--ok { background: #F6F4F0; }
+.ptg-cell--ok small { color: var(--text-light); }
+.ptg-cell--gap { background: #FDF1DE; }
+.ptg-cell--gap small { color: #9A5B07; font-weight: 600; }
+.ptg-cell--wait { background: var(--primary-light); }
+.ptg-cell--wait small { color: var(--primary); font-weight: 600; }
+.ptg-cell--refused { background: #FBF3F2; }
+.ptg-cell--refused b { color: var(--text-light); text-decoration: line-through; }
+.ptg-cell--refused small { color: var(--danger); font-weight: 600; }
+.ptg-cell--none { color: var(--text-light); font-size: 12px; padding-top: 9px; }
+.ptg-cell--plan { color: #B9B3A8; font-size: 12px; padding-top: 9px; }
+.ptg-cell--off { color: #B9B3A8; font-size: 12px; padding-top: 9px; }
+/* Téléphone : un jour à la fois */
+.ptg-days { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 4px; margin: 2px 0 8px; }
+.ptg-day-btn {
+  flex: 1 1 0; min-width: 0; padding: 6px 2px; border: 0; border-radius: 10px; background: #F3EFE8;
+  font: 600 12px 'Public Sans', sans-serif; color: var(--text-muted); text-align: center; line-height: 1.25;
+}
+.ptg-day-btn b { display: block; font: 700 15px 'Space Grotesk', sans-serif; color: var(--text); }
+.ptg-day-btn.on { background: var(--primary); color: #fff; }
+.ptg-day-btn.on b { color: #fff; }
+.ptg-day-list { list-style: none; margin: 0; padding: 0; }
+.ptg-day-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
+.ptg-day-row:last-child { border-bottom: none; }
+@media (max-width: 760px) {
+  .ptg-row { grid-template-columns: 32px minmax(0, 1fr); row-gap: 4px; align-items: start; padding: 11px 0; }
+  .ptg-row .dash-avatar { grid-row: 1 / span 3; }
+  .ptg-name, .ptg-detail, .ptg-row .dash-actions { grid-column: 2; }
+  .ptg-site { display: inline; margin-left: 6px; }
+  .ptg-detail .dash-adjust { display: block; margin: 3px 0 0; }
+  .ptg-row .dash-actions { justify-content: flex-start; margin-top: 4px; }
+}
+
+/* ── Téléphone ── */
+@media (max-width: 768px) {
+  /* Barre du haut bleu nuit arrondie gardée (choix de Cédric) */
+  .topbar .bell-btn { background: transparent; box-shadow: none; }
+  .page { padding: 18px 16px 32px; }
+  .metrics { gap: 10px; grid-template-columns: 1fr 1fr; }
+  .metric-card--icon { grid-template-columns: 36px 1fr; column-gap: 10px; padding: 12px; border-radius: 14px; }
+  .metric-card--icon .metric-icon { width: 36px; height: 36px; border-radius: 10px; }
+  .metric-value { font-size: 20px; }
+  .metric-label-strong { font-size: 12px; line-height: 1.3; }
+}

@@ -19,6 +19,7 @@ import MySchedule from './pages/MySchedule'
 import RecapPaie from './pages/RecapPaie'
 import InviteEmployee from './pages/InviteEmployee'
 import MyTimesheet from './pages/MyTimesheet'
+import Pointages from './pages/Pointages'
 import ClockScan from './pages/ClockScan'
 import MyAccount from './pages/MyAccount'
 import Settings from './pages/Settings'
@@ -111,6 +112,8 @@ function App() {
           <Route path="/invite" element={<PrivateRoute adminOnly><InviteEmployee /></PrivateRoute>} />
           <Route path="/admin/leaves" element={<PrivateRoute adminOnly managerOk><AdminLeaves /></PrivateRoute>} />
           <Route path="/admin/schedule" element={<PrivateRoute adminOnly managerOk><AdminSchedule /></PrivateRoute>} />
+          {/* Pointages de l'équipe (refonte du 7 déc. 2026) : gérant et responsable */}
+          <Route path="/pointages" element={<PrivateRoute adminOnly managerOk><Pointages /></PrivateRoute>} />
           <Route path="/admin/payroll" element={<PrivateRoute adminOnly><RecapPaie /></PrivateRoute>} />
           <Route path="/parametres" element={<PrivateRoute adminOnly><Settings /></PrivateRoute>} />
           <Route path="/abonnement" element={<PrivateRoute adminOnly><Billing /></PrivateRoute>} />

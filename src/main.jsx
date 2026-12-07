@@ -1,4 +1,6 @@
 import './global.css'
+// Style B (refonte de décembre 2026) : chargé après global.css, il a le dernier mot
+import './style-b.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'

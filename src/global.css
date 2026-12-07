@@ -3234,12 +3234,11 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .month-mini--more { background: var(--bg-card); color: var(--text-muted); box-shadow: inset 0 0 0 1px var(--border-dark); }
 .month-mini--meeting { background: var(--bg-card); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-dark); }
 /* Semaine resserrée (WeekView, quand les lignes normales dépasseraient
-   l'écran) : pause et poste cachés (pause visible au survol du créneau),
-   horaires sur une seule ligne : environ 46 px par ligne. */
-.week-grid--dense .week-shift-badge .badge-break,
-.week-grid--dense .week-td-emp .emp-email { display: none; }
+   l'écran) : marges réduites. La pause et le poste restent TOUJOURS écrits
+   (demande de Cédric, 7 déc. 2026 : ils ne prennent pas de hauteur en plus) ;
+   la page défile un peu si besoin. */
 .week-grid--dense .week-td-emp { padding: 4px 10px; }
-.week-grid--dense .week-td-cell { padding: 3px 4px; height: 38px; }
+.week-grid--dense .week-td-cell { padding: 3px 4px; }
 .week-grid--dense .week-shift-badge { padding: 3px 7px; }
 .week-grid--dense .week-drag-handle { height: 14px; }
 /* Légende dans la barre d'outils (ordinateur) : une rangée de moins */

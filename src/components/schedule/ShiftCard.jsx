@@ -1,4 +1,5 @@
 import { shiftColorVar } from './shiftColor';
+import { TrashIcon } from '../NavIcons';
 
 const formatTime = (t) => t?.slice(0, 5) ?? '';
 
@@ -54,22 +55,22 @@ export default function ShiftCard({
           // Ordinateur (11 nov. 2026) : horaires sur une ligne, pause en
           // dessous — case moins haute, la semaine tient dans l'écran
           <>
-            <span className="badge-times">
-              {/* Onglet « Tous » du planning à plusieurs magasins : pastille du magasin */}
-              {shift.siteMark && <span className="site-dot badge-site-dot" style={{ background: shift.siteMark.color }} aria-label={shift.siteMark.name} />}
-              {start} – {end}
-            </span>
+            <span className="badge-times">{start} – {end}</span>
             {breakLabel && <span className="badge-break">Pause {breakLabel}</span>}
+            {/* Onglet « Tous » du planning à plusieurs magasins : le nom du
+                magasin sous la pause (refonte du 7 déc. 2026, sans pastille) */}
+            {shift.siteMark && <span className="badge-site">{shift.siteMark.name}</span>}
           </>
         )) : showLabel ? (
           <span className="badge-type-label">{(tiny ? SHORT_LABELS : TYPE_LABELS)[type]}</span>
         ) : null}
         {isAdmin && !tiny && (
           <button
-            className="shift-delete-btn-inline"
+            className="shift-delete-btn-inline shift-trash"
             onClick={(e) => { e.stopPropagation(); onDelete?.(shift); }}
             data-tooltip="Supprimer"
-          >×</button>
+            aria-label="Supprimer"
+          ><TrashIcon /></button>
         )}
       </div>
     );

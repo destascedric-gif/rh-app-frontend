@@ -57,3 +57,7 @@ export const getMonthlySummary  = (id, params, token) =>
   request('GET', `/employees/${id}/monthly-summary?${new URLSearchParams(params)}`, token);
 
 export const getPendingTimesheets = (token) => request('GET', '/employees/timesheets/pending', token);
+// Page « Pointages » (7 déc. 2026) : pointages de l'équipe sur la semaine qui
+// commence le lundi from (AAAA-MM-JJ), avec les écarts au planning
+export const getWeekTimesheets = (from, token) =>
+  request('GET', `/employees/timesheets/week?from=${encodeURIComponent(from)}`, token);

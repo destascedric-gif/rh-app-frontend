@@ -53,9 +53,11 @@ const AwayCard = ({ shift, tiny }) => (
     title={`Travaille à ${shift.away.name} ce jour-là (${hhmm(shift.start_time)} – ${hhmm(shift.end_time)}). Se modifie dans l'onglet ${shift.away.name}.`}
   >
     <span className="away-card-site">
-      <span className="site-dot" style={{ background: shift.away.color }} aria-hidden="true" />
-      {/* Téléphone : la pastille seule (le nom ne tient pas) */}
-      {!tiny && <span className="away-card-name">À {shift.away.name}</span>}
+      {/* Téléphone : la pastille seule (le nom ne tient pas) ; ordinateur :
+          le nom seul, sans pastille (refonte du 7 déc. 2026) */}
+      {tiny
+        ? <span className="site-dot" style={{ background: shift.away.color }} aria-hidden="true" />
+        : <span className="away-card-name">À {shift.away.name}</span>}
     </span>
     {!tiny && <span className="away-card-time">{hhmm(shift.start_time)} – {hhmm(shift.end_time)}</span>}
   </div>
@@ -215,7 +217,6 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                           <div className="emp-name">{emp.first_name} {emp.last_name}</div>
                           {emp.fromSite ? (
                             <div className="emp-email emp-from-site">
-                              <span className="site-dot" style={{ background: emp.fromSite.color }} aria-hidden="true" />
                               {emp.fromSite.label ?? `Vient de ${emp.fromSite.name}`}
                             </div>
                           ) : (

@@ -64,6 +64,8 @@ export default function Layout({ children }) {
             <button className={isActive('/dashboard')} onClick={() => go('/dashboard')}><DashboardIcon /> Tableau de bord</button>
             <button className={isActive('/admin/schedule')} onClick={() => go('/admin/schedule')}><ScheduleIcon /> Planning</button>
             <button className={isActive('/admin/leaves')} onClick={() => go('/admin/leaves')}><LeavesIcon /> Congés et absences</button>
+            {/* Pointages de toute l'équipe (refonte du 7 déc. 2026) */}
+            <button className={isActive('/pointages')} onClick={() => go('/pointages')}><TimesheetIcon /> Pointages</button>
             {/* Récap de paie pour l'expert-comptable (6 déc. 2026, remplace la Paie) */}
             <button className={isActive('/admin/payroll')} onClick={() => go('/admin/payroll')}><PayrollIcon /> Récap de paie</button>
             <button className={isActive('/employees')} onClick={() => go('/employees')}><EmployeesIcon /> Équipe</button>
@@ -78,12 +80,12 @@ export default function Layout({ children }) {
             {managedSite && (
               <>
                 <div className="nav-section nav-section--site">
-                  <span className="site-dot" style={{ background: managedSite.color }} aria-hidden="true" />
                   Magasin de {managedSite.name}
                 </div>
                 <button className={isActive('/dashboard')} onClick={() => go('/dashboard')}><DashboardIcon /> Demandes et journée</button>
                 <button className={isActive('/admin/schedule')} onClick={() => go('/admin/schedule')}><ScheduleIcon /> Planning du magasin</button>
                 <button className={isActive('/admin/leaves')} onClick={() => go('/admin/leaves')}><LeavesIcon /> Congés à valider</button>
+                <button className={isActive('/pointages')} onClick={() => go('/pointages')}><TimesheetIcon /> Pointages</button>
               </>
             )}
           </>
