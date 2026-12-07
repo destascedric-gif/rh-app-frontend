@@ -19,7 +19,7 @@ const Avatar = ({ firstName, lastName, photoUrl }) => {
 
 // Seuls les cas à signaler ont un badge (un employé actif n'en a pas besoin)
 const StatusBadge = ({ inviteAccepted, isActive }) => {
-  if (!isActive)       return <span className="badge badge-inactive">Inactif</span>;
+  if (!isActive)       return <span className="badge badge-inactive">Ancien salarié</span>;
   if (!inviteAccepted) return <span className="badge badge-pending">Invitation en attente</span>;
   return null;
 };
@@ -38,7 +38,7 @@ export default function EmployeeList() {
   const [error,     setError]     = useState('');
   const [showInactive, setShowInactive] = useState(false);
   const [contractFilter, setContractFilter] = useState('');
-  const [confirmTarget, setConfirmTarget] = useState(null); // { employee, action: 'deactivate' | 'reactivate' }
+  const [confirmTarget, setConfirmTarget] = useState(null); // { employee, action: 'deactivate' | 'reactivate' | 'delete' }
   const [actionMsg, setActionMsg] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -70,7 +70,7 @@ export default function EmployeeList() {
     }
   };
 
-  // Désactivation ou réactivation faite : on recharge la liste
+  // Retrait, retour ou suppression fait : on recharge la liste
   const handleStatusDone = async () => {
     setConfirmTarget(null);
     await load();
@@ -115,7 +115,7 @@ export default function EmployeeList() {
         </Select>
         <label className="team-inactive-toggle">
           <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
-          Voir les inactifs
+          Voir les anciens salariés
         </label>
       </div>
 
@@ -142,17 +142,24 @@ export default function EmployeeList() {
               </div>
               <div className="team-card-actions">
                 {!emp.invite_accepted && emp.is_active && (
-                  <button className="btn-ghost btn-sm" disabled={busy} onClick={() => handleResend(emp)}>
+                  <button className="btn-ghost btn-sm team-action--blue" disabled={busy} onClick={() => handleResend(emp)}>
                     Renvoyer l'invitation
                   </button>
                 )}
-                {emp.is_active ? (
-                  <button className="btn-ghost btn-sm" style={{ color: 'var(--danger)' }} onClick={() => setConfirmTarget({ employee: emp, action: 'deactivate' })}>
-                    Désactiver
-                  </button>
-                ) : (
-                  <button className="btn-ghost btn-sm" onClick={() => setConfirmTarget({ employee: emp, action: 'reactivate' })}>
+                {/* Départ (7 déc. 2026) : « Retirer » garde l'historique ; une
+                    fiche sans aucune trace (créée par erreur) peut être supprimée */}
+                {!emp.is_active && (
+                  <button className="btn-ghost btn-sm team-action--blue" onClick={() => setConfirmTarget({ employee: emp, action: 'reactivate' })}>
                     Réactiver
+                  </button>
+                )}
+                {emp.can_delete ? (
+                  <button className="btn-ghost btn-sm" onClick={() => setConfirmTarget({ employee: emp, action: 'delete' })}>
+                    Supprimer
+                  </button>
+                ) : emp.is_active && (
+                  <button className="btn-ghost btn-sm" onClick={() => setConfirmTarget({ employee: emp, action: 'deactivate' })}>
+                    Retirer
                   </button>
                 )}
               </div>

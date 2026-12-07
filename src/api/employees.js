@@ -31,6 +31,8 @@ export const deactivateEmployee = (id, token, departureDate = null) =>
   request('DELETE', `/employees/${id}`, token, departureDate ? { departureDate } : null);
 export const getDepartureInfo   = (id, token)       => request('GET',  `/employees/${id}/departure`, token);
 export const reactivateEmployee = (id, token)       => request('PUT',  `/employees/${id}/reactivate`, token);
+// Fiche vide (jamais planifiée, aucun pointage ni congé) : suppression définitive
+export const deleteEmployeePermanently = (id, token) => request('DELETE', `/employees/${id}/permanent`, token);
 
 export const getDocuments       = (id, token)       => request('GET',  `/employees/${id}/documents`, token);
 export const addDocument        = (id, data, token) => request('POST', `/employees/${id}/documents`, token, data);

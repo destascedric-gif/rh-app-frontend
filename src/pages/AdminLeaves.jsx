@@ -147,7 +147,7 @@ export default function AdminLeaves() {
             </ul>
           ))}
 
-          <button type="button" className="btn-ghost btn-sm dash-link" onClick={() => setShowHistory((v) => !v)}>
+          <button type="button" className="btn-link dash-link leaves-history-link" onClick={() => setShowHistory((v) => !v)}>
             {showHistory ? 'Revenir aux demandes en attente' : "Voir l'historique (approuvées, refusées)"}
           </button>
         </section>
@@ -188,10 +188,10 @@ export default function AdminLeaves() {
       {/* Refus : motif facultatif envoyé à l'employé */}
       {refusing && (
         <div className="modal-overlay">
-          <div className="modal">
+          <div className="modal modal-b" style={{ maxWidth: 480 }}>
             <h3>Refuser la demande</h3>
-            <p>
-              <strong>{refusing.employee_name}</strong> — {refusing.leave_type}, {period(refusing)} ({days(refusing.working_days)})
+            <p className="modal-sub">
+              <strong>{refusing.employee_name}</strong> · {refusing.leave_type}, {period(refusing)} ({days(refusing.working_days)})
             </p>
             <div className="field">
               <label htmlFor="refuse-note">Motif pour l'employé <span className="hint">(facultatif)</span></label>

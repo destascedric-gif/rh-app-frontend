@@ -85,7 +85,8 @@ export default function RecapSendModal({ month, data, onClose, onSent }) {
   };
 
   const to = accountant.accountantFirm
-    ? <>{accountant.accountantFirm} <span className="rc-muted">&lt;{accountant.accountantEmail}&gt;</span></>
+    // Le cabinet, puis son adresse e-mail en dessous (refonte, lot 3)
+    ? <>{accountant.accountantFirm}<span className="rc-muted eu-mail">{accountant.accountantEmail}</span></>
     : accountant.accountantEmail;
 
   return (

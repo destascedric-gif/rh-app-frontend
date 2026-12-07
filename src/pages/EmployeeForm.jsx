@@ -88,7 +88,9 @@ export default function EmployeeForm() {
 
       <PageHeader title={form.firstName ? `Modifier la fiche de ${form.firstName} ${form.lastName}` : 'Modifier la fiche'} />
 
-      <form onSubmit={handleSubmit}>
+      {/* Refonte (lot 3) : trois champs par ligne (deux sur téléphone),
+          boutons Annuler / Enregistrer qui flottent en bas à droite */}
+      <form onSubmit={handleSubmit} className="emp-form">
         {/* Informations personnelles */}
         <div className="section-card">
           <h3>Informations personnelles</h3>
@@ -103,7 +105,7 @@ export default function EmployeeForm() {
             </div>
           </div>
           <div className="field-row">
-            <div className="field">
+            <div className="field emp-full">
               <label>Email</label>
               <input type="email" name="email" value={form.email} onChange={handleChange} />
             </div>

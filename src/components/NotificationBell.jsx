@@ -11,6 +11,17 @@ const plural = (n, one, many) => `${n} ${n > 1 ? many : one}`;
 // Événement émis par notifyRequestsChanged() (utils/notifications.js)
 const NOTIFICATIONS_CHANGED = 'orgaly:notifications-changed';
 
+// Petite icône devant chaque ligne de la cloche (refonte, lot 3)
+const svg = (children) => (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{children}</svg>
+);
+const BELL_ICONS = {
+  leave: svg(<><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" /></>),
+  ts: svg(<><circle cx="12" cy="12" r="9" /><path d="m9 12 2 2 4-4" /></>),
+  gap: svg(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>),
+  meeting: svg(<><circle cx="9" cy="8" r="3" /><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 .5 3 2 3 5" /></>),
+};
+
 // Cloche de la barre du haut, reliée aux vraies données :
 // - gérant : demandes de congé et pointages en attente de décision, écarts
 //   entre le pointage par QR code et le planning ;
@@ -49,9 +60,9 @@ export default function NotificationBell() {
       ])
         .then(([leaves, timesheets, alerts]) => {
           const list = [];
-          if (leaves.length) list.push({ key: 'leaves', label: `${plural(leaves.length, 'demande de congé', 'demandes de congé')} à traiter`, to: '/admin/leaves' });
-          if (timesheets.length) list.push({ key: 'ts', label: `${plural(timesheets.length, 'pointage', 'pointages')} à valider`, to: '/dashboard' });
-          if (alerts.length) list.push({ key: 'clk', label: `${plural(alerts.length, 'écart', 'écarts')} entre pointage et planning`, to: '/dashboard' });
+          if (leaves.length) list.push({ key: 'leaves', label: `${plural(leaves.length, 'demande de congé', 'demandes de congé')} à traiter`, to: '/admin/leaves', icon: 'leave' });
+          if (timesheets.length) list.push({ key: 'ts', label: `${plural(timesheets.length, 'pointage', 'pointages')} à valider`, to: '/pointages', icon: 'ts' });
+          if (alerts.length) list.push({ key: 'clk', label: `${plural(alerts.length, 'écart', 'écarts')} entre pointage et planning`, to: '/pointages', icon: 'gap' });
           return { list, total: leaves.length + timesheets.length + alerts.length };
         })
       : Promise.all([
@@ -60,11 +71,11 @@ export default function NotificationBell() {
         getMeetingNotifications(token).catch(() => []),
       ]).then(([leaveNotifs, meetingNotifs]) => {
         const notifs = [
-          ...leaveNotifs.map((n) => ({ ...n, to: '/mes-conges' })),
-          ...meetingNotifs.map((n) => ({ ...n, to: '/mon-planning' })),
+          ...leaveNotifs.map((n) => ({ ...n, to: '/mes-conges', icon: 'leave' })),
+          ...meetingNotifs.map((n) => ({ ...n, to: '/mon-planning', icon: 'meeting' })),
         ].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
         return {
-          list: notifs.slice(0, 6).map((n) => ({ key: n.id, label: n.message, to: n.to, unread: !n.is_read })),
+          list: notifs.slice(0, 6).map((n) => ({ key: n.id, label: n.message, to: n.to, icon: n.icon, unread: !n.is_read })),
           total: notifs.filter((n) => !n.is_read).length,
         };
       });
@@ -118,11 +129,14 @@ export default function NotificationBell() {
 
       {open && (
         <div className="bell-panel" role="menu">
+          <p className="bell-title">{isAdmin ? 'À traiter' : 'Notifications'}</p>
           {items.length === 0 ? (
             <p className="bell-empty">Rien en attente pour le moment.</p>
           ) : items.map((item) => (
             <button key={item.key} type="button" role="menuitem" className={`bell-item${item.unread ? ' bell-item--unread' : ''}`} onClick={() => goTo(item.to)}>
-              {item.label}
+              <span className="bell-ico" aria-hidden="true">{BELL_ICONS[item.icon] || BELL_ICONS.leave}</span>
+              <span className="bell-label">{item.label}</span>
+              <span className="bell-arrow" aria-hidden="true">›</span>
             </button>
           ))}
         </div>

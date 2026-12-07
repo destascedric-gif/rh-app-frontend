@@ -187,30 +187,31 @@ export default function MyTimesheet() {
 
       {editingId && (
         <div className="modal-overlay">
-          <div className="modal" style={{ maxWidth: 420 }}>
+          <div className="modal modal-b" style={{ maxWidth: 520 }}>
             <h3>{editingId === 'new' ? 'Ajouter un pointage' : 'Modifier le pointage'}</h3>
             <form onSubmit={handleSave}>
-              <div className="field">
-                <label>Date *</label>
-                <input type="date" value={form.date} onChange={(e) => setForm(f => ({ ...f, date: e.target.value }))} disabled={editingId !== 'new'} required />
-              </div>
-              <div className="field-row">
-                <div className="field">
-                  <label>Entrée</label>
-                  <input type="time" value={form.clockIn} onChange={(e) => setForm(f => ({ ...f, clockIn: e.target.value }))} />
+              {/* Refonte : date, entrée et sortie sur une ligne ; pause et note dessous */}
+              <div className="ts-grid">
+                <div className="field ts-date">
+                  <label htmlFor="ts-date">Date</label>
+                  <input id="ts-date" type="date" value={form.date} onChange={(e) => setForm(f => ({ ...f, date: e.target.value }))} disabled={editingId !== 'new'} required />
                 </div>
                 <div className="field">
-                  <label>Sortie</label>
-                  <input type="time" value={form.clockOut} onChange={(e) => setForm(f => ({ ...f, clockOut: e.target.value }))} />
+                  <label htmlFor="ts-in">Entrée</label>
+                  <input id="ts-in" type="time" value={form.clockIn} onChange={(e) => setForm(f => ({ ...f, clockIn: e.target.value }))} />
                 </div>
-              </div>
-              <div className="field">
-                <label>Pause (minutes)</label>
-                <input type="number" min="0" value={form.breakMinutes} onChange={(e) => setForm(f => ({ ...f, breakMinutes: e.target.value }))} />
-              </div>
-              <div className="field">
-                <label>Note <span className="hint">(optionnel)</span></label>
-                <input type="text" value={form.note} onChange={(e) => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Ex : télétravail…" />
+                <div className="field">
+                  <label htmlFor="ts-out">Sortie</label>
+                  <input id="ts-out" type="time" value={form.clockOut} onChange={(e) => setForm(f => ({ ...f, clockOut: e.target.value }))} />
+                </div>
+                <div className="field">
+                  <label htmlFor="ts-break">Pause (min)</label>
+                  <input id="ts-break" type="number" min="0" value={form.breakMinutes} onChange={(e) => setForm(f => ({ ...f, breakMinutes: e.target.value }))} />
+                </div>
+                <div className="field ts-note">
+                  <label htmlFor="ts-note">Note <span className="field-opt">(optionnel)</span></label>
+                  <input id="ts-note" type="text" value={form.note} onChange={(e) => setForm(f => ({ ...f, note: e.target.value }))} placeholder="Ex : télétravail…" />
+                </div>
               </div>
               {error && <p className="error-msg">{error}</p>}
               <div className="form-actions">

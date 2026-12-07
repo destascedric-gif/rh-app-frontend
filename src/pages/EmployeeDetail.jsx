@@ -75,6 +75,8 @@ export default function EmployeeDetail() {
 
   // Désactivation ou réactivation faite : on recharge la fiche
   const handleStatusDone = async () => {
+    // Fiche supprimée pour de bon : retour à l'équipe
+    if (confirmAction === 'delete') { navigate('/employees'); return; }
     setConfirmAction(null);
     await load();
   };
@@ -116,7 +118,7 @@ export default function EmployeeDetail() {
               <span className="tag">{employee.work_time}</span>
             )}
             <span className={`badge ${employee.is_active ? 'badge-active' : 'badge-inactive'}`}>
-              {employee.is_active ? 'Actif' : 'Inactif'}
+              {employee.is_active ? 'Actif' : 'Ancien salarié'}
             </span>
           </div>
         </div>
@@ -126,17 +128,24 @@ export default function EmployeeDetail() {
           </button>
           <div style={{ display: 'flex', gap: 8 }}>
             {!employee.invite_accepted && employee.is_active && (
-              <button className="btn-ghost" disabled={busy} onClick={handleResend}>
+              <button className="btn-ghost team-action--blue" disabled={busy} onClick={handleResend}>
                 Renvoyer l'invitation
               </button>
             )}
-            {employee.is_active ? (
-              <button className="btn-ghost" style={{ color: 'var(--danger)' }} onClick={() => setConfirmAction('deactivate')}>
-                Désactiver
-              </button>
-            ) : (
-              <button className="btn-ghost" onClick={() => setConfirmAction('reactivate')}>
+            {/* Départ (7 déc. 2026) : « Retirer de l'équipe » garde l'historique ;
+                une fiche sans aucune trace peut être supprimée pour de bon */}
+            {!employee.is_active && (
+              <button className="btn-ghost team-action--blue" onClick={() => setConfirmAction('reactivate')}>
                 Réactiver
+              </button>
+            )}
+            {employee.can_delete ? (
+              <button className="btn-ghost" onClick={() => setConfirmAction('delete')}>
+                Supprimer
+              </button>
+            ) : employee.is_active && (
+              <button className="btn-ghost" onClick={() => setConfirmAction('deactivate')}>
+                Retirer de l'équipe
               </button>
             )}
           </div>

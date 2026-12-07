@@ -505,3 +505,107 @@
   .modal-b .modal-head { flex-wrap: wrap; }
   .modal-b.assign-modal .assign-name { flex-direction: column; gap: 0; white-space: normal; }
 }
+
+/* ═════════════════════════════════════════════
+   LOT 3 : congés, récap de paie, équipe, fiche salarié, cloche
+   (maquettes validées par Cédric le 7 déc. 2026)
+   ═════════════════════════════════════════════ */
+/* Soldes de congés : une ligne par salarié (nom · barre fine · jours restants) */
+.balance-row {
+  display: grid; grid-template-columns: minmax(120px, 34%) 1fr auto; align-items: center;
+  column-gap: 14px; padding: 10px 0; margin: 0; border-bottom: 1px solid #F1ECE4;
+}
+.balance-row:last-child { border-bottom: none; }
+.balance-row-head { display: contents; }
+.balance-row .dash-row-name { grid-column: 1; grid-row: 1; }
+.balance-row .usage-meter { grid-column: 2; grid-row: 1; height: 6px; border-radius: 99px; margin: 0; background: #EFEBE4; }
+.balance-row .usage-meter-fill { border-radius: 99px; }
+.balance-row-head .dash-row-sub { grid-column: 3; grid-row: 1; text-align: right; white-space: nowrap; font-size: 12.5px; }
+.leaves-history-link { box-shadow: none; background: none; color: var(--primary); font-weight: 600; padding: 0; margin-top: 6px; border: none; }
+.leaves-history-link:hover { text-decoration: underline; background: none; }
+
+/* Récap de paie : titre collé à sa ligne d'info, montant qui ne déborde plus */
+.modal-b .rc-modal-head { margin-bottom: 18px; }
+.modal-b .rc-modal-head h3 { margin: 0; }
+.modal-b .rc-modal-sub { margin: 4px 0 0; }
+.rc-items-grid { grid-template-columns: minmax(0, 1fr) 160px; }
+.rc-euro input { width: 100%; box-sizing: border-box; }
+.rc-items-form-head { margin-bottom: 16px; }
+.rc-items { border-color: #EEE8DE; }
+.eu-file { white-space: nowrap; }
+.eu-row .eu-mail { display: block; color: #8A8072; font-size: 12.5px; }
+
+/* Équipe et fiche : « Renvoyer l'invitation » / « Réactiver » en bleu, « Retirer » / « Supprimer » en rouge */
+.team-card-actions .btn-ghost.team-action--blue,
+.employee-header-actions .btn-ghost.team-action--blue { color: var(--primary); }
+/* Fenêtre « Retirer de l'équipe » / « Supprimer » : le bouton qui agit est rouge plein */
+.btn-primary.btn-danger-fill { background: #C8322B; border-color: #C8322B; color: #fff; }
+.btn-primary.btn-danger-fill:hover:not(:disabled) { background: #A92A24; border-color: #A92A24; }
+.status-modal p { font-size: 14px; line-height: 1.55; color: #3D372F; margin: 0 0 14px; }
+.status-modal-note { display: block; margin-top: 8px; color: #7A7166; font-size: 13px; }
+
+/* Ajouter un employé : formulaire dans une carte, deux colonnes */
+.invite-card {
+  background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 24px 28px; max-width: 720px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px;
+}
+.invite-card .invite-intro, .invite-card .invite-full, .invite-card .invite-actions { grid-column: 1 / -1; }
+.invite-card .invite-intro { margin: 0 0 18px; color: #7A7166; font-size: 13.5px; }
+.invite-card .invite-ok { color: var(--success); background: var(--success-bg); padding: 8px 12px; border-radius: 8px; font-size: 13px; margin: 0 0 10px; }
+.invite-card .invite-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 6px; }
+.invite-card .field input, .emp-form .section-card .field input, .emp-form .section-card .oselect-field {
+  background: #F6F4F0; border: none; box-shadow: inset 0 0 0 1px #ECE6DC; min-height: 42px; border-radius: 10px;
+}
+.invite-card .field input:focus, .emp-form .section-card .field input:focus { background: #fff; box-shadow: inset 0 0 0 2px var(--primary); }
+.invite-card .employee-sites { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; }
+
+/* Modifier la fiche : trois champs par ligne, boutons qui flottent en bas à droite (sans bandeau) */
+.emp-form .section-card {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px;
+  border: none; border-radius: 16px; padding: 22px 26px 8px; margin-bottom: 16px;
+}
+.emp-form .section-card > h3 { grid-column: 1 / -1; margin: 0 0 14px; font-size: 12px; letter-spacing: 0.06em; color: #8A8072; }
+.emp-form .section-card > .field-row { display: contents; }
+.emp-form .section-card .employee-sites > fieldset { grid-column: span 2; }
+.emp-form .section-card .site-chips { flex-wrap: wrap; }
+.emp-form > .form-actions {
+  position: sticky; bottom: 18px; z-index: 5; margin: 0; padding: 0; background: none; box-shadow: none; border: none;
+  display: flex; justify-content: flex-end; gap: 10px; pointer-events: none;
+}
+.emp-form > .form-actions > * { pointer-events: auto; box-shadow: 0 6px 18px rgba(26, 34, 56, 0.18), 0 1px 3px rgba(26, 34, 56, 0.10); }
+.emp-form > .form-actions > .btn-ghost { background: #fff; }
+
+/* Ajouter / modifier un pointage : date, entrée, sortie sur une ligne ; pause et note dessous */
+.ts-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; column-gap: 12px; }
+.ts-grid .ts-note { grid-column: 2 / 4; }
+.field-opt { font-weight: 400; color: #A39A8E; }
+
+/* Cloche : petit panneau titré, une ligne par alerte avec icône et flèche */
+.bell-panel { border: none; border-radius: 14px; box-shadow: 0 12px 32px rgba(26, 34, 56, 0.16), 0 0 0 1px #EEE8DE; padding: 6px; min-width: 300px; }
+.bell-title { margin: 0; padding: 8px 10px 6px; font: 700 13px var(--font-display); color: #1C1A17; }
+.bell-item { display: flex; align-items: center; gap: 10px; border: none; border-radius: 10px; padding: 10px; }
+.bell-item:hover { background: #F6F4F0; }
+.bell-ico { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex-shrink: 0; background: #FBF1E3; color: #B4690E; }
+.bell-label { flex: 1; min-width: 0; }
+.bell-arrow { margin-left: auto; color: #B5AC9F; font-size: 16px; }
+.bell-empty { padding: 6px 10px 10px; }
+
+@media (max-width: 699px) {
+  .balance-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 7px; }
+  .balance-row .usage-meter { grid-column: 1 / -1; grid-row: 2; height: 5px; }
+  .balance-row-head .dash-row-sub { grid-column: 2; }
+}
+@media (max-width: 640px) {
+  /* Récap de paie : on n'affiche plus les lignes vides « — » */
+  .rc-table td:has(> .rc-dash:only-child) { display: none; }
+  .rc-table td { padding: 8px 0; }
+  .invite-card { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .invite-card .employee-sites { grid-template-columns: minmax(0, 1fr); }
+  .emp-form .section-card { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; align-items: end; padding: 18px 18px 4px; }
+  .emp-form .section-card .emp-full,
+  .emp-form .section-card .employee-sites > .field,
+  .emp-form .section-card .employee-sites > fieldset { grid-column: 1 / -1; }
+  .emp-form > .form-actions { bottom: 10px; }
+  .ts-grid { grid-template-columns: 1fr 1fr; }
+  .ts-grid .ts-date, .ts-grid .ts-note { grid-column: 1 / -1; }
+}

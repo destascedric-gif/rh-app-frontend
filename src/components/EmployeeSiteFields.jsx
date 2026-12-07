@@ -48,7 +48,6 @@ export default function EmployeeSiteFields({ sites, siteId, backupSiteIds, first
                 aria-pressed={on}
                 onClick={() => toggle(s.id)}
               >
-                <span className="site-dot" style={{ background: s.color }} aria-hidden="true" />
                 {s.name}
                 {on && <span aria-hidden="true">✓</span>}
               </button>

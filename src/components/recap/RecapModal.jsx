@@ -23,7 +23,7 @@ export default function RecapModal({ title, subtitle, className = '', onClose, c
 
   return (
     <div className="modal-overlay">
-      <div ref={ref} className={`modal rc-modal ${className}`} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={ref} className={`modal modal-b rc-modal ${className}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="rc-modal-head">
           <div>
             <h3>{title}</h3>

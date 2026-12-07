@@ -43,32 +43,37 @@ export default function InviteEmployee() {
   return (
     <div className="page">
       <PageHeader title="Ajouter un employé" />
-      <form onSubmit={handleSubmit}>
-        <div className="field"><label>Prénom *</label>
-          <input value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} required /></div>
-        <div className="field"><label>Nom *</label>
-          <input value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} required /></div>
-        <div className="field"><label>Email *</label>
-          <input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required /></div>
-        <div className="field"><label>Poste</label>
-          <input value={form.jobTitle} onChange={e => setForm({...form, jobTitle: e.target.value})} /></div>
+      {/* Refonte (lot 3, 7 déc. 2026) : le formulaire dans une carte, sur deux
+          colonnes, sans astérisques ; la phrase du haut dit ce qui va se passer */}
+      <form onSubmit={handleSubmit} className="invite-card">
+        <p className="invite-intro">La personne recevra un e-mail d'invitation pour créer son accès.</p>
+        <div className="field"><label htmlFor="inv-first">Prénom</label>
+          <input id="inv-first" value={form.firstName} onChange={e => setForm({...form, firstName: e.target.value})} required /></div>
+        <div className="field"><label htmlFor="inv-last">Nom</label>
+          <input id="inv-last" value={form.lastName} onChange={e => setForm({...form, lastName: e.target.value})} required /></div>
+        <div className="field"><label htmlFor="inv-email">Email</label>
+          <input id="inv-email" type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required /></div>
+        <div className="field"><label htmlFor="inv-job">Poste</label>
+          <input id="inv-job" value={form.jobTitle} onChange={e => setForm({...form, jobTitle: e.target.value})} /></div>
         {sites && (
-          <EmployeeSiteFields
-            sites={sites}
-            siteId={form.siteId}
-            backupSiteIds={form.backupSiteIds}
-            firstName={form.firstName}
-            onChange={(v) => setForm((f) => ({ ...f, ...v }))}
-          />
+          <div className="invite-full">
+            <EmployeeSiteFields
+              sites={sites}
+              siteId={form.siteId}
+              backupSiteIds={form.backupSiteIds}
+              firstName={form.firstName}
+              onChange={(v) => setForm((f) => ({ ...f, ...v }))}
+            />
+          </div>
         )}
-        {msg && <p style={{color:'green'}}>{msg}</p>}
+        {msg && <p className="invite-full invite-ok">{msg}</p>}
         {error && (
-          <p className="error-msg">
+          <p className="error-msg invite-full">
             {error}
             {planLimit && <> <Link to="/abonnement">Voir les offres →</Link></>}
           </p>
         )}
-        <div style={{display:'flex', gap:'12px', marginTop:'1rem'}}>
+        <div className="invite-actions">
           <button type="button" className="btn-ghost" onClick={() => navigate('/employees')}>
             Annuler
           </button>
