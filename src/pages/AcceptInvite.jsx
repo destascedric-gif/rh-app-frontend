@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { acceptInvite as apiAcceptInvite } from '../api/auth';
 import PasswordInput from '../components/PasswordInput';
+import AuthBrand from '../components/AuthBrand';
 
 export default function AcceptInvite() {
   const navigate = useNavigate();
@@ -49,6 +50,7 @@ export default function AcceptInvite() {
   if (success) {
     return (
       <div className="auth-container">
+        <AuthBrand />
         <div className="auth-card">
           <div className="success-icon">✓</div>
           <h1>Mot de passe créé !</h1>
@@ -60,13 +62,14 @@ export default function AcceptInvite() {
 
   return (
     <div className="auth-container">
+      <AuthBrand />
       <div className="auth-card">
         <h1>Bienvenue !</h1>
         <p className="auth-subtitle">Créez votre mot de passe pour accéder à votre espace RH.</p>
 
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label>Mot de passe * <span className="hint">(8 caractères minimum)</span></label>
+            <label>Mot de passe <span className="hint">(8 caractères minimum)</span></label>
             <PasswordInput
               name="password"
               value={form.password}
@@ -77,7 +80,7 @@ export default function AcceptInvite() {
           </div>
 
           <div className="field">
-            <label>Confirmer le mot de passe *</label>
+            <label>Confirmer le mot de passe</label>
             <PasswordInput
               name="confirm"
               value={form.confirm}

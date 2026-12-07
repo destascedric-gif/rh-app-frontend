@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { setupCompany as apiSetupCompany } from '../api/auth';
 import Select from '../components/Select';
+import AuthBrand from '../components/AuthBrand';
 
 export default function SetupCompany() {
   const navigate = useNavigate();
@@ -40,11 +41,12 @@ export default function SetupCompany() {
 
   return (
     <div className="auth-container">
+      <AuthBrand />
       <div className="auth-card wide">
         <div className="steps">
-          <div className="step done"><span>✓</span> Mon compte</div>
-          <div className="step active"><span>2</span> Mon entreprise</div>
-          <div className="step"><span>3</span> Mes employés</div>
+          <div className="step done"><span>✓</span><em className="step-label">Mon compte</em></div>
+          <div className="step active"><span>2</span><em className="step-label">Mon entreprise</em></div>
+          <div className="step"><span>3</span><em className="step-label">Mes employés</em></div>
         </div>
 
         <h1>Informations de votre entreprise</h1>
@@ -52,7 +54,7 @@ export default function SetupCompany() {
 
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label>Raison sociale *</label>
+            <label>Raison sociale</label>
             <input name="name" value={form.name}
               onChange={handleChange} placeholder="Ma Super Entreprise SAS" required />
           </div>

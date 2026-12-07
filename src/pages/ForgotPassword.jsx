@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { forgotPassword as apiForgotPassword } from '../api/auth';
 import { LegalLinks } from './legal/LegalLayout';
+import AuthBrand from '../components/AuthBrand';
 
 export default function ForgotPassword() {
   const [email, setEmail]     = useState('');
@@ -26,6 +27,7 @@ export default function ForgotPassword() {
   if (sent) {
     return (
       <div className="auth-container">
+        <AuthBrand backToSite />
         <div className="auth-card">
           <div className="success-icon">✓</div>
           <h1>Email envoyé</h1>
@@ -38,6 +40,7 @@ export default function ForgotPassword() {
 
   return (
     <div className="auth-container">
+      <AuthBrand backToSite />
       <div className="auth-card">
         <h1>Mot de passe oublié</h1>
         <p className="auth-subtitle">Indiquez votre email, nous vous envoyons un lien pour en choisir un nouveau.</p>

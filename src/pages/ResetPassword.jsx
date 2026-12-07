@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { resetPassword as apiResetPassword } from '../api/auth';
 import PasswordInput from '../components/PasswordInput';
+import AuthBrand from '../components/AuthBrand';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -49,6 +50,7 @@ export default function ResetPassword() {
   if (success) {
     return (
       <div className="auth-container">
+        <AuthBrand backToSite />
         <div className="auth-card">
           <div className="success-icon">✓</div>
           <h1>Mot de passe réinitialisé !</h1>
@@ -60,13 +62,14 @@ export default function ResetPassword() {
 
   return (
     <div className="auth-container">
+      <AuthBrand backToSite />
       <div className="auth-card">
         <h1>Nouveau mot de passe</h1>
         <p className="auth-subtitle">Choisissez votre nouveau mot de passe.</p>
 
         <form onSubmit={handleSubmit}>
           <div className="field">
-            <label>Nouveau mot de passe * <span className="hint">(8 caractères minimum)</span></label>
+            <label>Nouveau mot de passe <span className="hint">(8 caractères minimum)</span></label>
             <PasswordInput
               name="password"
               value={form.password}
@@ -77,7 +80,7 @@ export default function ResetPassword() {
           </div>
 
           <div className="field">
-            <label>Confirmer le mot de passe *</label>
+            <label>Confirmer le mot de passe</label>
             <PasswordInput
               name="confirm"
               value={form.confirm}

@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { login as apiLogin, loginCode as apiLoginCode } from '../api/auth';
 import { LegalLinks } from './legal/LegalLayout';
 import PasswordInput from '../components/PasswordInput';
+import AuthBrand from '../components/AuthBrand';
 
 export default function Login() {
   const navigate = useNavigate();
@@ -73,6 +74,7 @@ export default function Login() {
   if (challenge) {
     return (
       <div className="auth-container">
+        <AuthBrand backToSite />
         <div className="auth-card">
           <h1>Code de sécurité</h1>
           <p className="auth-subtitle">Ouvrez votre application d'authentification et tapez le code à 6 chiffres affiché pour Orgaly.</p>
@@ -112,6 +114,7 @@ export default function Login() {
 
   return (
     <div className="auth-container">
+      <AuthBrand backToSite />
       <div className="auth-card">
         <h1>Connexion</h1>
         <p className="auth-subtitle">Accédez à votre espace RH</p>
