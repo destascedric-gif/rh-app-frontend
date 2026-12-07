@@ -73,7 +73,6 @@ export default function DayDetail({
                   {/* Planning de l'équipe : créneau fait dans un autre magasin */}
                   {showNames && isWork && s.siteMark && (
                     <span className="pcal-item-site">
-                      <span className="site-dot" style={{ background: s.siteMark.color }} aria-hidden="true" />
                       À {s.siteMark.name}
                     </span>
                   )}

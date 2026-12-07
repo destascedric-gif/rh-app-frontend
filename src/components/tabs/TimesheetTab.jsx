@@ -4,6 +4,7 @@ import { getTimesheets, addTimesheet, updateTimesheet, deleteTimesheet, reviewTi
 import { notifyRequestsChanged } from '../../utils/notifications';
 import Select from '../Select';
 import { frDecimal } from '../../utils/formatNumber';
+import { TrashIcon } from '../NavIcons';
 
 const STATUS_BADGE = {
   'validé':     { label: 'Validé',      className: 'badge-active' },
@@ -189,7 +190,7 @@ export default function TimesheetTab({ employeeId, initialMonth = null }) {
                     <td className="ts-source">
                       {SOURCE_LABELS[r.source] ?? ''}
                       {r.site_name && r.source !== 'saisie' && (
-                        <span className="ts-source-site"><span className="site-dot" style={{ background: r.site_color }} aria-hidden="true" />{r.site_name}</span>
+                        <span className="ts-source-site">{r.site_name}</span>
                       )}
                     </td>
                   )}
@@ -203,7 +204,7 @@ export default function TimesheetTab({ employeeId, initialMonth = null }) {
                         </>
                       )}
                       <button className="btn-ghost" style={{ padding: '3px 8px' }} onClick={() => openEdit(r)}>Modifier</button>
-                      <button className="btn-ghost" style={{ padding: '3px 8px', color: 'var(--danger)' }} onClick={() => handleDelete(r.id)} disabled={saving}>×</button>
+                      <button className="ts-trash" title="Supprimer" aria-label="Supprimer ce pointage" onClick={() => handleDelete(r.id)} disabled={saving}><TrashIcon /></button>
                     </div>
                   </td>
                 </tr>

@@ -53,6 +53,11 @@ export default function MyLeaves() {
 
   if (loading) return <div className="page-loading">Chargement…</div>;
 
+  // Autres absences (RTT, maladie…) : seulement celles déjà prises cette année
+  const otherTaken = Object.entries(balances)
+    .filter(([type, b]) => !BALANCE_TYPES.has(type) && Number(b.used_days) > 0)
+    .map(([type, b]) => [type, Number(b.used_days)]);
+
   return (
     <div className="page">
       <PageHeader
@@ -135,16 +140,28 @@ export default function MyLeaves() {
       {/* Soldes */}
       <section>
         <h2>Mes soldes {new Date().getFullYear()}</h2>
-        <div className="balance-grid">
-          {Object.entries(balances).map(([type, { balance_days, used_days }]) => (
+        {/* Refonte (lot 5, 7 déc. 2026) : la carte des congés payés, puis une
+            seule carte « Autres absences cette année » qui ne liste que les
+            absences déjà prises (plus de cartes « 0 j pris ») */}
+        <div className="balance-grid balance-grid--two">
+          {Object.entries(balances).filter(([type]) => BALANCE_TYPES.has(type)).map(([type, { balance_days, used_days }]) => (
             <LeaveBalanceCard
               key={type}
               leaveType={type}
               balanceDays={balance_days}
               usedDays={used_days}
-              hasBalance={BALANCE_TYPES.has(type)}
             />
           ))}
+          <div className="balance-others">
+            <span className="balance-others-cap">Autres absences cette année</span>
+            {otherTaken.length === 0 ? (
+              <span className="balance-others-none">Aucune pour l'instant (RTT, maladie, sans solde…)</span>
+            ) : otherTaken.map(([type, days]) => (
+              <span key={type} className="balance-others-row">
+                <span>{type}</span><b>{String(days).replace('.', ',')} j</b>
+              </span>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -154,7 +171,7 @@ export default function MyLeaves() {
         {requests.length === 0 ? (
           <p className="empty-state">Aucune demande pour le moment.</p>
         ) : (
-          <table className="rh-table">
+          <table className="rh-table my-compact my-leaves-table">
             <thead>
               <tr>
                 <th>Type</th>
@@ -168,12 +185,18 @@ export default function MyLeaves() {
             <tbody>
               {requests.map((r) => (
                 <tr key={r.id}>
-                  <td>{r.leave_type}</td>
-                  <td>{formatDate(r.start_date)}</td>
-                  <td>{formatDate(r.end_date)}</td>
-                  <td>{r.working_days} j</td>
-                  <td><LeaveStatusBadge status={r.status} /></td>
-                  <td className="text-muted">{r.admin_note || '—'}</td>
+                  <td className="mc-a">{r.leave_type}</td>
+                  <td className="mc-c">
+                    <span className="mc-desk">{formatDate(r.start_date)}</span>
+                    {/* Téléphone : « 16/11 → 20/11 · 5 j » sur une seule ligne */}
+                    <span className="mc-phone">
+                      {formatDate(r.start_date).slice(0, 5)} → {formatDate(r.end_date).slice(0, 5)} · {Number(r.working_days)} j
+                    </span>
+                  </td>
+                  <td className="mc-hide">{formatDate(r.end_date)}</td>
+                  <td className="mc-hide">{r.working_days} j</td>
+                  <td className="mc-b"><LeaveStatusBadge status={r.status} /></td>
+                  <td className={`text-muted mc-note${r.admin_note ? '' : ' mc-hide'}`}>{r.admin_note || '—'}</td>
                 </tr>
               ))}
             </tbody>

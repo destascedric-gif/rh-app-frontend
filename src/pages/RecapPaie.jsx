@@ -304,7 +304,6 @@ export default function RecapPaie() {
                   {g.site && (
                     <tr className="rc-group">
                       <td colSpan={7}>
-                        <span className="site-dot" style={{ background: g.site.color }} aria-hidden="true" />
                         {g.site.name}
                         <span className="rc-group-count">{g.employees.length} salarié{g.employees.length > 1 ? 's' : ''}</span>
                       </td>

@@ -165,7 +165,7 @@ export default function MyAccount() {
             {pwNotice && <p className="notif-bar notif-bar--success">{pwNotice}</p>}
 
             <div className="form-actions">
-              <button type="submit" className="btn-primary" disabled={pwSaving}>
+              <button type="submit" className="btn-primary btn-outline-blue" disabled={pwSaving}>
                 {pwSaving ? 'Enregistrement…' : 'Changer le mot de passe'}
               </button>
             </div>

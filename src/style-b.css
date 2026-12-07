@@ -660,3 +660,62 @@
   .sites-panel .field-row { grid-template-columns: minmax(0, 1fr); }
   .modal.modal-b.settings-window { border-radius: 0; }
 }
+
+/* ═════════════════════════════════════════════
+   LOT 5 : écrans du salarié et téléphone (maquettes validées le 7 déc. 2026)
+   ═════════════════════════════════════════════ */
+/* Mes soldes : congés payés + une carte « Autres absences cette année » */
+.balance-grid--two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.balance-others {
+  background: #fff; border-radius: 16px; box-shadow: var(--shadow); padding: 18px 22px;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px; font-size: 14px; color: #4A443C;
+}
+.balance-others-cap { font: 600 11.5px 'Public Sans', sans-serif; letter-spacing: 0.07em; text-transform: uppercase; color: #8A8072; }
+.balance-others-row { display: flex; justify-content: space-between; }
+.balance-others-none { color: #8A8072; }
+
+/* Pointages : petite poubelle rouge au lieu de « × » */
+.ts-trash {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 8px;
+  background: none; box-shadow: none; color: #C8322B; cursor: pointer;
+}
+.ts-trash svg { width: 15px; height: 15px; }
+.ts-trash:hover:not(:disabled) { background: #FEECEB; }
+.ts-lock-hint { margin: 10px 2px 0; font-size: 12.5px; }
+
+/* Mon compte : un seul bouton bleu plein (« Ajouter à mon agenda ») */
+.btn-primary.btn-outline-blue { background: #fff; color: #3457D5; border: 1px solid #D9E1F8; box-shadow: none; }
+.btn-primary.btn-outline-blue:hover:not(:disabled) { background: #F6F8FE; }
+
+/* Magasins sans couleur : petite boutique dans le coin d'une étiquette, encadré neutre */
+.chip-site-dot {
+  width: auto; height: auto; border-radius: 0; box-shadow: none; background: none;
+  top: 1px; right: 2px; color: currentColor; opacity: 0.75; line-height: 0;
+}
+.away-card-site svg { flex-shrink: 0; color: var(--text-muted); }
+.site-visit { --site-color: var(--primary); border-color: #D9E1F8; background: #F6F8FE; }
+.site-visit-name { color: #2E4FC4; }
+
+/* Téléphone : tableaux du salarié en lignes courtes (Mon pointage, Mes demandes) */
+.mc-phone { display: none; }
+@media (max-width: 699px) {
+  .balance-grid--two { grid-template-columns: minmax(0, 1fr); }
+  .rh-table.my-compact thead { display: none; }
+  .rh-table.my-compact tr {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; row-gap: 3px;
+    padding: 12px 14px;
+  }
+  .rh-table.my-compact tr td, .rh-table.my-compact tr:last-child td { display: block; padding: 0; border: none; text-align: left; }
+  .rh-table.my-compact tr td::before { content: none; }
+  .rh-table.my-compact tr td.mc-hide { display: none; }
+  .rh-table.my-compact tr td.mc-a { grid-column: 1; font-weight: 600; color: #1F2330; }
+  .rh-table.my-compact tr td.mc-b { grid-column: 2; grid-row: 1; text-align: right; }
+  .rh-table.my-compact tr td.mc-c { grid-column: 1; font-size: 13px; color: #6F675C; }
+  .rh-table.my-compact tr td.mc-d { grid-column: 2; grid-row: 2; text-align: right; }
+  .rh-table.my-compact tr td.mc-note { grid-column: 1 / -1; font-size: 13px; }
+  .rh-table.my-compact tr td.mc-actions { grid-column: 1 / -1; margin-top: 4px; }
+  .rh-table.my-compact tr td.mc-actions:empty { display: none; }
+  .my-compact .mc-phone { display: inline; }
+  .my-compact .mc-desk { display: none; }
+  .rh-table.my-leaves-table tr td.mc-c { grid-row: 2; }
+}

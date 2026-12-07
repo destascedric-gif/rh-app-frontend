@@ -1,7 +1,7 @@
 import { useState, useRef, useLayoutEffect } from 'react';
 import ShiftCard from './ShiftCard';
 import MeetingTag from './MeetingTag';
-import SiteVisit from './SiteVisit';
+import SiteVisit, { StoreIcon } from './SiteVisit';
 import { meetingsOn, meetingExtraMinutes } from './meetingUtils';
 import { holidayName } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
@@ -53,10 +53,10 @@ const AwayCard = ({ shift, tiny }) => (
     title={`Travaille à ${shift.away.name} ce jour-là (${hhmm(shift.start_time)} – ${hhmm(shift.end_time)}). Se modifie dans l'onglet ${shift.away.name}.`}
   >
     <span className="away-card-site">
-      {/* Téléphone : la pastille seule (le nom ne tient pas) ; ordinateur :
-          le nom seul, sans pastille (refonte du 7 déc. 2026) */}
+      {/* Téléphone : une petite boutique (le nom ne tient pas) ; ordinateur :
+          le nom seul (refonte du 7 déc. 2026, magasins sans couleur) */}
       {tiny
-        ? <span className="site-dot" style={{ background: shift.away.color }} aria-hidden="true" />
+        ? <StoreIcon size={12} />
         : <span className="away-card-name">À {shift.away.name}</span>}
     </span>
     {!tiny && <span className="away-card-time">{hhmm(shift.start_time)} – {hhmm(shift.end_time)}</span>}

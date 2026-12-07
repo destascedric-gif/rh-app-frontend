@@ -5,6 +5,7 @@ import { getSettings } from '../api/settings';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
 import { frDecimal } from '../utils/formatNumber';
+import { TrashIcon } from '../components/NavIcons';
 
 const MONTHS = [
   'Janvier','Février','Mars','Avril','Mai','Juin',
@@ -148,7 +149,8 @@ export default function MyTimesheet() {
         ) : rows.length === 0 ? (
           <p className="empty-state">Aucun pointage saisi pour cette période.</p>
         ) : (
-          <table className="rh-table">
+          <>
+          <table className="rh-table my-compact my-ts-table">
             <thead>
               <tr>
                 <th>Date</th><th>Entrée</th><th>Sortie</th><th>Pause</th><th>Total</th><th>Note</th><th>Statut</th><th></th>
@@ -159,29 +161,42 @@ export default function MyTimesheet() {
                 const badge = STATUS_BADGE[r.status] ?? STATUS_BADGE['validé'];
                 return (
                   <tr key={r.id}>
-                    <td>{new Date(r.date).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' })}</td>
-                    <td>{formatTime(r.clock_in)}</td>
-                    <td>{formatTime(r.clock_out)}</td>
-                    <td>{r.break_minutes ? `${r.break_minutes} min` : '—'}</td>
-                    <td><strong>{r.total_hours ? `${r.total_hours} h` : '—'}</strong></td>
-                    <td className="text-muted">{r.note || ''}</td>
-                    <td><span className={`badge ${badge.className}`}>{badge.label}</span></td>
-                    <td>
+                    <td className="mc-a">
+                      {new Date(r.date).toLocaleDateString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit' })}
+                      {/* Téléphone : une ligne courte par jour (refonte, lot 5) */}
+                      <span className="mc-phone"> · {formatTime(r.clock_in)} → {formatTime(r.clock_out)}</span>
+                    </td>
+                    <td className="mc-hide">{formatTime(r.clock_in)}</td>
+                    <td className="mc-hide">{formatTime(r.clock_out)}</td>
+                    <td className="mc-c">
+                      <span className="mc-desk">{r.break_minutes ? `${r.break_minutes} min` : '—'}</span>
+                      <span className="mc-phone">{r.break_minutes ? `Pause ${r.break_minutes} min` : 'Sans pause'}{r.note ? ` · ${r.note}` : ''}</span>
+                    </td>
+                    <td className="mc-b"><strong>{r.total_hours ? `${r.total_hours} h` : '—'}</strong></td>
+                    <td className="text-muted mc-hide">{r.note || ''}</td>
+                    <td className="mc-d"><span className={`badge ${badge.className}`}>{badge.label}</span></td>
+                    <td className="mc-actions">
                       {/* Ligne faite par les scans du QR code : seul le responsable la corrige */}
                       {r.source && r.source !== 'saisie' ? (
                         <span className="ts-source">{r.source === 'qr' ? 'QR code' : 'QR, corrigé'}</span>
-                      ) : (
-                        <div style={{ display: 'flex', gap: 6 }}>
+                      ) : r.status === 'en_attente' ? (
+                        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
                           <button className="btn-ghost" style={{ padding: '3px 8px' }} onClick={() => openEdit(r)}>Modifier</button>
-                          <button className="btn-ghost" style={{ padding: '3px 8px', color: 'var(--danger)' }} onClick={() => handleDelete(r.id)} disabled={saving}>×</button>
+                          <button className="ts-trash" title="Supprimer" aria-label="Supprimer ce pointage" onClick={() => handleDelete(r.id)} disabled={saving}><TrashIcon /></button>
                         </div>
-                      )}
+                      ) : null /* Validé ou refusé : seul le responsable peut encore le corriger (7 déc. 2026) */}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+          {rows.some((r) => (!r.source || r.source === 'saisie') && r.status !== 'en_attente') && (
+            <p className="hint ts-lock-hint">
+              Un pointage validé ou refusé ne se modifie plus : demandez à votre responsable s'il faut le corriger.
+            </p>
+          )}
+          </>
         )}
       </div>
 

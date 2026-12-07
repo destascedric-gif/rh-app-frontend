@@ -147,8 +147,8 @@ export default function MySpace() {
             </p>
           )}
 
-          <button type="button" className="btn-ghost btn-sm dash-link" onClick={() => navigate('/mon-planning')}>
-            Voir mon planning
+          <button type="button" className="btn-link dash-link" onClick={() => navigate('/mon-planning')}>
+            Voir mon planning ›
           </button>
         </section>
 
@@ -180,8 +180,8 @@ export default function MySpace() {
             </ul>
           )}
 
-          <button type="button" className="btn-ghost btn-sm dash-link" onClick={() => navigate('/mes-conges')}>
-            Voir mes congés
+          <button type="button" className="btn-link dash-link" onClick={() => navigate('/mes-conges')}>
+            Voir mes congés ›
           </button>
         </section>
       </div>
