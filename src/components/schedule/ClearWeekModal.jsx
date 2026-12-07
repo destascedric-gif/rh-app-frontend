@@ -42,7 +42,7 @@ export default function ClearWeekModal({ weekStart, employees, allCount, shifts,
 
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
-      <div className="modal wt-modal wt-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="wt-clear-title">
+      <div className="modal modal-b wt-modal wt-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="wt-clear-title">
         <h3 id="wt-clear-title">Vider cette semaine ?</h3>
         <p className="wt-sub">
           {period[0].toUpperCase() + period.slice(1)} ·{' '}

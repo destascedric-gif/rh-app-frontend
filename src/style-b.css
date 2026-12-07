@@ -342,3 +342,166 @@
   .metric-value { font-size: 20px; }
   .metric-label-strong { font-size: 12px; line-height: 1.3; }
 }
+
+/* ═════════════════════════════════════════════
+   LOT 2 : fenêtres du planning (validé par Cédric le 7 déc. 2026)
+   Classe « modal-b » posée sur les fenêtres revues ; les autres fenêtres
+   la recevront avec leur lot (3 et 4), pour ne rien changer avant validation.
+   ═════════════════════════════════════════════ */
+.modal-overlay:has(> .modal-b) { background: rgba(26, 34, 56, 0.38); backdrop-filter: blur(3px); }
+.modal.modal-b { border-radius: 20px; box-shadow: 0 24px 60px rgba(26, 34, 56, 0.22); padding: 24px 28px 0; }
+.modal.modal-b:not(:has(.form-actions)) { padding-bottom: 24px; }
+.modal-b h3 { font-size: 19px; font-weight: 700; font-family: var(--font-display); margin: 0 0 16px; }
+/* Sous-titre (nom du salarié en modification, précision sous le titre) */
+.modal-b .modal-sub { margin: -12px 0 18px; font-size: 14px; color: #6B6257; font-weight: 500; }
+.modal-b .field { gap: 6px; margin-bottom: 16px; }
+.modal-b .field label { font-size: 12.5px; font-weight: 600; color: #5F574C; }
+.modal-b .field input, .modal-b .field select, .modal-b .field textarea,
+.modal-b .field .oselect-field, .modal-b .field .ems-field {
+  min-height: 42px; border: none; background: #F6F4F0; border-radius: 10px; box-shadow: inset 0 0 0 1px #ECE6DC;
+}
+.modal-b .field textarea { padding: 10px 14px; resize: none; }
+.modal-b .field input:focus, .modal-b .field select:focus, .modal-b .field textarea:focus {
+  background: #fff; box-shadow: inset 0 0 0 2px var(--primary);
+}
+.modal-b .hint { color: #8A8072; font-size: 12px; line-height: 1.45; font-weight: 400; }
+/* Boutons du bas : collés en bas de la fenêtre, sous un filet */
+.modal-b .form-actions {
+  position: sticky; bottom: 0; z-index: 1; background: #fff; align-items: center;
+  margin: 8px -28px 0; padding: 16px 28px 20px; box-shadow: 0 -1px 0 #F1ECE4;
+}
+/* Action qui supprime : texte rouge, sans cadre */
+.btn-danger-text { color: var(--danger) !important; box-shadow: none !important; background: transparent !important; }
+.btn-danger-text:hover { background: #FEF3F2 !important; }
+/* Lien d'action discret (« + Ajouter une pause ») */
+.link-btn { background: none; border: none; padding: 2px 0; color: var(--primary); font: 600 12.5px 'Public Sans', sans-serif; cursor: pointer; }
+.link-btn:hover { text-decoration: underline; }
+
+/* Boutons collés à choix unique (type de créneau, magasin, Créneau / Réunion) */
+.seg { display: flex; gap: 3px; background: #F1EDE6; border-radius: 11px; padding: 3px; }
+.seg-btn {
+  flex: 1 1 0; min-width: 0; border: none; background: transparent; border-radius: 8px; padding: 8px 6px;
+  font: 600 13px 'Public Sans', sans-serif; color: #6B6257; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s, color 0.15s;
+}
+.seg-btn .seg-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seg-btn:hover { color: #1C1A17; }
+.seg-btn--on { background: #fff; color: #1C1A17; box-shadow: 0 1px 2px rgba(40, 32, 20, 0.08), 0 2px 6px rgba(40, 32, 20, 0.06); }
+.seg-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.kind-toggle { margin: 0 0 18px; padding: 4px; border-radius: 12px; }
+.kind-toggle .seg-btn { padding: 9px 12px; font-size: 13.5px; border-radius: 9px; }
+.kind-toggle svg { flex: none; }
+
+/* Créneau et réunion : date, début et fin sur une ligne */
+.when-row { display: grid; grid-template-columns: 1.35fr 1fr 1fr; column-gap: 12px; }
+.when-row .field input { width: 100%; min-width: 0; }
+.shift-net { margin: -6px 0 14px; font-size: 12.5px; color: #8A8072; }
+.shift-net strong { color: #1C1A17; }
+.shift-pauses { margin-bottom: 8px; }
+.pauses-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.pauses-head label { font-size: 12.5px; font-weight: 600; color: #5F574C; }
+.modal-b .break-row { display: grid; grid-template-columns: 1.35fr 1fr 12px 1fr 28px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.modal-b .break-row input {
+  height: 40px; border: none; background: #F6F4F0; border-radius: 10px; box-shadow: inset 0 0 0 1px #ECE6DC;
+  padding: 0 10px; width: 100%; min-width: 0;
+}
+.modal-b .break-row input:focus { background: #fff; box-shadow: inset 0 0 0 2px var(--primary); }
+.break-arrow { color: #A39A8E; font-size: 12px; text-align: center; }
+.break-del { display: grid; place-items: center; width: 28px; height: 28px; border: none; background: transparent; color: var(--danger); border-radius: 8px; padding: 0; cursor: pointer; }
+.break-del:hover { background: #FEF3F2; }
+.break-del svg { width: 15px; height: 15px; }
+
+@media (max-width: 640px) {
+  .modal.modal-b { padding: 20px 18px 0; }
+  .modal-b .form-actions { margin: 8px -18px 0; padding: 14px 18px 18px; }
+  .when-row { grid-template-columns: 1fr 1fr; }
+  .when-row > .field:first-child { grid-column: 1 / -1; }
+  /* Pause sur 2 lignes : le nom, puis début → fin et la poubelle */
+  .modal-b .break-row { grid-template-columns: 1fr 12px 1fr 28px; gap: 6px; margin-bottom: 14px; }
+  .modal-b .break-row > input[type="text"] { grid-column: 1 / -1; }
+  .kind-toggle .kt-long { display: none; }
+}
+
+/* ── Fenêtres IA, PDF, semaines types, « Vider la semaine » ── */
+/* Titre à gauche, choix du mois à droite */
+.modal-b .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.modal-b .modal-head h3 { margin: 0; }
+.modal-b .modal-head + .modal-sub { margin-top: -6px; }
+.modal-b .month-pick { display: inline-flex; align-items: center; gap: 2px; margin: 0; padding: 3px; background: #F1EDE6; border-radius: 10px; flex: none; }
+.modal-b .month-pick button {
+  width: 30px; height: 28px; padding: 0; border: none; border-radius: 8px; box-shadow: none;
+  background: transparent; color: #5F574C; font-size: 14px;
+}
+.modal-b .month-pick button:hover:not(:disabled) { background: #fff; }
+.modal-b .month-pick strong, .modal-b .month-pick b {
+  min-width: 128px; text-align: center; font-family: var(--font-display); font-size: 14px; font-weight: 700;
+  color: #1C1A17; text-transform: capitalize;
+}
+.modal-b .wt-sub { margin: 0 0 14px; font-size: 13px; color: #8A8072; line-height: 1.5; }
+.modal-b .wt-field { margin-bottom: 14px; }
+.modal-b .pdfx-label, .modal-b .wt-field-label { font-size: 12.5px; font-weight: 600; color: #5F574C; margin-bottom: 6px; }
+/* Cartes de choix : contour fin, bleu clair quand choisie */
+.modal-b .wt-opt, .modal-b .pdfx-layout { border: none; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px #E9E3D8; }
+.modal-b .wt-opt--on, .modal-b .pdfx-layout--on { background: #F6F8FE; box-shadow: inset 0 0 0 2px var(--primary); }
+.modal-b .wt-opt b, .modal-b .pdfx-layout b { font-size: 13.5px; }
+.modal-b .wt-opt span, .modal-b .pdfx-layout span { font-size: 12.5px; color: #7A7166; line-height: 1.45; }
+.modal-b .wt-opts { margin-bottom: 12px; }
+.modal-b .wt-sum { background: #FBFAF7; border: none; border-radius: 12px; padding: 10px 14px; font-size: 12.5px; color: #7A7166; }
+.modal-b .wt-sum p { margin: 0 0 2px; }
+.modal-b .wt-sum b { color: #1C1A17; }
+/* IA : demandes, compteur d'heures replié en lien, compteur des générations en bas à gauche */
+.modal-b.ai-modal textarea {
+  width: 100%; min-height: 104px; border: none; border-radius: 12px; background: #F6F4F0;
+  box-shadow: inset 0 0 0 1px #ECE6DC; padding: 10px 14px; resize: none; font: inherit; font-size: 13.5px;
+}
+.modal-b.ai-modal textarea:focus { outline: none; background: #fff; box-shadow: inset 0 0 0 2px var(--primary); }
+.modal-b .ai-gaps { margin: 0 0 14px; }
+.modal-b .ai-gaps summary {
+  list-style: none; cursor: pointer; color: var(--primary); font-weight: 600; font-size: 13px;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.modal-b .ai-gaps summary::-webkit-details-marker { display: none; }
+.modal-b .ai-gaps summary::before {
+  content: ''; width: 6px; height: 6px; border-right: 1.8px solid currentColor; border-bottom: 1.8px solid currentColor;
+  transform: rotate(-45deg); transition: transform 0.15s;
+}
+.modal-b .ai-gaps[open] summary::before { transform: rotate(45deg); }
+.modal-b .form-actions .ai-usage { margin: 0 auto 0 0; padding: 0; background: none; border: none; font-size: 12.5px; color: #8A8072; }
+.modal-b .form-actions .ai-usage--none { color: var(--danger); }
+/* Semaines types : onglets collés, aperçu en tuiles, « gardé » remplacé par une case grise + légende */
+.modal-b .wt-pillrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.modal-b .wt-pills { display: inline-flex; gap: 3px; margin: 0; padding: 3px; background: #F1EDE6; border-radius: 11px; flex-wrap: wrap; }
+.modal-b .wt-pill { border: none; background: transparent; color: #6B6257; border-radius: 8px; padding: 7px 14px; box-shadow: none; }
+.modal-b .wt-pill--on { background: #fff; color: #1C1A17; box-shadow: 0 1px 2px rgba(40, 32, 20, 0.08), 0 2px 6px rgba(40, 32, 20, 0.06); }
+.modal-b .wt-legend { display: flex; gap: 14px; font-size: 12px; color: #8A8072; }
+.modal-b .wt-legend i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; vertical-align: -2px; margin-right: 5px; }
+.modal-b .wt-legend-kept { background: #F3F1EC; box-shadow: inset 0 0 0 1px #E2DDD4; }
+.modal-b .wt-legend-new { background: #fff; box-shadow: inset 0 0 0 1px #D9DEE7; }
+.modal-b .wt-prev { background: #EDF0F4; border: none; border-radius: 14px; padding: 4px; margin-bottom: 12px; }
+.modal-b .wt-prev td { border-radius: 7px; height: 26px; }
+.modal-b .wt-prev th { padding: 2px 0 3px; }
+.modal-b .wt-cell--kept { background: #F3F1EC; color: #A39A8E; box-shadow: none; }
+.modal-b .wt-cell--kept em { display: none; }
+
+/* « À quels salariés ? » (horaire type lâché sur un jour du mois) : une ligne par salarié */
+.modal-b.assign-modal .assign-list { display: flex; flex-direction: column; gap: 0; margin: 0 0 6px; max-height: none; }
+.modal-b.assign-modal .assign-list li { border-bottom: 1px solid #F1ECE4; }
+.modal-b.assign-modal .assign-list li:last-child { border-bottom: none; }
+.modal-b.assign-modal .assign-row {
+  display: flex; align-items: center; gap: 12px; padding: 9px 8px; border: none; border-radius: 10px;
+  background: none; box-shadow: none;
+}
+.modal-b.assign-modal .assign-row--on { background: #F6F8FE; }
+.modal-b.assign-modal .assign-name {
+  display: flex; flex-direction: row; align-items: baseline; gap: 8px; flex: 1; min-width: 0;
+  overflow: hidden; white-space: nowrap; font-weight: 600; font-size: 14px;
+}
+.modal-b.assign-modal .assign-job { display: inline; margin: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 400; font-size: 12.5px; color: #8A8072; }
+.modal-b.assign-modal .assign-busy { white-space: nowrap; font-size: 12.5px; color: #8A8072; }
+.modal-b.assign-modal .assign-row input { width: 17px; height: 17px; accent-color: var(--primary); }
+.modal-b.assign-modal .assign-all { margin: 0 0 8px; padding: 0; border: none; background: none; box-shadow: none; color: var(--primary); font-weight: 600; font-size: 13px; }
+
+@media (max-width: 640px) {
+  .modal-b .modal-head { flex-wrap: wrap; }
+  .modal-b.assign-modal .assign-name { flex-direction: column; gap: 0; white-space: normal; }
+}

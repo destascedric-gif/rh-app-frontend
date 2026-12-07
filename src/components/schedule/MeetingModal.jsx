@@ -2,13 +2,20 @@ import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { createMeeting, updateMeeting, deleteMeeting } from '../../api/meetings';
 import EmployeeMultiSelect from '../EmployeeMultiSelect';
+import KindToggle from './KindToggle';
 
 const hhmm = (t) => t?.slice(0, 5) ?? '';
 
 // Création / modification d'une réunion avec plusieurs participants.
 // shifts + range : créneaux déjà chargés, pour signaler les participants
 // dont la réunion tombe en dehors du créneau de travail.
-export default function MeetingModal({ meeting, date, employees, shifts, range, countMeetings = false, onClose, onSaved, onDeleted }) {
+// Style B (lot 2, 7 déc. 2026) : onglet « Réunion » de la fenêtre « Nouveau
+// créneau » (onSwitchToShift), date / début / fin sur une ligne.
+// initialParticipantIds : salariés déjà choisis dans l'onglet « Créneau de travail ».
+export default function MeetingModal({
+  meeting, date, initialParticipantIds, employees, shifts, range, countMeetings = false,
+  onSwitchToShift, onClose, onSaved, onDeleted,
+}) {
   const { token } = useAuth();
   const isEdit = !!meeting;
 
@@ -18,7 +25,7 @@ export default function MeetingModal({ meeting, date, employees, shifts, range, 
     startTime:      hhmm(meeting?.start_time) || '14:00',
     endTime:        hhmm(meeting?.end_time) || '15:00',
     note:           meeting?.note ?? '',
-    participantIds: meeting?.participants?.map((p) => p.id) ?? [],
+    participantIds: meeting?.participants?.map((p) => p.id) ?? initialParticipantIds ?? [],
   });
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState('');
@@ -72,8 +79,12 @@ export default function MeetingModal({ meeting, date, employees, shifts, range, 
 
   return (
     <div className="modal-overlay">
-      <div className="modal" style={{ maxWidth: 480 }}>
+      <div className="modal modal-b" style={{ maxWidth: 480 }}>
         <h3>{isEdit ? 'Modifier la réunion' : 'Nouvelle réunion'}</h3>
+
+        {onSwitchToShift && (
+          <KindToggle value="meeting" onChange={() => onSwitchToShift({ date: form.date, participantIds: form.participantIds })} />
+        )}
 
         <form onSubmit={handleSubmit}>
           <div className="field">
@@ -82,7 +93,7 @@ export default function MeetingModal({ meeting, date, employees, shifts, range, 
           </div>
 
           <div className="field">
-            <label>Participants *</label>
+            <label>Participants</label>
             <EmployeeMultiSelect
               employees={employees}
               value={form.participantIds}
@@ -91,18 +102,17 @@ export default function MeetingModal({ meeting, date, employees, shifts, range, 
             />
           </div>
 
-          <div className="field">
-            <label>Date *</label>
-            <input type="date" value={form.date} onChange={set('date')} required />
-          </div>
-
-          <div className="field-row">
+          <div className="when-row">
             <div className="field">
-              <label>Début *</label>
+              <label>Date</label>
+              <input type="date" value={form.date} onChange={set('date')} required />
+            </div>
+            <div className="field">
+              <label>Début</label>
               <input type="time" value={form.startTime} onChange={set('startTime')} required />
             </div>
             <div className="field">
-              <label>Fin *</label>
+              <label>Fin</label>
               <input type="time" value={form.endTime} onChange={set('endTime')} required />
             </div>
           </div>
@@ -125,7 +135,7 @@ export default function MeetingModal({ meeting, date, employees, shifts, range, 
 
           <div className="form-actions">
             {isEdit && (
-              <button type="button" className="btn-ghost" style={{ color: 'var(--danger)', marginRight: 'auto' }} onClick={handleDelete} disabled={loading}>
+              <button type="button" className="btn-ghost btn-danger-text" style={{ marginRight: 'auto' }} onClick={handleDelete} disabled={loading}>
                 Supprimer
               </button>
             )}

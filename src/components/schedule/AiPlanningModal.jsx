@@ -183,16 +183,21 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
 
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) closeIfIdle(); }}>
-      <div className="modal wt-modal ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-title">
-        <h3 id="ai-title"><span className="ai-spark" aria-hidden="true">✦</span> Générer le planning{site ? ` de ${site.name}` : ''} avec l'IA</h3>
-
-        {step === 'prepare' && (
-          <>
-            <div className="ai-month">
+      <div className="modal modal-b wt-modal ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-title">
+        {/* Style B (lot 2) : le choix du mois en haut à droite, sur la ligne du titre */}
+        <div className="modal-head">
+          <h3 id="ai-title"><span className="ai-spark" aria-hidden="true">✦</span> Générer le planning{site ? ` de ${site.name}` : ''} avec l'IA</h3>
+          {step === 'prepare' && (
+            <div className="ai-month month-pick">
               <button type="button" className="btn-ghost btn-sm" onClick={() => setPeriod((p) => shiftMonth(p, -1))} aria-label="Mois précédent">←</button>
               <strong>{monthText(period)}</strong>
               <button type="button" className="btn-ghost btn-sm" onClick={() => setPeriod((p) => shiftMonth(p, 1))} aria-label="Mois suivant">→</button>
             </div>
+          )}
+        </div>
+
+        {step === 'prepare' && (
+          <>
             {facts && (
               <p className="wt-sub">
                 Semaines entières du lundi {dayNum(facts.range.start.slice(8))} {MONTHS[Number(facts.range.start.slice(5, 7)) - 1]}
@@ -262,8 +267,9 @@ export default function AiPlanningModal({ initialMonth, employees, shiftTemplate
             )}
 
             {error && <p className="error-msg">{error}</p>}
-            <UsageLine usage={usage} />
             <div className="form-actions">
+              {/* Compteur des générations : en bas à gauche (style B, lot 2) */}
+              <UsageLine usage={usage} />
               <button type="button" className="btn-ghost" onClick={onClose}>Annuler</button>
               <button type="button" className="btn-primary" onClick={() => generate(false)} disabled={!facts || noneLeft}>
                 Générer le planning

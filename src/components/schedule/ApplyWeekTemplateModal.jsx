@@ -55,6 +55,7 @@ export default function ApplyWeekTemplateModal({
   const sourceSlots = source === 'previous' ? previousSlots : template?.slots;
   const slots = sourceSlots && site?.id ? sourceSlots.filter((x) => site.slotSite(x) === site.id) : sourceSlots;
   const plan = slots ? planApply(slots, shifts, weekStart, mode, activeIds, site) : null;
+  const hasKept = Boolean(plan && [...plan.cells.values()].some((c) => c.status === 'kept' || c.status === 'protected'));
   const sourceName = source === 'previous' ? 'La semaine précédente' : template?.name;
   const nothing = plan && plan.counts.added + plan.counts.replaced === 0;
 
@@ -76,10 +77,13 @@ export default function ApplyWeekTemplateModal({
 
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
-      <div className="modal wt-modal" role="dialog" aria-modal="true" aria-labelledby="wt-apply-title">
+      <div className="modal modal-b wt-modal" role="dialog" aria-modal="true" aria-labelledby="wt-apply-title">
         <h3 id="wt-apply-title">{source === 'previous' ? 'Copier la semaine précédente' : 'Appliquer une semaine type'}</h3>
         <p className="wt-sub">{weekText(weekStart)}</p>
 
+        {/* Style B (lot 2) : « gardé » n'est plus écrit dans chaque case ;
+            une case grise + une légende à côté des onglets */}
+        <div className="wt-pillrow">
         <div className="wt-pills" role="tablist">
           <button type="button" role="tab" aria-selected={source === 'previous'} className={`wt-pill${source === 'previous' ? ' wt-pill--on' : ''}`} onClick={() => setSource('previous')}>
             Semaine précédente
@@ -89,6 +93,13 @@ export default function ApplyWeekTemplateModal({
               {t.name}
             </button>
           ))}
+        </div>
+        {hasKept && slots?.length > 0 && (
+          <div className="wt-legend" aria-hidden="true">
+            <span><i className="wt-legend-kept" />Déjà rempli : ne bouge pas</span>
+            <span><i className="wt-legend-new" />Sera posé</span>
+          </div>
+        )}
         </div>
 
         {!slots ? (

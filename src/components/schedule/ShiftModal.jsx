@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { createShift, updateShift } from '../../api/schedule';
 import EmployeeMultiSelect from '../EmployeeMultiSelect';
-import Select from '../Select';
+import Segmented from '../Segmented';
+import { TrashIcon } from '../NavIcons';
+import KindToggle from './KindToggle';
+import SiteChoiceField from './SiteChoiceField';
 
 const DEFAULT_BREAK = { start_time: '12:00', end_time: '13:00', label: 'Pause déjeuner' };
 
@@ -13,15 +16,24 @@ const SHIFT_TYPES = [
   { value: 'absence', label: 'Absence' },
 ];
 
-// siteId : magasin de l'onglet du planning (multi-magasins), donné aux créneaux créés
-export default function ShiftModal({ shift, date, userId, employees, siteId = null, onClose, onSaved }) {
+// Fenêtre « Nouveau créneau / Modifier le créneau » (style B, lot 2 de la
+// refonte, 7 déc. 2026) : type en 4 boutons, date / début / fin sur une
+// ligne, sans astérisques, nom du salarié sous le titre en modification.
+// siteId : magasin de l'onglet du planning (multi-magasins), donné aux créneaux créés.
+// sites : magasins de l'entreprise (gérant, 2 magasins ou plus) → champ « Magasin ».
+// initialUserIds : salariés déjà choisis (retour depuis l'onglet « Réunion »).
+// onSwitchToMeeting : affiche l'onglet « Réunion » (création, gérant seulement).
+export default function ShiftModal({
+  shift, date, userId, initialUserIds, employees, siteId = null, sites = null, mainSiteId = null,
+  onSwitchToMeeting, onClose, onSaved,
+}) {
   const { token } = useAuth();
   const isEdit    = !!shift;
 
   const [form, setForm] = useState({
     // Création : un ou plusieurs employés d'un coup ; modification : celui du créneau
-    userIds:   userId ? [userId] : shift?.user_id ? [shift.user_id] : [],
-    date:      date   ?? shift?.date    ?? '',
+    userIds:   userId ? [userId] : shift?.user_id ? [shift.user_id] : initialUserIds ?? [],
+    date:      date   ?? shift?.date?.slice(0, 10) ?? '',
     type:      shift?.type ?? 'travail',
     startTime: shift?.start_time?.slice(0,5) ?? '09:00',
     endTime:   shift?.end_time?.slice(0,5)   ?? '17:00',
@@ -34,6 +46,21 @@ export default function ShiftModal({ shift, date, userId, employees, siteId = nu
   });
 
   const isWorkShift = form.type === 'travail';
+
+  // ── Magasin (7 déc. 2026) ──
+  // Choisi à la main, ou donné par l'onglet du magasin / le créneau modifié.
+  // Sinon (vue « Tous ») : le magasin habituel des salariés choisis.
+  const showSites = Boolean(sites && sites.length >= 2);
+  const effective = (id) => id ?? mainSiteId;
+  const shiftSite = isEdit ? effective(shift.site_id ?? null) : null;
+  const [siteChoice, setSiteChoice] = useState(isEdit ? shiftSite : siteId);
+  const homeOf = (id) => effective(employees?.find((e) => e.id === id)?.site_id ?? null);
+  const autoSite = (() => {
+    if (form.userIds.length === 0) return mainSiteId;
+    const homes = new Set(form.userIds.map(homeOf));
+    return homes.size === 1 ? [...homes][0] : null;
+  })();
+  const shownSite = siteChoice ?? autoSite;
 
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState('');
@@ -59,6 +86,8 @@ export default function ShiftModal({ shift, date, userId, employees, siteId = nu
   const h = Math.floor(netMinutes / 60);
   const m = netMinutes % 60;
   const durationLabel = `${h} h${m > 0 ? ` ${m} min` : ''}`;
+
+  const set = (field) => (e) => setForm((f) => ({ ...f, [field]: e.target.value }));
 
   const addBreak = () =>
     setForm(f => ({ ...f, breaks: [...f.breaks, { start_time: '', end_time: '', label: 'Pause' }] }));
@@ -97,8 +126,10 @@ export default function ShiftModal({ shift, date, userId, employees, siteId = nu
     };
 
     if (isEdit) {
+      // Magasin changé à la main : le créneau y est déplacé
+      const move = showSites && isWorkShift && siteChoice && siteChoice !== shiftSite;
       try {
-        onSaved?.(await updateShift(shift.id, payload, token));
+        onSaved?.(await updateShift(shift.id, { ...payload, ...(move ? { siteId: siteChoice } : {}) }, token));
         onClose();
       } catch (err) {
         setError(err.message);
@@ -110,10 +141,11 @@ export default function ShiftModal({ shift, date, userId, employees, siteId = nu
 
     // Un créneau par employé choisi ; ceux qui ont échoué restent
     // sélectionnés avec le message d'erreur, les autres sont enregistrés.
+    const chosenSite = siteChoice ?? siteId;
     const failed = [];
     for (const id of form.userIds) {
       try {
-        onSaved?.(await createShift({ ...payload, userId: id, ...(siteId ? { siteId } : {}) }, token));
+        onSaved?.(await createShift({ ...payload, userId: id, ...(chosenSite ? { siteId: chosenSite } : {}) }, token));
       } catch (err) {
         failed.push({ id, message: err.message });
       }
@@ -133,19 +165,19 @@ export default function ShiftModal({ shift, date, userId, employees, siteId = nu
 
   return (
     <div className="modal-overlay">
-      <div className="modal" style={{ maxWidth: 480 }}>
+      <div className="modal modal-b" style={{ maxWidth: 480 }}>
         <h3>{isEdit ? 'Modifier le créneau' : 'Nouveau créneau'}</h3>
+        {/* Modification : le salarié en sous-titre (une ligne au lieu d'un champ) */}
+        {isEdit && <p className="modal-sub">{shift.first_name} {shift.last_name}</p>}
+
+        {onSwitchToMeeting && (
+          <KindToggle value="shift" onChange={() => onSwitchToMeeting({ date: form.date, userIds: form.userIds })} />
+        )}
 
         <form onSubmit={handleSubmit}>
-          {/* Employé */}
-          {isEdit ? (
+          {!isEdit && !userId && employees && (
             <div className="field">
-              <label>Employé</label>
-              <div className="field-static">{shift.first_name} {shift.last_name}</div>
-            </div>
-          ) : !userId && employees && (
-            <div className="field">
-              <label>Employés *</label>
+              <label>Employés</label>
               <EmployeeMultiSelect
                 employees={employees}
                 value={form.userIds}
@@ -158,68 +190,47 @@ export default function ShiftModal({ shift, date, userId, employees, siteId = nu
             </div>
           )}
 
-          {/* Type de créneau */}
-          <div className="field">
-            <label>Type de créneau *</label>
-            <Select
-              value={form.type}
-              onChange={e => setForm(f => ({ ...f, type: e.target.value }))}
-            >
-              {SHIFT_TYPES.map(t => (
-                <option key={t.value} value={t.value}>{t.label}</option>
-              ))}
-            </Select>
-          </div>
+          {showSites && isWorkShift && (
+            <SiteChoiceField sites={sites} value={shownSite} onChange={setSiteChoice} />
+          )}
 
-          {/* Date */}
           <div className="field">
-            <label>Date *</label>
-            <input
-              type="date"
-              value={form.date}
-              onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-              required
+            <label>Type</label>
+            <Segmented
+              options={SHIFT_TYPES}
+              value={form.type}
+              onChange={(type) => setForm((f) => ({ ...f, type }))}
+              label="Type de créneau"
             />
           </div>
 
-          {/* Horaires */}
-          <div className="field-row">
+          <div className="when-row">
             <div className="field">
-              <label>Début *</label>
-              <input
-                type="time"
-                value={form.startTime}
-                onChange={e => setForm(f => ({ ...f, startTime: e.target.value }))}
-                required
-              />
+              <label>Date</label>
+              <input type="date" value={form.date} onChange={set('date')} required />
             </div>
             <div className="field">
-              <label>Fin *</label>
-              <input
-                type="time"
-                value={form.endTime}
-                onChange={e => setForm(f => ({ ...f, endTime: e.target.value }))}
-                required
-              />
+              <label>Début</label>
+              <input type="time" value={form.startTime} onChange={set('startTime')} required />
+            </div>
+            <div className="field">
+              <label>Fin</label>
+              <input type="time" value={form.endTime} onChange={set('endTime')} required />
             </div>
           </div>
 
-          {/* Aperçu durée nette (uniquement pour un créneau de travail) */}
+          {/* Durée nette et pauses : uniquement pour un créneau de travail */}
           {isWorkShift && (
-            <div className="leave-preview">
-              Durée nette : <strong>{durationLabel}</strong>
-              <span className="text-muted"> (pauses déduites)</span>
-            </div>
+            <p className="shift-net">
+              Durée nette : <strong>{durationLabel}</strong> (pauses déduites)
+            </p>
           )}
 
-          {/* Pauses (uniquement pour un créneau de travail) */}
           {isWorkShift && (
-            <div style={{ marginTop: '1rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <label style={{ fontWeight: 500, fontSize: 13 }}>Pauses</label>
-                <button type="button" className="btn-ghost" style={{ fontSize: 12, padding: '3px 10px' }} onClick={addBreak}>
-                  + Ajouter une pause
-                </button>
+            <div className="shift-pauses">
+              <div className="pauses-head">
+                <label>Pauses</label>
+                <button type="button" className="link-btn" onClick={addBreak}>+ Ajouter une pause</button>
               </div>
 
               {form.breaks.map((b, i) => (
@@ -228,42 +239,42 @@ export default function ShiftModal({ shift, date, userId, employees, siteId = nu
                     type="text"
                     value={b.label}
                     onChange={e => updateBreak(i, 'label', e.target.value)}
-                    placeholder="Label"
-                    style={{ flex: 2 }}
+                    placeholder="Nom de la pause"
+                    aria-label="Nom de la pause"
                   />
                   <input
                     type="time"
                     value={b.start_time}
                     onChange={e => updateBreak(i, 'start_time', e.target.value)}
-                    style={{ flex: 1 }}
+                    aria-label="Début de la pause"
                   />
-                  <span style={{ color: 'var(--text-light)', fontSize: 12 }}>→</span>
+                  <span className="break-arrow" aria-hidden="true">→</span>
                   <input
                     type="time"
                     value={b.end_time}
                     onChange={e => updateBreak(i, 'end_time', e.target.value)}
-                    style={{ flex: 1 }}
+                    aria-label="Fin de la pause"
                   />
                   <button
                     type="button"
-                    className="btn-ghost"
-                    style={{ fontSize: 12, padding: '3px 8px', color: 'var(--danger)' }}
+                    className="break-del"
                     onClick={() => removeBreak(i)}
+                    title="Supprimer la pause"
+                    aria-label="Supprimer la pause"
                   >
-                    ×
+                    <TrashIcon />
                   </button>
                 </div>
               ))}
             </div>
           )}
 
-          {/* Note */}
-          <div className="field" style={{ marginTop: '1rem' }}>
+          <div className="field">
             <label>Note <span className="hint">(optionnel)</span></label>
             <input
               type="text"
               value={form.note}
-              onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
+              onChange={set('note')}
               placeholder="Ex : réunion d'équipe le matin"
             />
           </div>

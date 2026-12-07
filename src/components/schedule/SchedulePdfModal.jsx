@@ -119,14 +119,17 @@ export default function SchedulePdfModal({ initialMonth, employees, filteredIds,
 
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && !busy) onClose(); }}>
-      <div className="modal wt-modal pdfx-modal" role="dialog" aria-modal="true" aria-labelledby="pdfx-title">
-        <h3 id="pdfx-title">Planning en PDF</h3>
-        <div className="pdfx-month">
-          <button type="button" className="btn-ghost pdfx-arrow" onClick={() => shiftMonth(-1)} disabled={busy} aria-label="Mois précédent">←</button>
-          <b>{MONTHS[m][0].toUpperCase() + MONTHS[m].slice(1)} {y}</b>
-          <button type="button" className="btn-ghost pdfx-arrow" onClick={() => shiftMonth(1)} disabled={busy} aria-label="Mois suivant">→</button>
-          <span>· {who}</span>
+      <div className="modal modal-b wt-modal pdfx-modal" role="dialog" aria-modal="true" aria-labelledby="pdfx-title">
+        {/* Style B (lot 2) : le mois en haut à droite, « pour qui » sous le titre */}
+        <div className="modal-head">
+          <h3 id="pdfx-title">Planning en PDF</h3>
+          <div className="pdfx-month month-pick">
+            <button type="button" className="btn-ghost pdfx-arrow" onClick={() => shiftMonth(-1)} disabled={busy} aria-label="Mois précédent">←</button>
+            <b>{MONTHS[m][0].toUpperCase() + MONTHS[m].slice(1)} {y}</b>
+            <button type="button" className="btn-ghost pdfx-arrow" onClick={() => shiftMonth(1)} disabled={busy} aria-label="Mois suivant">→</button>
+          </div>
         </div>
+        <p className="modal-sub">{who.charAt(0).toUpperCase() + who.slice(1)}</p>
 
         <p className="pdfx-label">Mise en page</p>
         <div className="pdfx-layouts" role="radiogroup" aria-label="Mise en page">

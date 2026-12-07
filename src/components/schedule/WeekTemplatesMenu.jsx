@@ -64,7 +64,8 @@ export default function WeekTemplatesMenu({ weekTemplates, onApply, onCopyPrevio
                 <WeekLoadIcon slots={t.slots} />
                 <span className="wt-menu-text">{t.name}</span>
                 <small>
-                  {site && <><span className="site-dot badge-site-dot" style={{ background: site.color }} aria-hidden="true" />{site.name} · </>}
+                  {/* Magasin au nom seul, sans pastille de couleur (refonte, 7 déc. 2026) */}
+                  {site && <>{site.name} · </>}
                   {people} salarié{people > 1 ? 's' : ''}
                 </small>
               </button>

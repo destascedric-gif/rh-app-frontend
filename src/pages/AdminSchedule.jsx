@@ -272,6 +272,11 @@ export default function AdminSchedule() {
       .filter((e) => e.is_active !== false && e.role !== 'admin' && !shown.has(e.id))
       .sort((a, b) => Number(planned(b)) - Number(planned(a)));
   }
+  // Salariés proposés dans « Nouveau créneau » : onglet d'un magasin = ses
+  // salariés et les renforts prévus pour lui ; sinon tout le monde
+  const shiftEmployees = currentSite
+    ? [...viewEmployees, ...renfortChoices.filter((e) => (e.backup_site_ids ?? []).includes(currentSite.id))]
+    : employees;
   // Onglet « Tous » : chaque créneau de travail porte la pastille de son magasin
   if (companySites && !currentSite) {
     viewShifts = shifts.map((s) => (isWork(s) ? { ...s, siteMark: siteById.get(siteOfShift(s)) } : s));
@@ -409,7 +414,8 @@ export default function AdminSchedule() {
             <button className="btn-secondary" onClick={() => setPdfOpen(true)} title="Télécharger le planning d'un mois en PDF">
               <DownloadIcon />PDF
             </button>
-            {!manager && <button className="btn-secondary" onClick={() => setMeetingModal({ date: defaultMeetingDate() })}>+ Réunion</button>}
+            {/* « + Réunion » rangé dans « Nouveau créneau » (onglet Réunion,
+                refonte du style, lot 2, choix de Cédric du 7 déc. 2026) */}
             <button className="btn-primary" onClick={() => setModal({})}>+ Nouveau créneau</button>
           </>
         )}
@@ -692,11 +698,17 @@ export default function AdminSchedule() {
           shift={modal.shift}
           date={modal.date}
           userId={modal.userId}
-          // Onglet d'un magasin : ses salariés et les renforts prévus pour lui
-          employees={currentSite
-            ? [...viewEmployees, ...renfortChoices.filter((e) => (e.backup_site_ids ?? []).includes(currentSite.id))]
-            : employees}
+          initialUserIds={modal.userIds}
+          employees={shiftEmployees}
           siteId={siteId}
+          // Choix du magasin dans la fenêtre (gérant, 2 magasins ou plus)
+          sites={manager ? null : companySites}
+          mainSiteId={mainSiteId}
+          // Onglet « Réunion » : création seulement, pas pour le responsable
+          onSwitchToMeeting={manager || modal.shift ? undefined : ({ date, userIds }) => {
+            setModal(null);
+            setMeetingModal({ date: date || defaultMeetingDate(), participantIds: userIds });
+          }}
           onClose={() => setModal(null)}
           onSaved={handleSaved}
         />
@@ -706,6 +718,11 @@ export default function AdminSchedule() {
         <MeetingModal
           meeting={meetingModal.meeting}
           date={meetingModal.date}
+          initialParticipantIds={meetingModal.participantIds}
+          onSwitchToShift={meetingModal.meeting ? undefined : ({ date, participantIds }) => {
+            setMeetingModal(null);
+            setModal({ date: date || undefined, userIds: participantIds.filter((id) => shiftEmployees.some((e) => e.id === id)) });
+          }}
           employees={employees.filter(e => e.is_active)}
           shifts={shifts}
           range={range}

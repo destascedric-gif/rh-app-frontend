@@ -45,10 +45,26 @@ export default function SaveWeekTemplateModal({ weekStart, weekTemplates, employ
 
   return (
     <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
-      <form className="modal wt-modal wt-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="wt-save-title" onSubmit={submit}>
+      <form className="modal modal-b wt-modal wt-modal--narrow" role="dialog" aria-modal="true" aria-labelledby="wt-save-title" onSubmit={submit}>
         <h3 id="wt-save-title">Enregistrer comme semaine type</h3>
         <p className="wt-sub">{period} · {sum.people} salarié{sum.people > 1 ? 's' : ''}</p>
 
+        {/* Aucune semaine type encore : un seul choix possible, donc juste le
+            champ du nom, sans bouton rond ni cadre (style B, lot 2) */}
+        {weekTemplates.length === 0 ? (
+          <div className="field">
+            <label htmlFor="wt-save-name">Nom de la semaine type</label>
+            <input
+              id="wt-save-name"
+              type="text"
+              value={name}
+              maxLength={100}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Ex : Semaine A, Vacances scolaires…"
+              autoFocus
+            />
+          </div>
+        ) : (
         <label className={`wt-opt wt-opt--block${choice === 'new' ? ' wt-opt--on' : ''}`}>
           <input type="radio" name="wt-save" checked={choice === 'new'} onChange={() => setChoice('new')} />
           <span>
@@ -68,6 +84,7 @@ export default function SaveWeekTemplateModal({ weekStart, weekTemplates, employ
             )}
           </span>
         </label>
+        )}
 
         {weekTemplates.length > 0 && (
           <label className={`wt-opt wt-opt--block${choice === 'replace' ? ' wt-opt--on' : ''}`}>

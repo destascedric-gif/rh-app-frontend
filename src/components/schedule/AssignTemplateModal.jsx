@@ -49,7 +49,7 @@ export default function AssignTemplateModal({ date, template, employees, shifts,
 
   return (
     <div className="modal-overlay" onClick={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}>
-      <div className="modal assign-modal" style={{ maxWidth: 440 }}>
+      <div className="modal modal-b assign-modal" style={{ maxWidth: 520 }}>
         <h3>À quels salariés ?</h3>
         <p
           className={`assign-template${template.kind === 'repos' ? ' assign-template--rest' : ''}`}
