@@ -8,10 +8,9 @@
 .s-site {
   --s-blue: #3457D5; --s-blue-l: #E9EDFA; --s-navy: #1A2238; --s-ink: #1C1A17;
   --s-muted: #5F574C; --s-light: #736A5D; --s-bg: #F8F7F4; --s-line: #E2D9CA; --s-green: #1F7A5A;
-  /* Miel, 2e couleur d'Orgaly (10 déc. 2026, choix de Cédric) : celle des
-     créneaux « Fermeture » de l'appli. Petites touches, jamais les boutons.
-     --s-light assombri (#8A8072 → #736A5D) : 5:1 sur la crème, lisible. */
-  --s-honey: #B9791E; --s-honey-l: #F7EDE0; --s-honey-d: #8A5A12;
+  /* --s-light assombri le 10 déc. 2026 (#8A8072 → #736A5D) : 5:1 sur la crème, lisible.
+     Le site n'a qu'une couleur, le bleu. Le miel des plannings d'exemple n'est
+     qu'une couleur d'horaire (comme dans l'appli), pas une couleur du site (Cédric). */
   font-family: 'Public Sans', sans-serif; color: var(--s-ink); background: var(--s-bg);
   -webkit-font-smoothing: antialiased; min-height: 100vh;
 }
@@ -83,7 +82,7 @@
 .s-forwho .s-wrap { display: flex; align-items: center; gap: 14px 28px; flex-wrap: wrap; }
 .s-forwho b { font-size: 15px; color: var(--s-light); font-weight: 600; }
 .s-chip { display: inline-flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 600; color: #3B362F; }
-.s-chip svg { color: var(--s-honey); flex-shrink: 0; }
+.s-chip svg { color: var(--s-blue); flex-shrink: 0; }
 
 /* Sections */
 .s-block { padding-top: 96px; padding-bottom: 96px; }
@@ -535,7 +534,7 @@
 .s-ch-legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--s-muted); }
 .s-ch-legend span { display: inline-flex; align-items: center; white-space: nowrap; }
 .s-ch-legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--s-blue); }
-.s-ch-legend span + span::before { background: var(--s-honey); }
+.s-ch-legend span + span::before { background: #B9791E; }
 .s-ch-grid { display: grid; grid-template-columns: 62px repeat(6, 1fr) 44px; gap: 4px; padding: 6px; border-radius: 12px; background: #EDF0F6; }
 .s-ch-grid > span {
   min-height: 42px; border-radius: 7px; background: #fff; display: flex; flex-direction: column; align-items: center;
@@ -545,7 +544,7 @@
 .s-ch-grid > span.n { align-items: flex-start; padding-left: 8px; font-weight: 600; color: var(--s-ink); font-size: 13px; }
 .s-ch-grid > span.t { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--s-ink); font-size: 13px; }
 .s-ch-grid > span.o { background: var(--s-blue-l); box-shadow: inset 3px 0 0 var(--s-blue); color: #2A47B0; font-weight: 600; }
-.s-ch-grid > span.f { background: var(--s-honey-l); box-shadow: inset 3px 0 0 var(--s-honey); color: var(--s-honey-d); font-weight: 600; }
+.s-ch-grid > span.f { background: #F7EDE0; box-shadow: inset 3px 0 0 #B9791E; color: #8A5A12; font-weight: 600; }
 .s-ch-grid > span.s { box-shadow: inset 0 0 0 2px var(--s-navy); color: var(--s-ink); font-weight: 600; }
 .s-ch-grid > span.c { background: #EAF5EF; color: var(--s-green); font-weight: 600; }
 .s-ch-sent { margin-top: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #EAF5EF; color: var(--s-green); font-size: 13.5px; font-weight: 600; }
