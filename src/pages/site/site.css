@@ -1,10 +1,17 @@
+/* Police manuscrite du planning papier (« Avant / Avec Orgaly »), site vitrine seulement. */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap');
+
 /* ── Site vitrine (accueil, tarifs, contact), 16 nov. 2026 ──
    D'après la maquette « Maquette design/Site vitrine (16 nov 2026) ».
    Toutes les classes commencent par « s- » pour ne pas toucher au
    logiciel (global.css). */
 .s-site {
   --s-blue: #3457D5; --s-blue-l: #E9EDFA; --s-navy: #1A2238; --s-ink: #1C1A17;
-  --s-muted: #5F574C; --s-light: #8A8072; --s-bg: #F8F7F4; --s-line: #E2D9CA; --s-green: #1F7A5A;
+  --s-muted: #5F574C; --s-light: #736A5D; --s-bg: #F8F7F4; --s-line: #E2D9CA; --s-green: #1F7A5A;
+  /* Miel, 2e couleur d'Orgaly (10 déc. 2026, choix de Cédric) : celle des
+     créneaux « Fermeture » de l'appli. Petites touches, jamais les boutons.
+     --s-light assombri (#8A8072 → #736A5D) : 5:1 sur la crème, lisible. */
+  --s-honey: #B9791E; --s-honey-l: #F7EDE0; --s-honey-d: #8A5A12;
   font-family: 'Public Sans', sans-serif; color: var(--s-ink); background: var(--s-bg);
   -webkit-font-smoothing: antialiased; min-height: 100vh;
 }
@@ -74,22 +81,17 @@
 /* Pensé pour */
 .s-forwho { padding: 24px 0; border-top: 1px solid var(--s-line); border-bottom: 1px solid var(--s-line); background: #fff; }
 .s-forwho .s-wrap { display: flex; align-items: center; gap: 14px 28px; flex-wrap: wrap; }
-.s-forwho b { font-size: 13px; color: var(--s-light); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.s-forwho b { font-size: 15px; color: var(--s-light); font-weight: 600; }
 .s-chip { display: inline-flex; align-items: center; gap: 9px; font-size: 15.5px; font-weight: 600; color: #3B362F; }
-.s-chip svg { color: var(--s-blue); flex-shrink: 0; }
+.s-chip svg { color: var(--s-honey); flex-shrink: 0; }
 
 /* Sections */
 .s-block { padding-top: 96px; padding-bottom: 96px; }
 .s-sec-head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
-.s-kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--s-blue); margin-bottom: 12px; }
 .s-site h2 { font-size: 42px; line-height: 1.1; font-weight: 700; }
 .s-sec-head p { margin-top: 16px; font-size: 18px; color: var(--s-muted); line-height: 1.55; }
 
-/* Avant / après */
-.s-ba { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-.s-ba-card { background: #fff; border: 1px solid var(--s-line); border-radius: 20px; padding: 26px; }
-.s-ba-ico { width: 46px; height: 46px; border-radius: 12px; background: var(--s-blue-l); color: var(--s-blue); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
-.s-ba-card h3 { font-size: 20px; margin-bottom: 14px; }
+/* Avant / après (textes sous l'illustration « Avant / Avec Orgaly ») */
 .s-ba-before { font-size: 14.5px; color: var(--s-light); text-decoration: line-through; text-decoration-color: rgba(194, 65, 107, 0.55); margin-bottom: 10px !important; line-height: 1.45; }
 .s-ba-after { font-size: 15.5px; line-height: 1.5; color: #2C2822; }
 
@@ -115,7 +117,7 @@
 .s-phone { width: 250px; border-radius: 38px; padding: 9px; background: #14161C; box-shadow: 0 26px 60px rgba(26, 34, 56, 0.3); flex-shrink: 0; }
 .s-phone img { width: 100%; display: block; border-radius: 30px; aspect-ratio: 390 / 760; object-fit: cover; object-position: top; }
 .s-float { position: absolute; right: -18px; bottom: 40px; width: 300px; background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 20px 50px rgba(26, 34, 56, 0.2); font-size: 13.5px; }
-.s-float b { display: block; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--s-light); margin-bottom: 8px; }
+.s-float b { display: block; font-size: 13px; color: var(--s-ink); margin-bottom: 8px; }
 .s-float-row { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
 .s-av { width: 32px; height: 32px; border-radius: 50%; background: var(--s-blue-l); color: var(--s-blue); font-weight: 700; font-size: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .s-float-acts { display: flex; gap: 8px; }
@@ -171,7 +173,7 @@
 /* Pied de page */
 .s-footer { padding: 56px 0 40px; margin-top: 96px; border-top: 1px solid var(--s-line); background: #fff; }
 .s-foot { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; font-size: 14.5px; color: var(--s-muted); }
-.s-foot h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--s-ink); margin: 0 0 14px; }
+.s-foot h4 { font-family: 'Space Grotesk', sans-serif; font-size: 15px; color: var(--s-ink); margin: 0 0 14px; }
 .s-foot a { display: block; margin-bottom: 9px; }
 .s-foot a:hover { color: var(--s-ink); }
 .s-tagline { margin-top: 12px !important; line-height: 1.5; }
@@ -214,7 +216,7 @@
 .s-ia-plan li::before { content: '✓'; color: #8FA6F5; font-weight: 700; margin-right: 10px; }
 .s-ia-plan small { display: block; margin-top: 12px; color: #9AA3BF; font-size: 12.5px; line-height: 1.45; }
 .s-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #fff; border: 1px solid var(--s-line); border-radius: 20px; overflow: hidden; font-size: 15.5px; }
-.s-table th { text-align: left; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--s-light); padding: 16px 22px; background: #FBFAF7; border-bottom: 1px solid var(--s-line); }
+.s-table th { text-align: left; font-size: 14px; color: var(--s-light); padding: 16px 22px; background: #FBFAF7; border-bottom: 1px solid var(--s-line); }
 .s-table td { padding: 16px 22px; border-bottom: 1px solid #F0EAE0; }
 .s-table tr:last-child td { border-bottom: none; }
 .s-table td.p { font-family: 'Space Grotesk'; font-weight: 700; font-size: 18px; }
@@ -279,7 +281,7 @@
   .s-site h2 { font-size: 30px; }
   .s-sec-head { margin-bottom: 34px; }
   .s-sec-head p { font-size: 16px; }
-  .s-ba, .s-steps { grid-template-columns: 1fr; }
+  .s-steps { grid-template-columns: 1fr; }
   .s-feat, .s-feat--rev { grid-template-columns: 1fr; gap: 28px; margin-bottom: 70px; }
   .s-feat--rev .s-feat-txt { order: 0; }
   .s-feat-txt h3 { font-size: 27px; }
@@ -315,6 +317,7 @@
   position: absolute; right: 16px; top: 16px; width: 40px; height: 40px; border: none; border-radius: 50%;
   background: rgba(255, 255, 255, 0.92); color: var(--s-navy); display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
+.s-nobr { white-space: nowrap; }
 .s-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .s-stage--left { justify-content: flex-start; }
 .s-btn:focus-visible, .s-btn-ghost:focus-visible, .s-q summary:focus-visible, .s-video button:focus-visible { outline: 3px solid rgba(52, 87, 213, 0.45); outline-offset: 2px; }
@@ -426,7 +429,6 @@
 .s-ia-plan li::before { margin-right: 0; flex-shrink: 0; }
 @media (max-width: 640px) {
   .s-t-hero { padding-top: 18px; padding-bottom: 22px; }
-  .s-t-hero .s-kicker { display: none; }
   .s-t-hero h1 { font-size: 29px; margin: 0 auto 10px; }
   .s-t-hero p { font-size: 15px; line-height: 1.5; }
   .s-toggle { margin-top: 16px; }
@@ -477,4 +479,138 @@
   .s-ia-plan .s-btn { width: 100%; margin-top: 16px !important; }
   .s-ia-plan small { text-align: center; }
   .s-site .s-ia-plan .s-ia-details { margin: 14px 0 4px; padding: 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); gap: 10px; font-size: 14.5px; }
+}
+
+/* ── Propositions du 10 déc. 2026 (choisies par Cédric) ──
+   1. « Avant / Avec Orgaly » : le planning papier de la vidéo Instagram,
+      puis la même équipe dans Orgaly (bleu = ouverture, miel = fermeture).
+   2. Écrans d'ordinateur en pleine largeur (lisibles) ; sur téléphone,
+      la même page vue sur téléphone ; téléphones plus grands. */
+
+.s-change .s-sec-head { max-width: 900px; margin-bottom: 30px; }
+.s-change .s-sec-head p { max-width: 700px; margin-left: auto; margin-right: auto; }
+.s-ch { display: grid; grid-template-columns: 1.06fr 48px 1fr; align-items: stretch; }
+.s-ch > *, .s-ch-side > * { min-width: 0; }
+.s-ch-side { margin: 0; position: relative; display: flex; flex-direction: column; }
+.s-ch-side > .s-ch-paper, .s-ch-side > .s-ch-week { margin: auto 0; }
+.s-ch-label { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 15px; color: var(--s-light); margin: 0 0 12px 4px; }
+.s-ch-label--orgaly { color: var(--s-blue); }
+
+/* Le planning papier (écriture à la main, comme la vidéo) */
+.s-ch-paper {
+  position: relative; transform: rotate(-1.6deg); padding: 20px 22px 26px 46px; border-radius: 4px;
+  font-family: 'Caveat', cursive; color: #26386E; font-size: 21px; line-height: 1;
+  background:
+    linear-gradient(90deg, transparent 32px, rgba(206, 74, 74, 0.45) 32px, rgba(206, 74, 74, 0.45) 33.5px, transparent 33.5px),
+    repeating-linear-gradient(180deg, #FFFEF8 0 33px, #D9E2F1 33px 34px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 18px 40px rgba(60, 45, 20, 0.16);
+}
+.s-ch-paper-title { font-size: 27px; font-weight: 700; margin-bottom: 8px; }
+.s-ch-paper table { border-collapse: collapse; width: 100%; }
+.s-ch-paper td, .s-ch-paper th { height: 34px; padding: 0 4px; text-align: left; font-weight: 500; white-space: nowrap; position: relative; }
+.s-ch-paper td { font-size: 19px; }
+.s-ch-paper td:first-child { font-size: 21px; }
+.s-ch-paper th { font-size: 18px; color: #4A5A8A; }
+.s-ch-paper td:first-child { font-weight: 700; padding-left: 0; }
+.s-ch-crossed { text-decoration-color: #C8372D; text-decoration-thickness: 2px; color: #7C86A6; }
+.s-ch-fix { position: absolute; top: -4px; right: 0; color: #C8372D; font-size: 17px; transform: rotate(-6deg); }
+.s-ch-circle { display: inline-block; padding: 0 8px; border: 2px solid #C8372D; border-radius: 50%; color: #C8372D; }
+.s-ch-postit {
+  position: absolute; right: -18px; top: -26px; width: 118px; padding: 12px 10px; transform: rotate(5deg);
+  background: #FFE48A; color: #5A4300; font-size: 20px; line-height: 1.05; text-align: center;
+  box-shadow: 0 10px 20px rgba(90, 67, 0, 0.18);
+}
+.s-ch-bubble {
+  position: absolute; left: 22px; bottom: -14px; padding: 9px 13px; border-radius: 14px 14px 14px 4px;
+  background: #fff; font-size: 14px; color: var(--s-ink); box-shadow: 0 10px 24px rgba(26, 34, 56, 0.14);
+}
+.s-ch-bubble small { display: block; font-size: 11.5px; font-weight: 600; color: var(--s-green); margin-bottom: 2px; }
+.s-ch-arrow { display: flex; justify-content: center; align-self: center; padding-top: 30px; color: var(--s-blue); }
+.s-ch-arrow svg { width: 34px; height: 34px; }
+
+/* La même semaine dans Orgaly */
+.s-ch-week { background: #fff; border-radius: 18px; padding: 16px; box-shadow: 0 18px 44px rgba(26, 34, 56, 0.14); }
+.s-ch-week-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.s-ch-week-top b { font-family: 'Space Grotesk', sans-serif; font-size: 16px; }
+.s-ch-legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--s-muted); }
+.s-ch-legend span { display: inline-flex; align-items: center; white-space: nowrap; }
+.s-ch-legend span::before { content: ''; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: var(--s-blue); }
+.s-ch-legend span + span::before { background: var(--s-honey); }
+.s-ch-grid { display: grid; grid-template-columns: 62px repeat(6, 1fr) 44px; gap: 4px; padding: 6px; border-radius: 12px; background: #EDF0F6; }
+.s-ch-grid > span {
+  min-height: 42px; border-radius: 7px; background: #fff; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; font-size: 11.5px; color: var(--s-muted); line-height: 1.25;
+}
+.s-ch-grid > span.h { background: transparent; min-height: 26px; font-weight: 600; }
+.s-ch-grid > span.n { align-items: flex-start; padding-left: 8px; font-weight: 600; color: var(--s-ink); font-size: 13px; }
+.s-ch-grid > span.t { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--s-ink); font-size: 13px; }
+.s-ch-grid > span.o { background: var(--s-blue-l); box-shadow: inset 3px 0 0 var(--s-blue); color: #2A47B0; font-weight: 600; }
+.s-ch-grid > span.f { background: var(--s-honey-l); box-shadow: inset 3px 0 0 var(--s-honey); color: var(--s-honey-d); font-weight: 600; }
+.s-ch-grid > span.s { box-shadow: inset 0 0 0 2px var(--s-navy); color: var(--s-ink); font-weight: 600; }
+.s-ch-grid > span.c { background: #EAF5EF; color: var(--s-green); font-weight: 600; }
+.s-ch-sent { margin-top: 12px; display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: #EAF5EF; color: var(--s-green); font-size: 13.5px; font-weight: 600; }
+
+.s-ch-lines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; margin-top: 64px; }
+.s-ch-line h3 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin-bottom: 10px; }
+.s-ch-line h3 svg { color: var(--s-blue); flex-shrink: 0; }
+
+/* Écrans d'ordinateur en pleine largeur */
+.s-feat--full { display: block; }
+.s-full-head { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr); gap: 48px; align-items: end; margin-bottom: 24px; }
+.s-full-head h3 { font-size: 32px; margin: 12px 0 0; }
+.s-full-head p { margin: 14px 0 0 !important; max-width: 620px; }
+.s-full-head ul { padding-bottom: 4px; }
+.s-feat--full .s-stage { padding: 22px; }
+
+/* Tablette : avant / après l'un sous l'autre */
+@media (max-width: 1160px) and (min-width: 641px) {
+  .s-ch { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; }
+  .s-ch-arrow { padding: 58px 0 10px; transform: rotate(90deg); }
+  .s-ch-paper { margin-bottom: 18px !important; }
+}
+@media (max-width: 900px) and (min-width: 641px) {
+  /* Tablette : texte puis image (avant : l'image débordait de l'écran vers 768 px) */
+  .s-feat, .s-feat--rev, .s-feat--wide, .s-feat--wide.s-feat--rev { grid-template-columns: 1fr; gap: 32px; }
+  .s-feat--rev .s-feat-txt { order: 0; }
+  .s-feat-txt { max-width: 640px; }
+  .s-ch-lines { grid-template-columns: 1fr; gap: 22px; max-width: 640px; margin-left: auto; margin-right: auto; }
+  .s-full-head { grid-template-columns: 1fr; gap: 18px; }
+}
+
+@media (max-width: 640px) {
+  .s-ch { grid-template-columns: 1fr; }
+  .s-ch-arrow { padding: 58px 0 10px; transform: rotate(90deg); }
+  /* Sur téléphone, 4 jours (mer. → sam.) pour rester lisible */
+  .s-ch-paper th:nth-child(2), .s-ch-paper th:nth-child(3),
+  .s-ch-paper td:nth-child(2), .s-ch-paper td:nth-child(3) { display: none; }
+  .s-ch-paper {
+    padding: 14px 10px 22px 32px; margin-bottom: 26px !important; font-size: 17px;
+    background:
+      linear-gradient(90deg, transparent 24px, rgba(206, 74, 74, 0.45) 24px, rgba(206, 74, 74, 0.45) 25.5px, transparent 25.5px),
+      repeating-linear-gradient(180deg, #FFFEF8 0 29px, #D9E2F1 29px 30px);
+  }
+  .s-ch-paper td, .s-ch-paper th { height: 30px; padding: 0 3px; }
+  .s-ch-paper td { font-size: min(17px, 4.1vw); }
+  .s-ch-paper td:first-child { font-size: min(18px, 4.4vw); }
+  .s-ch-paper th { font-size: min(16px, 4vw); }
+  .s-ch-paper-title { font-size: 22px; }
+  .s-ch-fix { font-size: 14px; }
+  .s-ch-postit { width: 92px; font-size: 16px; right: 2px; top: -22px; padding: 9px 7px; }
+  .s-ch-bubble { left: 10px; bottom: -40px; font-size: 13px; }
+  .s-ch-week { padding: 10px; border-radius: 14px; }
+  .s-ch-week-top { flex-wrap: wrap; gap: 4px 12px; }
+  .s-ch-week-top b { font-size: 14.5px; white-space: nowrap; }
+  .s-ch-legend { gap: 8px; font-size: 11.5px; }
+  .s-ch-grid { grid-template-columns: 52px repeat(4, 1fr) 36px; gap: 3px; padding: 4px; }
+  .s-ch-grid > span:nth-child(8n+2), .s-ch-grid > span:nth-child(8n+3) { display: none; }
+  .s-ch-grid > span { min-height: 38px; font-size: 11px; border-radius: 5px; }
+  .s-ch-grid > span.n { font-size: 11px; padding-left: 4px; }
+  .s-ch-grid > span.t { font-size: 11px; }
+  .s-ch-grid > span.h { font-size: 10px; }
+  .s-ch-lines { grid-template-columns: 1fr; gap: 22px; margin-top: 40px; }
+  .s-full-head { grid-template-columns: 1fr; gap: 18px; }
+  .s-full-head h3 { font-size: 27px; }
+  .s-feat--full .s-stage { padding: 16px; }
+  /* Captures de téléphone plus grandes, donc lisibles */
+  .s-phone { width: min(280px, 74vw); }
 }

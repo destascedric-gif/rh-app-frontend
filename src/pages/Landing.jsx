@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { PRICING } from '../legal/legalInfo';
 import { DEFAULT_TITLE } from '../seo';
 import SiteLayout, { Logo } from './site/SiteLayout';
-import { Icon, euros } from './site/siteUtils';
+import { Icon, Txt, euros, fr } from './site/siteUtils';
 
 // Page d'accueil du site vitrine (refonte du 16 nov. 2026, d'après la
 // maquette « Maquette design/Site vitrine (16 nov 2026)/accueil.html »).
@@ -63,6 +63,84 @@ const FAQ = [
     a: "Vous arrêtez quand vous voulez, sans engagement. Si vous avez besoin de vos données, il suffit de nous écrire.",
   },
 ];
+
+// « Avant / Avec Orgaly » (10 déc. 2026, choisi par Cédric) : le planning
+// papier raturé de la vidéo Instagram, puis la même équipe dans Orgaly.
+// Dessiné (pas une capture) pour rester net et lisible sur téléphone, où
+// seuls les 4 derniers jours sont montrés (voir site.css).
+const PAPER_DAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const PAPER = [
+  ['Sarah', ['10h-19h', '10h-19h', '9h-18h', { crossed: '10h-19h', fix: '9h ?' }, 'repos', '10h-13h']],
+  ['Mehdi', ['9h-18h', '10h-19h', 'repos', '9h-18h', '10h-13h', { crossed: '9h-18h', fix: '10h !' }]],
+  ['Julie', ['9h-18h', '9h-18h', '10h-19h', 'repos', '10h-19h', { circled: '??' }]],
+  ['Thomas', ['10h-19h', 'repos', '9h-18h', 'repos', '10h-19h', 'repos']],
+];
+function PaperCell({ c }) {
+  if (typeof c === 'string') return c;
+  if (c.circled) return <span className="s-ch-circle">{c.circled}</span>;
+  return <><s className="s-ch-crossed">{c.crossed}</s><span className="s-ch-fix">{fr(c.fix)}</span></>;
+}
+// Mêmes horaires que la démo : ouverture (bleu), fermeture (miel), court
+const SLOT = {
+  O: ['o', '09:30', '18:30'], F: ['f', '10:00', '19:00'], S: ['s', '10:00', '13:00'],
+  R: ['', 'Repos'], C: ['c', 'Congé'],
+};
+const ORGALY_WEEK = [
+  ['Sarah', 'FFOFRS', '35 h'],
+  ['Mehdi', 'OFROSF', '35 h'],
+  ['Julie', 'OOFRFC', '32 h'],
+  ['Thomas', 'FRORFR', '24 h'],
+];
+
+function BeforeAfter() {
+  return (
+    <div className="s-ch">
+      <figure className="s-ch-side">
+        <figcaption className="s-ch-label">Avant</figcaption>
+        <div className="s-ch-paper">
+          <div className="s-ch-paper-title">Planning semaine 51</div>
+          <table>
+            <thead><tr><th aria-label="Salarié" />{PAPER_DAYS.map((d) => <th key={d}>{d}</th>)}</tr></thead>
+            <tbody>
+              {PAPER.map(([name, cells]) => (
+                <tr key={name}><td>{name}</td>{cells.map((c, i) => <td key={i}><PaperCell c={c} /></td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="s-ch-postit">Julie absente samedi&nbsp;!!</div>
+        </div>
+        <div className="s-ch-bubble"><small>Mehdi</small>Je peux échanger samedi&nbsp;?</div>
+      </figure>
+      <div className="s-ch-arrow" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 12h15M13 6l6 6-6 6" /></svg>
+      </div>
+      <figure className="s-ch-side">
+        <figcaption className="s-ch-label s-ch-label--orgaly">Avec Orgaly</figcaption>
+        <div className="s-ch-week">
+          <div className="s-ch-week-top">
+            <b>Semaine du 14 décembre</b>
+            <div className="s-ch-legend"><span>Ouverture</span><span>Fermeture</span></div>
+          </div>
+          <div className="s-ch-grid" role="img"
+            aria-label="La même semaine dans Orgaly : les horaires de chacun, sans rature, et le total d'heures de la semaine">
+            <span className="h" />
+            {PAPER_DAYS.map((d) => <span key={d} className="h">{d}</span>)}
+            <span className="h">Total</span>
+            {ORGALY_WEEK.map(([name, days, total]) => [
+              <span key={name} className="n">{name}</span>,
+              ...[...days].map((d, i) => {
+                const [cls, a, b] = SLOT[d];
+                return <span key={`${name}${i}`} className={cls}>{b ? <><span>{a}</span><span>{b}</span></> : a}</span>;
+              }),
+              <span key={`${name}t`} className="t">{total}</span>,
+            ])}
+          </div>
+          <div className="s-ch-sent"><span className="s-check" />Chacun voit ses horaires sur son téléphone</div>
+        </div>
+      </figure>
+    </div>
+  );
+}
 
 // Illustration de l'option IA (dessinée, pas une capture)
 const IA_WEEK = [
@@ -145,21 +223,20 @@ export default function Landing() {
       </div>
 
       {/* ── Ce qui change ──────────────────────────── */}
-      <section className="s-block s-wrap">
+      <section className="s-block s-wrap s-change">
         <div className="s-sec-head">
-          <div className="s-kicker">Ce qui change</div>
           <h2>Fini le planning à refaire chaque semaine</h2>
           <p>Feuille, tableau Excel, groupe WhatsApp… chacun a sa méthode, et chacune prend du temps. Orgaly réunit tout au même endroit.</p>
         </div>
-        <div className="s-ba">
+        <BeforeAfter />
+        <div className="s-ch-lines">
           {CHANGES.map((c) => {
             const I = Icon[c.icon];
             return (
-              <div key={c.title} className="s-ba-card">
-                <div className="s-ba-ico"><I /></div>
-                <h3>{c.title}</h3>
-                <p className="s-ba-before"><span className="s-sr">Avant : </span>{c.before}</p>
-                <p className="s-ba-after"><span className="s-sr">Avec Orgaly : </span>{c.after}</p>
+              <div key={c.title} className="s-ch-line">
+                <h3><I />{c.title}</h3>
+                <p className="s-ba-before"><span className="s-sr">Avant&nbsp;: </span>{c.before}</p>
+                <p className="s-ba-after"><span className="s-sr">Avec Orgaly&nbsp;: </span>{c.after}</p>
               </div>
             );
           })}
@@ -168,22 +245,29 @@ export default function Landing() {
 
       {/* ── Fonctions ──────────────────────────────── */}
       <section className="s-block s-wrap s-feats" id="fonctions">
-        <div className="s-feat s-feat--wide">
-          <div className="s-feat-txt">
-            <span className="s-tag">Planning</span>
-            <h3>Toute la semaine prête en quelques minutes</h3>
-            <p>Glissez vos horaires types sur les cases, ou reprenez une semaine déjà faite. Les jours fériés et les jours de fermeture sont signalés tout seuls.</p>
+        {/* Écrans d'ordinateur en pleine largeur pour rester lisibles ;
+            sur téléphone, la même page vue sur téléphone (10 déc. 2026) */}
+        <div className="s-feat s-feat--full">
+          <div className="s-feat-txt s-full-head">
+            <div>
+              <span className="s-tag">Planning</span>
+              <h3>Toute la semaine prête en quelques minutes</h3>
+              <p>Glissez vos horaires types sur les cases, ou reprenez une semaine déjà faite. Les jours fériés et les jours de fermeture sont signalés tout seuls.</p>
+            </div>
             <ul>
               <li>Horaires types en couleur, à glisser</li>
-              <li>Semaines types et « copier la semaine précédente »</li>
+              <li>Semaines types et «&nbsp;copier la semaine précédente&nbsp;»</li>
               <li>Total d'heures de chacun, en direct</li>
             </ul>
           </div>
-          <div className="s-stage">
+          <div className="s-stage s-hide-phone">
             <div className="s-browser">
               <div className="s-browser-bar"><i /><i /><i /><span>myorgaly.fr</span></div>
-              <img src="/site/planning-semaine.webp" alt="Planning de la semaine dans Orgaly" width="1600" height="924" loading="lazy" />
+              <img src="/site/ordi-planning.webp" alt="Planning de la semaine dans Orgaly" width="2242" height="1130" loading="lazy" />
             </div>
+          </div>
+          <div className="s-stage s-stage--phones s-phone-only">
+            <div className="s-phone"><img src="/site/tel-gerant-planning.webp" alt="Planning de la semaine dans Orgaly, sur téléphone" width="780" height="1520" loading="lazy" /></div>
           </div>
         </div>
 
@@ -193,14 +277,14 @@ export default function Landing() {
             <h3>Chacun retrouve son planning dans sa poche</h3>
             <p>Plus besoin d'envoyer le planning en photo ou par message. Vos salariés voient leurs horaires, leurs pauses et leurs heures de la semaine.</p>
             <ul>
-              <li>Rien à installer : un lien suffit</li>
+              <li>Rien à installer&nbsp;: un lien suffit</li>
               <li>Planning de la semaine et du mois</li>
               <li>Une notification quand une réunion est prévue</li>
             </ul>
           </div>
           <div className="s-stage s-stage--phones">
-            <div className="s-phone"><img src="/site/tel-semaine.webp" alt="Planning de la semaine d'une salariée sur téléphone" loading="lazy" /></div>
-            <div className="s-phone"><img src="/site/tel-espace.webp" alt="Accueil d'une salariée sur téléphone" loading="lazy" /></div>
+            <div className="s-phone"><img src="/site/tel-mois.webp" alt="Planning du mois d'une salariée sur téléphone" width="780" height="1520" loading="lazy" /></div>
+            <div className="s-phone"><img src="/site/tel-espace.webp" alt="Accueil d'une salariée sur téléphone" width="780" height="1520" loading="lazy" /></div>
           </div>
         </div>
 
@@ -216,34 +300,39 @@ export default function Landing() {
             </ul>
           </div>
           <div className="s-stage s-stage--warm s-stage--phones s-stage--left">
-            <div className="s-phone"><img src="/site/tel-conges.webp" alt="Demande de congés sur téléphone" loading="lazy" /></div>
+            <div className="s-phone"><img src="/site/tel-conges.webp" alt="Congés d'une salariée sur téléphone : soldes et demandes" width="780" height="1520" loading="lazy" /></div>
             <div className="s-float" aria-hidden="true">
               <b>Demande de congé</b>
               <div className="s-float-row">
                 <span className="s-av">SB</span>
-                <div><strong>Sarah Benali</strong><br /><span style={{ color: '#8A8072' }}>Congés payés · du 23 au 27 nov.</span></div>
+                <div><strong>Sarah Benali</strong><br /><span style={{ color: 'var(--s-light)' }}>Congés payés · du 23 au 27 nov.</span></div>
               </div>
               <div className="s-float-acts"><span>Accepter</span><span>Refuser</span></div>
             </div>
           </div>
         </div>
 
-        <div className="s-feat s-feat--rev s-feat--wide">
-          <div className="s-feat-txt">
-            <span className="s-tag">Heures</span>
-            <h3>Les heures se calculent toutes seules</h3>
-            <p>Dès que le planning est fait, Orgaly additionne les heures de chacun et repère les heures supplémentaires. Le pointage est disponible en plus, si vous le souhaitez. Chaque mois, le récap des heures et des absences part chez votre expert-comptable en un clic.</p>
+        <div className="s-feat s-feat--full">
+          <div className="s-feat-txt s-full-head">
+            <div>
+              <span className="s-tag">Heures</span>
+              <h3>Les heures se calculent toutes seules</h3>
+              <p>Dès que le planning est fait, Orgaly additionne les heures de chacun et repère les heures supplémentaires. Le pointage est disponible en plus, si vous le souhaitez. Chaque mois, le récap des heures et des absences part chez votre expert-comptable en un clic.</p>
+            </div>
             <ul>
               <li>Heures supplémentaires et complémentaires</li>
               <li>Récapitulatif du mois par salarié</li>
               <li>Récap de paie envoyé à votre comptable (PDF et Excel)</li>
             </ul>
           </div>
-          <div className="s-stage">
+          <div className="s-stage s-hide-phone">
             <div className="s-browser">
               <div className="s-browser-bar"><i /><i /><i /><span>myorgaly.fr</span></div>
-              <img src="/site/heures-planning.webp" alt="Planning de la semaine d'une salariée avec ses heures nettes calculées" width="1600" height="475" loading="lazy" />
+              <img src="/site/ordi-recap.webp" alt="Récap de paie du mois : heures, heures supplémentaires et absences de chaque salarié, prêt à envoyer au comptable" width="2242" height="929" loading="lazy" />
             </div>
+          </div>
+          <div className="s-stage s-stage--phones s-phone-only">
+            <div className="s-phone"><img src="/site/tel-recap.webp" alt="Récap de paie du mois sur téléphone" width="780" height="1520" loading="lazy" /></div>
           </div>
         </div>
 
@@ -251,7 +340,7 @@ export default function Landing() {
           <div className="s-feat-txt">
             <span className="s-tag s-tag--ia">✦ En option</span>
             <h3>Le planning du mois préparé par l'IA</h3>
-            <p>L'IA d'Orgaly s'inspire des habitudes de votre équipe, de vos jours d'ouverture et de vos demandes (« Sarah en repos le 5 »). Orgaly vérifie chaque règle, et rien n'est enregistré avant votre accord.</p>
+            <p>L'IA d'Orgaly s'inspire des habitudes de votre équipe, de vos jours d'ouverture et de vos demandes («&nbsp;Sarah en repos le 5&nbsp;»). Orgaly vérifie chaque règle, et rien n'est enregistré avant votre accord.</p>
             <ul>
               <li>Un mois complet en quelques minutes</li>
               <li>Congés et contrats respectés</li>
@@ -262,7 +351,7 @@ export default function Landing() {
           <div className="s-stage s-stage--navy">
             <div className="s-ia-card" aria-hidden="true">
               <div className="s-ia-title"><span>✦</span>Générer avec l'IA · décembre</div>
-              <div className="s-ia-ask">« Sarah en repos le 5 décembre. Toujours quelqu'un à l'ouverture. »</div>
+              <div className="s-ia-ask">«&nbsp;Sarah en repos le 5 décembre. Toujours quelqu'un à l'ouverture.&nbsp;»</div>
               <div className="s-ia-week">
                 <span className="h" />
                 {['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'].map((d) => <span key={d} className="h">{d}</span>)}
@@ -279,10 +368,10 @@ export default function Landing() {
 
       {/* ── Trois étapes ───────────────────────────── */}
       <section className="s-block s-wrap" style={{ paddingTop: 0 }}>
-        <div className="s-sec-head"><div className="s-kicker">Pour démarrer</div><h2>Prêt en trois étapes</h2></div>
+        <div className="s-sec-head"><h2>Prêt en trois étapes</h2></div>
         <div className="s-steps">
           <div className="s-step"><h3>Créez votre espace</h3><p>Le nom de votre commerce et vos jours d'ouverture.</p><small>2 minutes</small></div>
-          <div className="s-step"><h3>Ajoutez votre équipe</h3><p>Chaque salarié reçoit une invitation par e-mail pour se connecter.</p><small>1 minute par salarié</small></div>
+          <div className="s-step"><h3>Ajoutez votre équipe</h3><p><Txt>Chaque salarié reçoit une invitation par e-mail pour se connecter.</Txt></p><small>1 minute par salarié</small></div>
           <div className="s-step"><h3>Faites votre planning</h3><p>Créez vos horaires habituels et glissez-les sur la semaine.</p><small>Et c'est parti</small></div>
         </div>
       </section>
@@ -291,7 +380,6 @@ export default function Landing() {
       <section className="s-wrap">
         <div className="s-pricing">
           <div>
-            <div className="s-kicker" style={{ color: '#8FA6F5' }}>Tarifs</div>
             <h2>Gratuit pour les petites équipes</h2>
             <p className="s-lead">Tout l'abonnement, sans engagement. Vous ne payez que pour les salariés au-delà des {PRICING.freeEmployees} premiers.</p>
             <Link className="s-btn s-btn--white" to="/tarifs" style={{ marginTop: 26 }}>Voir les tarifs</Link>
@@ -307,13 +395,13 @@ export default function Landing() {
 
       {/* ── Questions ──────────────────────────────── */}
       <section className="s-block s-wrap" id="questions">
-        <div className="s-sec-head"><div className="s-kicker">Questions fréquentes</div><h2>Vous vous demandez peut-être…</h2></div>
+        <div className="s-sec-head"><h2>Vous vous demandez peut-être…</h2></div>
         <div className="s-faq">
           {FAQ.map((f, i) => (
             <details key={f.q} className="s-q" open={i === 0}>
-              <summary>{f.q}</summary>
+              <summary>{fr(f.q)}</summary>
               <p>
-                {f.a}
+                <Txt>{f.a}</Txt>
                 {f.link && <> <Link to={f.link.to} style={{ color: 'var(--s-blue)', fontWeight: 600 }}>{f.link.label}</Link></>}
               </p>
             </details>

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { PRICING } from '../../legal/legalInfo';
 import SiteLayout, { Logo } from './SiteLayout';
-import { Icon, euros, sitePrice } from './siteUtils';
+import { Icon, Txt, euros, fr, sitePrice } from './siteUtils';
 
 // Page Tarifs du site vitrine (16 nov. 2026, maquette « tarifs.html »).
 // Les montants viennent de PRICING (legalInfo.js), mêmes règles que le
@@ -59,7 +59,6 @@ export default function Tarifs() {
   return (
     <SiteLayout title="Tarifs — Orgaly">
       <section className="s-wrap s-t-hero">
-        <div className="s-kicker">Tarifs</div>
         <h1>Des tarifs simples, qui suivent votre équipe</h1>
         <p className="s-hide-phone">Gratuit jusqu'à {PRICING.freeEmployees} salariés, pour toujours. Au-delà, vous ne payez que les salariés en plus, avec un plafond.</p>
         <div className="s-toggle s-hide-phone" role="group" aria-label="Période de paiement">
@@ -89,13 +88,13 @@ export default function Tarifs() {
               </ul>
             )}
             <h2 className="s-hide-phone">Tout l'abonnement, sans engagement</h2>
-            <p className="s-sub s-hide-phone">Planning, congés, heures et récap de paie : tout est inclus.</p>
+            <p className="s-sub s-hide-phone">Planning, congés, heures et récap de paie&nbsp;: tout est inclus.</p>
             <p className="s-price-sum s-phone-only">
               {PRICING.freeEmployees} salariés offerts, puis {euros(PRICING.pricePerEmployeeCents)} HT par salarié · {euros(PRICING.monthlyCapCents)} HT par mois au maximum
             </p>
 
             <div className="s-calc">
-              <label htmlFor="s-count">Combien de salariés ? <small>(sans compter le gérant)</small></label>
+              <label htmlFor="s-count">Combien de salariés&nbsp;? <small>(sans compter le gérant)</small></label>
               <div className="s-calc-row">
                 <input
                   id="s-count" className="s-range" type="range" min="1" max={max} value={count}
@@ -116,14 +115,14 @@ export default function Tarifs() {
                 {p.extra === 0
                   ? `Jusqu'à ${PRICING.freeEmployees} salariés, tout l'abonnement est offert.`
                   : p.capped
-                    ? `Plafond atteint : jamais plus de ${euros(PRICING.monthlyCapCents)} HT par mois et par magasin, quel que soit le nombre de salariés.`
+                    ? `Plafond atteint\u00A0: jamais plus de ${euros(PRICING.monthlyCapCents)} HT par mois et par magasin, quel que soit le nombre de salariés.`
                     : `${PRICING.freeEmployees} salariés offerts + ${p.extra} × ${euros(PRICING.pricePerEmployeeCents)}`}
               </div>
               {p.monthly > 0 && (
                 <div className="s-calc-year">
                   {yearly
                     ? `Soit ${euros(Math.round(p.yearly / 12))} HT par mois en moyenne (${PRICING.annualMonthsPaid} mois payés au lieu de 12)`
-                    : `À l'année : ${euros(p.yearly)} HT (${PRICING.annualMonthsPaid} mois payés au lieu de 12)`}
+                    : `À l'année\u00A0: ${euros(p.yearly)} HT (${PRICING.annualMonthsPaid} mois payés au lieu de 12)`}
                 </div>
               )}
             </div>
@@ -167,7 +166,7 @@ export default function Tarifs() {
               <b>{PRICING.aiOptionPrice}</b><span>HT / mois</span>
             </div>
             <Link className="s-btn s-btn--white" to="/contact?sujet=ia" style={{ marginTop: 24 }}>Demander l'option</Link>
-            <small>S'ajoute à l'abonnement, même gratuit. Sans engagement : vous l'arrêtez quand vous voulez.</small>
+            <small>S'ajoute à l'abonnement, même gratuit. Sans engagement&nbsp;: vous l'arrêtez quand vous voulez.</small>
           </div>
           <ul className="s-hide-phone">
             {IA_POINTS.map((x) => <li key={x}>{x}</li>)}
@@ -176,12 +175,12 @@ export default function Tarifs() {
       </section>
 
       <section className="s-block s-wrap" id="questions">
-        <div className="s-sec-head"><div className="s-kicker">Questions sur les tarifs</div><h2>Bon à savoir</h2></div>
+        <div className="s-sec-head"><h2>Bon à savoir</h2></div>
         <div className="s-faq">
           {FAQ.map((f, i) => (
             <details key={f.q} className="s-q" open={i === 0}>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
+              <summary>{fr(f.q)}</summary>
+              <p><Txt>{f.a}</Txt></p>
             </details>
           ))}
         </div>
@@ -189,9 +188,8 @@ export default function Tarifs() {
 
       <section className="s-wrap" style={{ paddingBottom: 96 }}>
         <div className="s-sec-head">
-          <div className="s-kicker">Exemples</div>
           <h2>Combien vous paierez</h2>
-          <p>Le gérant n'est jamais compté. Prix hors taxes ; TVA non applicable (art. 293 B du CGI).</p>
+          <p>Le gérant n'est jamais compté. Prix hors taxes&nbsp;; TVA non applicable (art. 293 B du CGI).</p>
         </div>
         <table className="s-table">
           <thead><tr><th scope="col">Votre équipe</th><th scope="col">Au mois</th><th scope="col">À l'année</th></tr></thead>

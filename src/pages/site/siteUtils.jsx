@@ -17,6 +17,20 @@ export function euros(cents) {
   return `${txt.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')} €`;
 }
 
+// Typographie française (10 déc. 2026) : espace insécable avant ? ! : ; »
+// et après «, pour qu'un « ? » ne parte jamais seul à la ligne (vu sur
+// téléphone dans les questions fréquentes). Pour les textes écrits en
+// dur dans le JSX, on met directement &nbsp;.
+export const fr = (text) => text.replace(/ ([?!:;»])/g, ' $1').replace(/« /g, '« ');
+
+// Même chose, et « e-mail » ne se coupe jamais en fin de ligne (« e- » / « mail »).
+// Les polices du site n'ont pas de trait d'union insécable : on garde le mot entier.
+export function Txt({ children }) {
+  return fr(children).split(/(e-mail)/).map((part, i) => (
+    part === 'e-mail' ? <span key={i} className="s-nobr">e-mail</span> : part
+  ));
+}
+
 // ── Petites icônes (trait fin, couleur du texte) ──
 const Svg = ({ children, size = 22 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"

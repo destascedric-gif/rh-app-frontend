@@ -61,9 +61,8 @@ export default function Contact() {
     <SiteLayout title="Contact — Orgaly">
       <div className="s-wrap s-c-grid">
         <div>
-          <div className="s-kicker">Contact</div>
-          <h1>Une question ? Écrivez-nous</h1>
-          <p className="s-lead">Une démonstration, l'option IA, un doute sur les tarifs… Laissez votre message ici, nous vous répondons par e-mail.</p>
+          <h1>Une question&nbsp;? Écrivez-nous</h1>
+          <p className="s-lead">Une démonstration, l'option IA, un doute sur les tarifs… Laissez votre message ici, nous vous répondons par <span className="s-nobr">e-mail</span>.</p>
           <div className="s-c-side">
             <div>
               <i><Icon.mail size={20} /></i>
@@ -71,7 +70,7 @@ export default function Contact() {
             </div>
             <div>
               <i><Icon.pin size={20} /></i>
-              <p><b>Une démonstration chez vous ?</b><span>Nous passons volontiers vous montrer Orgaly en boutique, autour de Combs-la-Ville.</span></p>
+              <p><b>Une démonstration chez vous&nbsp;?</b><span>Nous passons volontiers vous montrer Orgaly en boutique, autour de Combs-la-Ville.</span></p>
             </div>
           </div>
         </div>
@@ -81,7 +80,7 @@ export default function Contact() {
             <div className="s-sent" role="status">
               <span className="s-check" />
               <h2>Message envoyé</h2>
-              <p>Merci {form.name.split(' ')[0]} ! Nous vous répondons par e-mail à <b>{form.email}</b>.</p>
+              <p>Merci {form.name.split(' ')[0]}&nbsp;! Nous vous répondons par <span className="s-nobr">e-mail</span> à <b>{form.email}</b>.</p>
               <Link className="s-btn-ghost" to="/" style={{ marginTop: 22 }}>Retour à l'accueil</Link>
             </div>
           ) : (
