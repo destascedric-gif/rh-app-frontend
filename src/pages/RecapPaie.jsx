@@ -151,6 +151,11 @@ export default function RecapPaie() {
         <td>
           <span className="rc-num">{fmtHours(e.hours)}</span>
           {hoursChange && <div className="rc-sub rc-sub--before">avant : {hoursChange.before}</div>}
+          {(e.holidaysWorked ?? []).map((h) => (
+            <div key={h.date} className="rc-sub rc-holiday-worked" title={h.mayDay ? '1er mai travaillé : payé double (article L3133-6 du Code du travail)' : `Jour férié travaillé (${h.name})`}>
+              dont {fmtHours(h.hours)} le {shortDate(h.date)} (férié{h.mayDay ? ', payé double' : ''})
+            </div>
+          ))}
         </td>
         <td>{extraLines([[e.overtime.tier1, rates.tier1], [e.overtime.tier2, rates.tier2]])}</td>
         <td>{extraLines([[e.complementary.low, rates.complementaryLow], [e.complementary.high, rates.complementaryHigh]])}</td>
@@ -281,6 +286,21 @@ export default function RecapPaie() {
 
       {error && <div className="notif-bar notif-bar--danger">{error}</div>}
       {notice && <div className="notif-bar notif-bar--success" role="status">{notice}</div>}
+
+      {/* Jours fériés du mois (16 déc. 2026) : fermé = payé, ni repos ni absence */}
+      {(recap.holidays ?? []).length > 0 && (
+        <p className="rc-holidays">
+          {recap.holidays.map((h, i) => (
+            <span key={h.date}>
+              {i > 0 && ' · '}
+              <b>{h.name} ({shortDate(h.date)})</b> : {h.open
+                ? 'boutique ouverte, heures faites signalées au comptable'
+                : 'boutique fermée, jour payé (ni repos ni absence)'}
+            </span>
+          ))}
+          {' · '}<Link to="/parametres?rubrique=holidays">Modifier</Link>
+        </p>
+      )}
 
       {recap.employees.length === 0 ? (
         <p className="empty-state">Aucun salarié dans ce récap.</p>

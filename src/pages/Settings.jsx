@@ -15,6 +15,7 @@ import {
 } from '../utils/collectiveAgreements';
 import PasswordInput from '../components/PasswordInput';
 import { DEFAULT_OPEN_DAYS, OPEN_DAY_LABELS } from '../utils/openDays';
+import { HOLIDAYS } from '../utils/holidays';
 import { SHIFT_PALETTE, NEUTRAL_SHIFT_COLOR } from '../components/schedule/shiftColor';
 import { DEFAULT_PRIMARY_COLOR, normalizePrimaryColor } from '../utils/brandColor';
 import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal';
@@ -61,6 +62,8 @@ const toForm = (data) => ({
   teamScheduleVisible:         Boolean(data.team_schedule_visible),
   openDays:                    data.open_days || DEFAULT_OPEN_DAYS,
   pentecostMondayWorked:       Boolean(data.pentecost_monday_worked),
+  // Jours fériés où la boutique est ouverte (16 déc. 2026) ; les autres sont fermés
+  openHolidays:                data.open_holidays ?? [],
   idcc:                        data.idcc ?? '',
   collectiveAgreement:         data.collective_agreement ?? '',
   // Choix du menu : '' (non renseignée), un IDCC de la liste, 9999 (aucune) ou 'other'
@@ -79,6 +82,14 @@ const openDaysSummary = (openDays) => {
   const consecutive = idx.every((v, k) => k === 0 || v === idx[k - 1] + 1);
   if (idx.length > 2 && consecutive) return `${OPEN_DAY_LABELS[idx[0]]} → ${OPEN_DAY_LABELS[idx[idx.length - 1]]}`;
   return idx.map((i) => OPEN_DAY_LABELS[i]).join(', ');
+};
+
+// Résumé des jours fériés : « Fériés : tous fermés », « Fériés : 3 ouverts, 8 fermés »
+const holidaysSummary = (openHolidays = []) => {
+  const open = HOLIDAYS.filter((h) => openHolidays.includes(h.key)).length;
+  if (open === 0) return 'Jours fériés : tous fermés';
+  if (open === HOLIDAYS.length) return 'Jours fériés : tous ouverts';
+  return `Jours fériés : ${open} ouvert${open > 1 ? 's' : ''}, ${HOLIDAYS.length - open} fermé${HOLIDAYS.length - open > 1 ? 's' : ''}`;
 };
 
 const icon = {
@@ -172,6 +183,11 @@ const PLANNING_TABS = [
     icon: <svg {...icon}><rect x="3.5" y="4.5" width="17" height="16" rx="2" /><path d="M8 3v3M16 3v3M3.5 9.5h17M8 14h2M14 14h2" /></svg>,
   },
   {
+    id: 'holidays',
+    label: 'Jours fériés',
+    icon: <svg {...icon}><rect x="3.5" y="4.5" width="17" height="16" rx="2" /><path d="M8 3v3M16 3v3M3.5 9.5h17" /><path d="M12 12.2l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" /></svg>,
+  },
+  {
     id: 'manager',
     label: 'Gérant dans le planning',
     icon: <svg {...icon}><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>,
@@ -207,7 +223,7 @@ const PLANNING_TABS = [
     icon: <svg {...icon}><circle cx="9" cy="8" r="3" /><path d="M3.5 19a5.5 5.5 0 0 1 11 0" /><path d="M15.5 12.5l2 2 3.5-4" /></svg>,
   },
 ];
-const PLANNING_FORM_TABS = ['open', 'manager', 'meetings', 'team'];
+const PLANNING_FORM_TABS = ['open', 'holidays', 'manager', 'meetings', 'team'];
 // Anciens liens (?rubrique=weeks…) : ouvrent l'onglet correspondant du Planning
 const PLANNING_TAB_IDS = PLANNING_TABS.map((t) => t.id);
 
@@ -525,6 +541,8 @@ export default function Settings() {
       <>
         Ouvert : {openDaysSummary(saved.openDays)}
         <br />
+        {holidaysSummary(saved.openHolidays)}
+        <br />
         <span className="settings-tile-chips">
           <span>Horaires types :</span>
           {templates.length === 0 ? 'aucun' : templates.map((t) => (
@@ -826,6 +844,51 @@ export default function Settings() {
                           Ceux des autres magasins se règlent dans Paramètres → Magasins.
                         </span>
                       )}
+                    </div>
+                  )}
+                  {planningTab === 'holidays' && (
+                    <div className="settings-open-days settings-holidays">
+                      <strong>Jours fériés</strong>
+                      <span className="hint">
+                        Pour chaque jour férié, la boutique est-elle ouverte ou fermée ? Le réglage vaut
+                        chaque année.
+                      </span>
+                      <ul className="holiday-rows">
+                        {HOLIDAYS.map((h) => {
+                          const solidarity = h.key === 'lundi_pentecote' && form.pentecostMondayWorked;
+                          const isOpen = form.openHolidays.includes(h.key);
+                          const set = (open) => handleChange('openHolidays', open
+                            ? [...form.openHolidays.filter((k) => k !== h.key), h.key]
+                            : form.openHolidays.filter((k) => k !== h.key));
+                          return (
+                            <li key={h.key} className="holiday-row">
+                              <span className="holiday-row-name">
+                                {h.name}
+                                <span className="holiday-row-when">{h.when}</span>
+                              </span>
+                              {solidarity ? (
+                                <span className="holiday-row-note">Journée de solidarité : jour travaillé normal</span>
+                              ) : (
+                                <span className="holiday-choice" role="group" aria-label={h.name}>
+                                  <button type="button" className={!isOpen ? 'on' : ''} aria-pressed={!isOpen} onClick={() => set(false)}>Fermé</button>
+                                  <button type="button" className={isOpen ? 'on' : ''} aria-pressed={isOpen} onClick={() => set(true)}>Ouvert</button>
+                                </span>
+                              )}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <div className="holiday-rules">
+                        <p>
+                          <b>Fermé</b> : personne ne travaille. Ce jour n'est ni un repos ni une absence : il est
+                          payé et ses heures ne se rattrapent pas. Un congé posé ce jour-là ne compte pas.
+                        </p>
+                        <p>
+                          <b>Ouvert</b> : c'est un jour normal. Un salarié en repos ce jour-là est en repos ; un
+                          congé posé ce jour-là compte. Les heures travaillées sont signalées au comptable
+                          (le 1er mai travaillé est payé double).
+                        </p>
+                      </div>
                     </div>
                   )}
                   {planningTab === 'manager' && (

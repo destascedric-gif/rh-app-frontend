@@ -2,7 +2,7 @@ import { shiftColorVar } from './shiftColor';
 import MeetingTag from './MeetingTag';
 import SiteVisit from './SiteVisit';
 import { chipKind, DETAIL_TYPE_LABELS, DETAIL_DAY_NAMES, DETAIL_MONTH_NAMES } from './dayDetailUtils';
-import { holidayName } from '../../utils/holidays';
+import { holidayInfo } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
 import { dayNum } from '../../utils/frDate';
 
@@ -13,20 +13,22 @@ import { dayNum } from '../../utils/frDate';
 export default function DayDetail({
   dateStr, shifts, meetings = [], showNames = false, isMe = () => false,
   isAdmin = false, onShiftClick, onShiftDelete, onAddShift, onMeetingClick, className = '',
-  pentecostWorked = false, openDays,
+  holidayRules = false, openDays,
   // tinted : tuile entière à la couleur de l'horaire type (mois sur
   // ordinateur, 15 nov. 2026) ; le téléphone garde la barre de couleur
   tinted = false,
 }) {
   const date = new Date(`${dateStr}T12:00:00`);
-  const holiday = holidayName(dateStr, pentecostWorked);
+  const hInfo = holidayInfo(dateStr, holidayRules);
+  const holiday = hInfo?.name ?? null;
+  const holidayClosed = Boolean(hInfo && !hInfo.open);
 
   return (
     <section className={`pcal-detail ${className}`} aria-live="polite">
       <div className="pcal-detail-head">
         <h2>
           {DETAIL_DAY_NAMES[date.getDay()]} {dayNum(date.getDate())} {DETAIL_MONTH_NAMES[date.getMonth()]}
-          {holiday && <span className="pcal-detail-holiday"> · Férié ({holiday})</span>}
+          {holiday && <span className="pcal-detail-holiday"> · Férié ({holiday}{holidayClosed ? '' : ', ouvert'})</span>}
         </h2>
         {isAdmin && onAddShift && (
           <button type="button" className="btn-ghost btn-sm" onClick={() => onAddShift(dateStr)}>+ Ajouter</button>
@@ -45,7 +47,7 @@ export default function DayDetail({
       )}
 
       {shifts.length === 0 ? (
-        <p className="pcal-empty">{isClosedDay(date, openDays) ? 'Fermé ce jour-là.' : 'Aucun créneau ce jour-là.'}</p>
+        <p className="pcal-empty">{holidayClosed ? 'Férié : boutique fermée.' : isClosedDay(date, openDays) ? 'Fermé ce jour-là.' : 'Aucun créneau ce jour-là.'}</p>
       ) : (
         <ul className="pcal-list">
           {shifts.map((s) => {

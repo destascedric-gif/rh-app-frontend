@@ -96,7 +96,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel }) {
       {preview !== null && (
         <div className="leave-preview">
           ≈ <strong>{preview} jour(s) ouvré(s)</strong>
-          <span className="text-muted"> (hors jours fériés, calculés côté serveur)</span>
+          <span className="text-muted"> (hors jours fériés où la boutique est fermée, calculés par Orgaly)</span>
         </div>
       )}
 

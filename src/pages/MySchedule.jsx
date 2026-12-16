@@ -16,6 +16,7 @@ import useMediaQuery, { PHONE_QUERY } from '../utils/useMediaQuery';
 import PageHeader from '../components/PageHeader';
 import { weekLabel } from '../utils/weekLabel';
 import { frDecimal } from '../utils/formatNumber';
+import { holidayRulesFrom } from '../utils/holidays';
 
 const getMondayOfWeek = (date = new Date()) => {
   const d   = new Date(date);
@@ -40,7 +41,7 @@ export default function MySchedule() {
   const [meetings,  setMeetings]  = useState([]);
   const [countMeetings, setCountMeetings] = useState(false);
   const [openDays, setOpenDays] = useState(null);
-  const [pentecostWorked, setPentecostWorked] = useState(false);
+  const [holidayRules, setHolidayRules] = useState(false);
   // « Chargement… » tant que la période affichée n'est pas celle reçue
   const [loadedKey, setLoadedKey] = useState(null);
   const [templates, setTemplates] = useState([]);
@@ -56,7 +57,7 @@ export default function MySchedule() {
     getSettings(token).then((s) => {
       setCountMeetings(Boolean(s.meetings_count_as_work));
       setOpenDays(s.open_days);
-      setPentecostWorked(Boolean(s.pentecost_monday_worked));
+      setHolidayRules(holidayRulesFrom(s));
       setTeamVisible(Boolean(s.team_schedule_visible));
     }).catch(() => {});
   }, [token]);
@@ -140,7 +141,7 @@ export default function MySchedule() {
     isPhone && view === 'week' ? (
       <PhoneWeekList openDays={openDays} days={weekDays} shifts={shifts} meetings={meetings} />
     ) : isPhone ? (
-      <PhoneCalendar openDays={openDays} pentecostWorked={pentecostWorked}
+      <PhoneCalendar openDays={openDays} holidayRules={holidayRules}
         key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
         year={monthDate.getFullYear()}
         month={monthDate.getMonth()}
@@ -148,9 +149,9 @@ export default function MySchedule() {
         meetings={meetings}
       />
     ) : view === 'week' ? (
-      <WeekView openDays={openDays} pentecostWorked={pentecostWorked} days={weekDays} shifts={shifts} meetings={meetings} isAdmin={false} />
+      <WeekView openDays={openDays} holidayRules={holidayRules} days={weekDays} shifts={shifts} meetings={meetings} isAdmin={false} />
     ) : (
-      <MonthView openDays={openDays} pentecostWorked={pentecostWorked}
+      <MonthView openDays={openDays} holidayRules={holidayRules}
         key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
         year={monthDate.getFullYear()}
         month={monthDate.getMonth()}
@@ -165,7 +166,7 @@ export default function MySchedule() {
   // serveur (aucun motif d'absence, note, pause ni heure)
   const renderTeam = () => (
     isPhone ? (
-      <PhoneCalendar openDays={openDays} pentecostWorked={pentecostWorked}
+      <PhoneCalendar openDays={openDays} holidayRules={holidayRules}
         key={`team-${monthDate.getFullYear()}-${monthDate.getMonth()}`}
         year={monthDate.getFullYear()}
         month={monthDate.getMonth()}
@@ -175,7 +176,7 @@ export default function MySchedule() {
         currentUserId={user?.id}
       />
     ) : view === 'week' ? (
-      <WeekView openDays={openDays} pentecostWorked={pentecostWorked}
+      <WeekView openDays={openDays} holidayRules={holidayRules}
         days={weekDays}
         shifts={team.shifts}
         meetings={meetings}
@@ -185,7 +186,7 @@ export default function MySchedule() {
         currentUserId={user?.id}
       />
     ) : (
-      <MonthView openDays={openDays} pentecostWorked={pentecostWorked}
+      <MonthView openDays={openDays} holidayRules={holidayRules}
         key={`team-${monthDate.getFullYear()}-${monthDate.getMonth()}`}
         year={monthDate.getFullYear()}
         month={monthDate.getMonth()}

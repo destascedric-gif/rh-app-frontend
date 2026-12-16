@@ -6,7 +6,7 @@ import { sortDayShifts, defaultSelectedDay, DETAIL_DAY_NAMES, DETAIL_MONTH_NAMES
 import { shiftColorVar } from './shiftColor';
 import MeetingTag, { MeetingIcon } from './MeetingTag';
 import { meetingsOn } from './meetingUtils';
-import { holidayName } from '../../utils/holidays';
+import { holidayInfo } from '../../utils/holidays';
 import { isClosedDay, DEFAULT_OPEN_DAYS } from '../../utils/openDays';
 import { dayNum } from '../../utils/frDate';
 import { TrashIcon } from '../NavIcons';
@@ -109,7 +109,7 @@ const chunkWeeks = (cells) => {
 export default function MonthView({
   year, month, shifts, meetings = [], isAdmin, selectedUserIds = [],
   onShiftClick, onShiftDelete, onMeetingClick, onAddShift,
-  team = false, currentUserId = null, openDays, pentecostWorked = false,
+  team = false, currentUserId = null, openDays, holidayRules = false,
   onTemplateDropDay,
 }) {
   // Jour survolé pendant qu'on glisse un horaire type (gérant)
@@ -219,7 +219,9 @@ export default function MonthView({
                   const dayMeetings = getMeetingsForDay(dateStr);
                   const { mini, shown } = cellLayout(rowH, cellW, dayShifts.length, dayMeetings.length, monthMini, miniSize);
                   const hidden = dayShifts.length - shown;
-                  const holiday    = holidayName(dateStr, pentecostWorked);
+                  const hInfo      = holidayInfo(dateStr, holidayRules);
+                  const holiday    = hInfo?.name ?? null;
+                  const holidayClosed = Boolean(hInfo && !hInfo.open);
 
                   return (
                     <td
@@ -230,7 +232,7 @@ export default function MonthView({
                         !cell.currentMonth ? 'other-month' : '',
                         isToday ? 'today' : '',
                         isPast  ? 'past'  : '',
-                        isClosedDay(cell.date, openDays) ? 'weekend' : '',
+                        isClosedDay(cell.date, openDays) || holidayClosed ? 'weekend' : '',
                         holiday ? 'holiday' : '',
                         isSelected ? 'selected' : '',
                         dragOverDate === dateStr ? 'drag-over' : '',
@@ -254,7 +256,7 @@ export default function MonthView({
                       } : {})}
                       onClick={() => setSelected(dateStr)}
                       style={rowH ? { height: rowH } : undefined}
-                      title={holiday ? `Jour férié : ${holiday}` : undefined}
+                      title={holiday ? `Jour férié : ${holiday}, ${holidayClosed ? 'boutique fermée (ni travail ni repos)' : 'boutique ouverte'}` : undefined}
                     >
                       <button
                         type="button"
@@ -265,7 +267,7 @@ export default function MonthView({
                       >
                         {cell.date.getDate()}
                       </button>
-                      {holiday && <span className="month-holiday">Férié</span>}
+                      {holiday && <span className="month-holiday">{holidayClosed ? 'Férié' : 'Férié ouvert'}</span>}
 
                       {mini && (
                         // Place insuffisante : pastilles d'initiales colorées
@@ -390,7 +392,7 @@ export default function MonthView({
         onShiftDelete={onShiftDelete}
         onAddShift={onAddShift}
         onMeetingClick={onMeetingClick}
-        pentecostWorked={pentecostWorked}
+        holidayRules={holidayRules}
       />
     </>
   );

@@ -3,7 +3,7 @@ import ShiftCard from './ShiftCard';
 import MeetingTag from './MeetingTag';
 import SiteVisit, { StoreIcon } from './SiteVisit';
 import { meetingsOn, meetingExtraMinutes } from './meetingUtils';
-import { holidayName } from '../../utils/holidays';
+import { holidayInfo } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
 import { frDecimal } from '../../utils/formatNumber';
 import { toISO } from './weekDays';
@@ -13,30 +13,33 @@ const ROW_H = 64;
 
 
 const DAY_LABELS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const formatDayHeader = (date, openDays, pentecostWorked) => {
+const formatDayHeader = (date, openDays, holidayRules) => {
   const dow      = date.getDay();
   const idx      = dow === 0 ? 6 : dow - 1;
   const day      = DAY_LABELS[idx];
   const num      = date.getDate();
   const isToday  = toISO(date) === toISO(new Date());
   // Jour de fermeture de la boutique (par défaut samedi et dimanche)
-  const isWeekend = isClosedDay(date, openDays);
-  const holiday   = holidayName(toISO(date), pentecostWorked);
-  return { day, num, isToday, isWeekend, holiday };
+  // Jour férié : fermé (grisé comme un jour de fermeture) ou ouvert (jour normal)
+  const info      = holidayInfo(toISO(date), holidayRules);
+  const holiday   = info?.name ?? null;
+  const holidayClosed = Boolean(info && !info.open);
+  const isWeekend = isClosedDay(date, openDays) || holidayClosed;
+  return { day, num, isToday, isWeekend, holiday, holidayClosed };
 };
 
 // En-tête d'un jour : « Férié » sur la même ligne que le nom du jour, pour
 // ne pas agrandir l'en-tête ; le nom de la fête s'affiche au survol. Même
 // principe pour « Fermé » (jour de fermeture de la boutique).
-const DayHeader = ({ date, openDays, pentecostWorked }) => {
-  const { day, num, isToday, isWeekend, holiday } = formatDayHeader(date, openDays, pentecostWorked);
+const DayHeader = ({ date, openDays, holidayRules }) => {
+  const { day, num, isToday, isWeekend, holiday, holidayClosed } = formatDayHeader(date, openDays, holidayRules);
   return (
     <th
       className={`week-th-day${isToday ? ' today' : ''}${isWeekend ? ' weekend' : ''}${holiday ? ' holiday' : ''}`}
-      title={holiday ? `Jour férié : ${holiday}` : undefined}
+      title={holiday ? `Jour férié : ${holiday}, ${holidayClosed ? 'boutique fermée (ni travail ni repos)' : 'boutique ouverte'}` : undefined}
     >
       <span className="week-day-name">{day}{holiday
-        ? <span className="week-day-holiday"> · Férié</span>
+        ? <span className="week-day-holiday"> · Férié{holidayClosed ? '' : ' ouvert'}</span>
         : isWeekend && <span className="week-day-closed"> · Fermé</span>}</span>
       <span className="week-day-num">{num}</span>
     </th>
@@ -87,7 +90,7 @@ const DragHandleIcon = () => (
 // shiftOnClosedDay(shift, date) : créneau posé un jour où son magasin est
 // fermé (onglet « Tous » avec plusieurs magasins) ; par défaut, jours
 // d'ouverture de l'entreprise.
-export default function WeekView({ days, shifts, meetings = [], countMeetings = false, employees, isAdmin, onShiftClick, onShiftDelete, onTemplateDrop, onMeetingClick, showTotals = true, currentUserId = null, onReorder, openDays, pentecostWorked = false, phone = false, shiftOnClosedDay = null }) {
+export default function WeekView({ days, shifts, meetings = [], countMeetings = false, employees, isAdmin, onShiftClick, onShiftDelete, onTemplateDrop, onMeetingClick, showTotals = true, currentUserId = null, onReorder, openDays, holidayRules = false, phone = false, shiftOnClosedDay = null }) {
   const [dragOverCell, setDragOverCell] = useState(null);
 
   // Semaine resserrée (11 nov. 2026, question de Cédric : « avec 7, 8, 9
@@ -167,7 +170,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
           <thead>
             <tr>
               <th className="week-th-emp" />
-              {days.map((d, i) => <DayHeader key={i} date={d} openDays={openDays} pentecostWorked={pentecostWorked} />)}
+              {days.map((d, i) => <DayHeader key={i} date={d} openDays={openDays} holidayRules={holidayRules} />)}
               {totalCol && <th className="week-th-total">Total</th>}
             </tr>
           </thead>
@@ -230,7 +233,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                     const dateStr    = toISO(d);
                     const shift      = getShiftForUserAndDay(emp.id, dateStr);
                     const isPast     = d < new Date(new Date().setHours(0, 0, 0, 0));
-                    const { isWeekend, holiday } = formatDayHeader(d, openDays, pentecostWorked);
+                    const { isWeekend, holiday, holidayClosed } = formatDayHeader(d, openDays, holidayRules);
                     const { continuesPrev, continuesNext } = getRunEdges(emp.id, i);
                     const cellKey    = `${emp.id}-${dateStr}`;
                     const isDragOver = dragOverCell === cellKey;
@@ -270,11 +273,18 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                             onDelete={onShiftDelete}
                           />
                         ) : cellMeetings.length === 0 && (
-                          <div className="cell-empty">{isWeekend ? 'Fermé' : '—'}</div>
+                          <div className="cell-empty">{holidayClosed ? 'Férié' : isWeekend ? 'Fermé' : '—'}</div>
                         )}
                         {isAdmin && shift && !shift.away && (shift.type || 'travail') === 'travail'
-                          && (shiftOnClosedDay ? shiftOnClosedDay(shift, d) : isWeekend) && (
-                          <span className="week-closed-warn" title="Créneau placé un jour de fermeture">Jour fermé</span>
+                          && (holidayClosed || (shiftOnClosedDay ? shiftOnClosedDay(shift, d) : isWeekend)) && (
+                          <span className="week-closed-warn" title={holidayClosed ? 'Créneau placé un jour férié où la boutique est fermée' : 'Créneau placé un jour de fermeture'}>
+                            {holidayClosed ? 'Férié fermé' : 'Jour fermé'}
+                          </span>
+                        )}
+                        {isAdmin && shift?.type === 'repos' && holidayClosed && (
+                          <span className="week-closed-warn" title="Un jour férié où la boutique est fermée n'est pas un jour de repos du salarié : laissez la case vide">
+                            Férié, pas un repos
+                          </span>
                         )}
                         {cellMeetings.map((m) => (
                           <MeetingTag key={m.id} meeting={m} onClick={isAdmin ? onMeetingClick : undefined} />
@@ -310,7 +320,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
         </colgroup>
         <thead>
           <tr>
-            {days.map((d, i) => <DayHeader key={i} date={d} openDays={openDays} pentecostWorked={pentecostWorked} />)}
+            {days.map((d, i) => <DayHeader key={i} date={d} openDays={openDays} holidayRules={holidayRules} />)}
           </tr>
         </thead>
         <tbody>
@@ -318,7 +328,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
             {days.map((d, i) => {
               const dateStr = toISO(d);
               const shift   = getShiftForDay(dateStr);
-              const { isWeekend, holiday } = formatDayHeader(d, openDays, pentecostWorked);
+              const { isWeekend, holiday, holidayClosed } = formatDayHeader(d, openDays, holidayRules);
               const dayMeetings = meetingsOn(meetings, dateStr);
 
               const type = shift?.type || 'travail';
@@ -332,7 +342,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                 <td key={i} className={`week-td-cell${shift ? ' has-shift' : ''}${isWeekend ? ' weekend' : ''}${holiday ? ' holiday' : ''}`}>
                   {shift
                     ? <ShiftCard shift={shift} isAdmin={false} compact={true} continuesPrev={continuesPrev} continuesNext={continuesNext} />
-                    : dayMeetings.length === 0 && <div className="cell-empty">{isWeekend ? 'Fermé' : '—'}</div>
+                    : dayMeetings.length === 0 && <div className="cell-empty">{holidayClosed ? 'Férié' : isWeekend ? 'Fermé' : '—'}</div>
                   }
                   {shift?.visit && <SiteVisit site={shift.visit} compact />}
                   {dayMeetings.map((m) => <MeetingTag key={m.id} meeting={m} />)}

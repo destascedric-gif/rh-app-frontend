@@ -6,7 +6,7 @@ import { meetingsOn } from './meetingUtils';
 import DayDetail from './DayDetail';
 import { ChipSiteDot } from './SiteVisit';
 import { chipKind, sortDayShifts, defaultSelectedDay } from './dayDetailUtils';
-import { holidayName } from '../../utils/holidays';
+import { holidayInfo } from '../../utils/holidays';
 import { isClosedDay } from '../../utils/openDays';
 import { dayNum } from '../../utils/frDate';
 
@@ -51,7 +51,7 @@ const getMonthWeeks = (year, month) => {
 export default function PhoneCalendar({
   year, month, shifts, meetings = [], isAdmin = false, selectedUserIds = [],
   onShiftClick, onShiftDelete, onAddShift, onMeetingClick,
-  team = false, currentUserId = null, openDays, pentecostWorked = false,
+  team = false, currentUserId = null, openDays, holidayRules = false,
   onTemplateDropDay,
 }) {
   // team : planning de l'équipe vu par un employé, en lecture seule —
@@ -93,9 +93,10 @@ export default function PhoneCalendar({
           const dateStr = toISO(day);
           const dayShifts = shiftsOn(dateStr).filter((s) => !team || chipKind(s) === 'work');
           const hasMeeting = meetingsOnDay(dateStr).length > 0;
-          const holiday = holidayName(dateStr, pentecostWorked);
+          const hInfo = holidayInfo(dateStr, holidayRules);
+          const holiday = hInfo?.name ?? null;
           const label = `${DAY_NAMES[day.getDay()]} ${dayNum(day.getDate())} ${MONTH_NAMES[day.getMonth()]}`
-            + (holiday ? `, férié (${holiday})` : '')
+            + (holiday ? `, férié (${holiday}, ${hInfo.open ? 'ouvert' : 'fermé'})` : '')
             + (dayShifts.length ? `, ${dayShifts.length} créneau${dayShifts.length > 1 ? 'x' : ''}` : '')
             + (hasMeeting ? ', réunion' : '');
           return (
@@ -159,7 +160,7 @@ export default function PhoneCalendar({
         onShiftDelete={onShiftDelete}
         onAddShift={onAddShift}
         onMeetingClick={onMeetingClick}
-        pentecostWorked={pentecostWorked}
+        holidayRules={holidayRules}
       />
     </div>
   );

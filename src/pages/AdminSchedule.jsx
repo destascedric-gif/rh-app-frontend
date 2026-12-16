@@ -32,6 +32,7 @@ import { useCompanySites } from '../hooks/useCompanySites';
 import SiteTabs from '../components/SiteTabs';
 import Select from '../components/Select';
 import { isClosedDay } from '../utils/openDays';
+import { holidayRulesFrom } from '../utils/holidays';
 
 const getMondayOfWeek = (date = new Date()) => {
   const d   = new Date(date);
@@ -81,8 +82,9 @@ export default function AdminSchedule() {
   const [countMeetings, setCountMeetings] = useState(false);
   // Jours d'ouverture de la boutique (jours fermés grisés)
   const [openDays, setOpenDays] = useState(null);
-  // Lundi de Pentecôte travaillé (journée de solidarité) : pas affiché férié
-  const [pentecostWorked, setPentecostWorked] = useState(false);
+  // Jours fériés : lundi de Pentecôte travaillé (journée de solidarité),
+  // fériés où la boutique est ouverte (les autres sont fermés)
+  const [holidayRules, setHolidayRules] = useState(false);
   // Semaines types (11 nov. 2026) : liste, fenêtre ouverte
   // ({ kind: 'apply', source: 'previous' | id } ou { kind: 'save' }), message
   const navigate = useNavigate();
@@ -136,7 +138,7 @@ export default function AdminSchedule() {
     getSettings(token).then((s) => {
       setCountMeetings(Boolean(s.meetings_count_as_work));
       setOpenDays(s.open_days);
-      setPentecostWorked(Boolean(s.pentecost_monday_worked));
+      setHolidayRules(holidayRulesFrom(s));
       setAiEnabled(Boolean(s.ai_planning_enabled));
     }).catch(console.error);
     getShiftTemplates(token).then(setTemplates).catch(console.error);
@@ -520,7 +522,7 @@ export default function AdminSchedule() {
       {loading ? (
         <p className="tab-loading">Chargement…</p>
       ) : view === 'month' && isPhone ? (
-        <PhoneCalendar openDays={viewOpenDays} pentecostWorked={pentecostWorked}
+        <PhoneCalendar openDays={viewOpenDays} holidayRules={holidayRules}
           key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
           year={monthDate.getFullYear()}
           month={monthDate.getMonth()}
@@ -536,7 +538,7 @@ export default function AdminSchedule() {
         />
       ) : view === 'week' ? (
         <>
-        <WeekView openDays={viewOpenDays} pentecostWorked={pentecostWorked}
+        <WeekView openDays={viewOpenDays} holidayRules={holidayRules}
           days={weekDays}
           shifts={viewShifts}
           meetings={meetings}
@@ -569,7 +571,7 @@ export default function AdminSchedule() {
         )}
         </>
       ) : (
-        <MonthView openDays={viewOpenDays} pentecostWorked={pentecostWorked}
+        <MonthView openDays={viewOpenDays} holidayRules={holidayRules}
           key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
           year={monthDate.getFullYear()}
           month={monthDate.getMonth()}
@@ -617,7 +619,7 @@ export default function AdminSchedule() {
           filteredIds={filteredIds}
           openDays={viewOpenDays}
           site={currentSite}
-          pentecostWorked={pentecostWorked}
+          holidayRules={holidayRules}
           onClose={() => setPdfOpen(false)}
         />
       )}
