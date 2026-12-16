@@ -3299,6 +3299,8 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
    transparente, cliquable et supprimable, encadrée au survol. */
 .week-table { --cell-pad-x: 4px; --cell-gap: 3px; --leave-h: 38px; }
 .week-grid--dense .week-table { --leave-h: 36px; }
+.week-grid--sites .week-table { --leave-h: 52px; }
+.week-grid--sites.week-grid--dense .week-table { --leave-h: 50px; }
 .week-grid--phone .week-table { --cell-pad-x: 2px; --cell-gap: 2px; --leave-h: 38px; }
 .week-shift-badge.shift-leave,
 .week-grid--phone .week-shift-badge.shift-leave {

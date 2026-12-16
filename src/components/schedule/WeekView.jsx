@@ -173,8 +173,10 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
   if (employees) {
     // Sur téléphone, le total passe sous le prénom (pas de colonne)
     const totalCol = showTotals && !phone;
+    // --sites : onglet « Tous », créneaux sur 3 lignes (nom du magasin) ;
+    // le bandeau de congé prend la même hauteur
     return (
-      <div ref={gridRef} className={`week-grid${phone ? ' week-grid--phone' : ''}${dense && !phone ? ' week-grid--dense' : ''}`}>
+      <div ref={gridRef} className={`week-grid${phone ? ' week-grid--phone' : ''}${dense && !phone ? ' week-grid--dense' : ''}${!phone && shifts.some((s) => s.siteMark) ? ' week-grid--sites' : ''}`}>
         <table className="week-table">
           <colgroup>
             <col className="col-emp" />
