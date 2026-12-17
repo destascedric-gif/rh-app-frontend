@@ -10,6 +10,9 @@ import { toISO } from './weekDays';
 
 // Hauteur d'une ligne d'employé sur ordinateur (px), pour savoir si la semaine tient
 const ROW_H = 64;
+// Types affichés en bandeau quand ils durent plusieurs jours (« absent » :
+// congé ou absence d'un collègue, vu par un salarié, sans le motif)
+const LEAVE_RUN_TYPES = ['conge', 'absence', 'absent'];
 
 
 const DAY_LABELS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -141,26 +144,42 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
       return sum + (shift?.away ? (shift.net_hours ?? 0) : 0);
     }, 0);
 
-  // Un congé/repos/absence qui se poursuit la veille/le lendemain (même
-  // employé, même type) est affiché relié plutôt que comme des cases
-  // séparées répétées (façon Google Agenda).
-  const getRunEdges = (userId, dayIndex) => {
-    const shift = getShiftForUserAndDay(userId, toISO(days[dayIndex]));
-    const type  = shift?.type || 'travail';
-    if (!shift || type === 'travail') return { continuesPrev: false, continuesNext: false };
-
-    const sameType = (other) => other && (other.type || 'travail') === type;
-    const prev = dayIndex > 0 ? getShiftForUserAndDay(userId, toISO(days[dayIndex - 1])) : null;
-    const next = dayIndex < days.length - 1 ? getShiftForUserAndDay(userId, toISO(days[dayIndex + 1])) : null;
-    return { continuesPrev: sameType(prev), continuesNext: sameType(next) };
+  // Congé / absence sur plusieurs jours : un seul bandeau d'un seul tenant
+  // (16 déc. 2026, demande de Cédric : avant, une case « Congé » puis de
+  // petites lignes rayées). Jours reliés : même type, même motif, et du même
+  // côté d'aujourd'hui quand les jours passés sont atténués (splitPast,
+  // planning du gérant). Un jour avec une réunion (ou une visite dans un
+  // autre magasin) garde son propre morceau : la réunion s'écrit dessous.
+  // Le repos reste écrit chaque jour.
+  // runSpan : nombre de jours du bandeau qui commence ici.
+  const leaveRun = (shiftAt, i, { splitPast = false, alone = () => false } = {}) => {
+    const today = new Date(new Date().setHours(0, 0, 0, 0));
+    const keyAt = (j) => {
+      const s = j >= 0 && j < days.length ? shiftAt(j) : null;
+      if (!s || s.away || !LEAVE_RUN_TYPES.includes(s.type)) return null;
+      if (alone(j)) return `seul|${j}`;
+      return `${s.type}|${s.note ?? ''}|${splitPast && days[j] < today ? 'passé' : ''}`;
+    };
+    const key = keyAt(i);
+    if (!key) return { continuesPrev: false, continuesNext: false, runSpan: 1 };
+    let runSpan = 1;
+    while (keyAt(i + runSpan) === key) runSpan += 1;
+    return { continuesPrev: keyAt(i - 1) === key, continuesNext: runSpan > 1, runSpan };
   };
+  const getRunEdges = (userId, dayIndex) =>
+    leaveRun((j) => getShiftForUserAndDay(userId, toISO(days[j])), dayIndex, {
+      splitPast: true,
+      alone: (j) => meetingsOn(meetings, toISO(days[j]), userId).length > 0,
+    });
 
   // ── Vue admin ──
   if (employees) {
     // Sur téléphone, le total passe sous le prénom (pas de colonne)
     const totalCol = showTotals && !phone;
+    // --sites : onglet « Tous », créneaux sur 3 lignes (nom du magasin) ;
+    // le bandeau de congé prend la même hauteur
     return (
-      <div ref={gridRef} className={`week-grid${phone ? ' week-grid--phone' : ''}${dense && !phone ? ' week-grid--dense' : ''}`}>
+      <div ref={gridRef} className={`week-grid${phone ? ' week-grid--phone' : ''}${dense && !phone ? ' week-grid--dense' : ''}${!phone && shifts.some((s) => s.siteMark) ? ' week-grid--sites' : ''}`}>
         <table className="week-table">
           <colgroup>
             <col className="col-emp" />
@@ -234,7 +253,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                     const shift      = getShiftForUserAndDay(emp.id, dateStr);
                     const isPast     = d < new Date(new Date().setHours(0, 0, 0, 0));
                     const { isWeekend, holiday, holidayClosed } = formatDayHeader(d, openDays, holidayRules);
-                    const { continuesPrev, continuesNext } = getRunEdges(emp.id, i);
+                    const { continuesPrev, continuesNext, runSpan } = getRunEdges(emp.id, i);
                     const cellKey    = `${emp.id}-${dateStr}`;
                     const isDragOver = dragOverCell === cellKey;
                     const cellMeetings = meetingsOn(meetings, dateStr, emp.id);
@@ -269,6 +288,7 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
                             tiny={phone}
                             continuesPrev={continuesPrev}
                             continuesNext={continuesNext}
+                            runSpan={runSpan}
                             onClick={() => isAdmin && onShiftClick?.(shift)}
                             onDelete={onShiftDelete}
                           />
@@ -331,17 +351,14 @@ export default function WeekView({ days, shifts, meetings = [], countMeetings = 
               const { isWeekend, holiday, holidayClosed } = formatDayHeader(d, openDays, holidayRules);
               const dayMeetings = meetingsOn(meetings, dateStr);
 
-              const type = shift?.type || 'travail';
-              const sameType = (other) => other && (other.type || 'travail') === type;
-              const prevShift = i > 0 ? getShiftForDay(toISO(days[i - 1])) : null;
-              const nextShift = i < days.length - 1 ? getShiftForDay(toISO(days[i + 1])) : null;
-              const continuesPrev = shift && type !== 'travail' && sameType(prevShift);
-              const continuesNext = shift && type !== 'travail' && sameType(nextShift);
+              const { continuesPrev, continuesNext, runSpan } = leaveRun((j) => getShiftForDay(toISO(days[j])), i, {
+                alone: (j) => meetingsOn(meetings, toISO(days[j])).length > 0 || Boolean(getShiftForDay(toISO(days[j]))?.visit),
+              });
 
               return (
                 <td key={i} className={`week-td-cell${shift ? ' has-shift' : ''}${isWeekend ? ' weekend' : ''}${holiday ? ' holiday' : ''}`}>
                   {shift
-                    ? <ShiftCard shift={shift} isAdmin={false} compact={true} continuesPrev={continuesPrev} continuesNext={continuesNext} />
+                    ? <ShiftCard shift={shift} isAdmin={false} compact={true} continuesPrev={continuesPrev} continuesNext={continuesNext} runSpan={runSpan} />
                     : dayMeetings.length === 0 && <div className="cell-empty">{holidayClosed ? 'Férié' : isWeekend ? 'Fermé' : '—'}</div>
                   }
                   {shift?.visit && <SiteVisit site={shift.visit} compact />}

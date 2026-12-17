@@ -6,13 +6,18 @@ const formatTime = (t) => t?.slice(0, 5) ?? '';
 const TYPE_LABELS = { travail: 'Travail', conge: 'Congé', repos: 'Repos', absence: 'Absence', absent: 'Absent' };
 // Libellés courts pour les cases étroites de la semaine sur téléphone
 const SHORT_LABELS = { ...TYPE_LABELS, absence: 'Abs.', absent: 'Abs.' };
+// Un congé validé porte son motif dans la note (« Congés payés », « RTT »…,
+// liste de LeaveRequestForm) : c'est lui qu'on écrit sur le bandeau. Une note
+// libre tapée par le gérant reste dans la bulle d'aide.
+const LEAVE_MOTIFS = ['Congés payés', 'RTT', 'Congé maladie', 'Congé sans solde', 'Congé maternité / paternité'];
+const LEAVE_TYPES = ['conge', 'absence', 'absent'];
 
 // tiny : semaine du gérant sur téléphone (cases étroites) — horaires sans
 // la pause, libellés courts, pas de bouton × (on supprime depuis la fiche
 // du créneau, qui s'ouvre au toucher).
 export default function ShiftCard({
   shift, isAdmin, onClick, onDelete, compact = false, tiny = false,
-  continuesPrev = false, continuesNext = false,
+  continuesPrev = false, continuesNext = false, runSpan = 1,
 }) {
   const start = formatTime(shift.start_time);
   const end   = formatTime(shift.end_time);
@@ -34,6 +39,37 @@ export default function ShiftCard({
 
   const runClass = isRest ? '' : `${continuesPrev ? ' continues-prev' : ''}${continuesNext ? ' continues-next' : ''}`;
   const nonWorkClass = isRest ? ' shift-rest' : (!isWorkShift ? ' shift-non-work' : '');
+
+  // Congé / absence (semaine) : bandeau d'un seul tenant posé sur le premier
+  // jour, qui s'étend sur runSpan jours (voir .shift-leave dans global.css).
+  // Les jours suivants ne dessinent rien : leur case reste cliquable (et
+  // supprimable) jour par jour, par-dessus le bandeau.
+  if (compact && LEAVE_TYPES.includes(type)) {
+    const motif = LEAVE_MOTIFS.includes(shift.note) ? shift.note : null;
+    const label = tiny && runSpan < 2 ? SHORT_LABELS[type] : (motif ?? TYPE_LABELS[type]);
+    const freeNote = !motif && shift.note?.trim() ? shift.note.trim() : null;
+    return (
+      <div
+        className={`week-shift-badge shift-leave${continuesPrev ? ' shift-leave--cont' : ''}`}
+        onClick={onClick}
+        data-tooltip={freeNote ? `${motif ?? TYPE_LABELS[type]} · ${freeNote}` : (motif ?? TYPE_LABELS[type])}
+      >
+        {!continuesPrev && (
+          <span className="shift-leave-bar" style={{ '--run-span': runSpan }}>
+            <span className="shift-leave-label">{label}</span>
+          </span>
+        )}
+        {isAdmin && !tiny && (
+          <button
+            className="shift-delete-btn-inline shift-trash"
+            onClick={(e) => { e.stopPropagation(); onDelete?.(shift); }}
+            data-tooltip="Supprimer ce jour"
+            aria-label="Supprimer ce jour"
+          ><TrashIcon /></button>
+        )}
+      </div>
+    );
+  }
 
   if (compact) {
     const timeTypeClass = isWorkShift ? ' shift-colored' : '';

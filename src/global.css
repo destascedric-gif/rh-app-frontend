@@ -3322,6 +3322,49 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .week-grid--phone .meeting-tag-title,
 .week-grid--phone .meeting-tag-time { display: none; }
 
+/* ── Congé / absence en bandeau (semaine, 16 déc. 2026) ──
+   Demande de Cédric : un congé de plusieurs jours s'affichait en une case
+   « Congé » suivie de petites lignes rayées. Désormais un seul bandeau, à
+   la hauteur d'un créneau sur deux lignes, posé sur le premier jour
+   (ShiftCard, .shift-leave-bar) et étiré sur --run-span jours, par-dessus
+   les espaces entre les cases (--cell-pad-x : marge intérieure d'une case,
+   --cell-gap : espace entre deux cases ; à garder en phase avec
+   .week-td-cell et border-spacing). Chaque jour garde sa propre case
+   transparente, cliquable et supprimable, encadrée au survol. */
+.week-table { --cell-pad-x: 4px; --cell-gap: 3px; --leave-h: 38px; }
+.week-grid--dense .week-table { --leave-h: 36px; }
+.week-grid--sites .week-table { --leave-h: 52px; }
+.week-grid--sites.week-grid--dense .week-table { --leave-h: 50px; }
+.week-grid--phone .week-table { --cell-pad-x: 2px; --cell-gap: 2px; --leave-h: 38px; }
+.week-shift-badge.shift-leave,
+.week-grid--phone .week-shift-badge.shift-leave {
+  min-height: var(--leave-h);
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+.week-shift-badge.shift-leave:hover { filter: none; outline: 1.5px solid rgba(60, 54, 46, 0.35); outline-offset: -1.5px; }
+.shift-leave-bar {
+  position: absolute; top: 0; bottom: 0; left: 0; z-index: 0;
+  width: calc(var(--run-span, 1) * (100% + 2 * var(--cell-pad-x) + var(--cell-gap)) - var(--cell-gap) - 2 * var(--cell-pad-x));
+  display: flex; align-items: center; min-width: 0;
+  padding: 0 10px;
+  border-radius: 7px;
+  background: var(--leave-hatch);
+  box-shadow: inset 3px 0 0 var(--border-dark);
+  pointer-events: none;
+  overflow: hidden;
+}
+.shift-leave-label {
+  font-size: 12px; font-weight: 600; font-style: italic; color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.week-grid--phone .shift-leave-bar { padding: 0 4px; border-radius: 4px; box-shadow: inset 2px 0 0 var(--border-dark); }
+.week-grid--phone .shift-leave-label { font-size: 9px; }
+
 /* ── Haut du planning du gérant sur téléphone (proposition « B », 11 nov.
    2026) : entonnoir et « + » dans la barre du haut, une seule ligne
    ‹ période › + Semaine/Mois, horaires types en petites étiquettes. ── */
