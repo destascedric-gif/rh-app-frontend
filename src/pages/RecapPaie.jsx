@@ -293,9 +293,11 @@ export default function RecapPaie() {
           {recap.holidays.map((h, i) => (
             <span key={h.date}>
               {i > 0 && ' · '}
-              <b>{h.name} ({shortDate(h.date)})</b> : {h.open
-                ? 'boutique ouverte, heures faites signalées au comptable'
-                : 'boutique fermée, jour payé (ni repos ni absence)'}
+              <b>{h.name} ({shortDate(h.date)})</b> : {h.open === null && h.sites
+                ? `fermé à ${h.sites.filter((x) => !x.open).map((x) => x.name).join(', ')}, ouvert à ${h.sites.filter((x) => x.open).map((x) => x.name).join(', ')}`
+                : h.open
+                  ? 'boutique ouverte, heures faites signalées au comptable'
+                  : 'boutique fermée, jour payé (ni repos ni absence)'}
             </span>
           ))}
           {' · '}<Link to="/parametres?rubrique=holidays">Modifier</Link>

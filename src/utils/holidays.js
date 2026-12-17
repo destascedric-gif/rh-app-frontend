@@ -59,29 +59,60 @@ export const HOLIDAYS = [
 ];
 const NAME_OF = new Map(HOLIDAYS.map((h) => [h.key, h.name]));
 
-// Règles de l'entreprise : { pentecostWorked, openHolidays } (réglages).
-// pentecostWorked : le lundi de Pentecôte est la journée de solidarité,
-// jour travaillé normal (Paramètres → Politique légale). openHolidays :
-// clés des fériés où la boutique est ouverte ; les autres sont fermés.
-// Un simple booléen (ancien appel) vaut pentecostWorked.
-const normalize = (rules) => (typeof rules === 'object' && rules !== null
-  ? { pentecostWorked: Boolean(rules.pentecostWorked), openHolidays: rules.openHolidays ?? [] }
-  : { pentecostWorked: Boolean(rules), openHolidays: [] });
+// Date "AAAA-MM-JJ" de chaque férié d'une année : Map clé → date
+export const holidayDatesOf = (year) => new Map([...holidaysOf(year)].map(([date, key]) => [key, date]));
 
-// Réglages lus depuis GET /api/settings
-export const holidayRulesFrom = (settings) => ({
+// Réglage par magasin et par année (17 déc. 2026). rows : lignes de
+// GET /api/settings (holiday_settings) { siteId (null = principal), year,
+// openHolidays }. Même règle de lecture que le serveur (holidays.service.js) :
+//   - une année sans ligne reprend la dernière année réglée avant elle ;
+//   - avant la première année réglée : la première année réglée ;
+//   - un autre magasin sans ligne pour cette année ni avant : le magasin
+//     principal ; le magasin principal sans aucune ligne : tous fermés.
+// Renvoie { keys, from } : from = la ligne d'où vient le réglage (null =
+// défaut, tous fermés).
+export const resolveOpenHolidays = (rows = [], siteId, year, mainSiteId = null) => {
+  const site = siteId && siteId !== mainSiteId ? siteId : null;
+  const own = rows.filter((r) => (r.siteId && r.siteId !== mainSiteId ? r.siteId : null) === site)
+    .sort((a, b) => a.year - b.year);
+  const before = own.filter((r) => r.year <= year);
+  if (before.length) return { keys: before[before.length - 1].openHolidays, from: before[before.length - 1] };
+  if (site !== null) return resolveOpenHolidays(rows, null, year, mainSiteId);
+  return own.length ? { keys: own[0].openHolidays, from: own[0] } : { keys: [], from: null };
+};
+
+// Règles du planning : { pentecostWorked, rows, mainSiteId, siteId }.
+// pentecostWorked : le lundi de Pentecôte est la journée de solidarité,
+// jour travaillé normal (Paramètres → Politique légale). siteId : magasin
+// affiché (null = principal). Un simple booléen (ancien appel) vaut
+// pentecostWorked, sans aucun férié ouvert.
+const normalize = (rules) => (typeof rules === 'object' && rules !== null
+  ? { pentecostWorked: Boolean(rules.pentecostWorked), rows: rules.rows ?? [], mainSiteId: rules.mainSiteId ?? null, siteId: rules.siteId ?? null }
+  : { pentecostWorked: Boolean(rules), rows: [], mainSiteId: null, siteId: null });
+
+// Règles lues depuis GET /api/settings ; siteId : magasin affiché
+export const holidayRulesFrom = (settings, siteId = null) => ({
   pentecostWorked: Boolean(settings?.pentecost_monday_worked),
-  openHolidays: settings?.open_holidays ?? [],
+  rows: settings?.holiday_settings ?? [],
+  mainSiteId: settings?.main_site_id ?? null,
+  siteId,
 });
+
+// Les mêmes règles pour un autre magasin
+export const holidayRulesForSite = (rules, siteId) => (typeof rules === 'object' && rules !== null
+  ? { ...rules, siteId: siteId ?? null }
+  : rules);
 
 // Jour férié d'une date "AAAA-MM-JJ" : { key, name, open } ou null
 export const holidayInfo = (dateStr, rules = false) => {
   if (!dateStr) return null;
-  const key = holidaysOf(Number(dateStr.slice(0, 4))).get(dateStr);
+  const year = Number(dateStr.slice(0, 4));
+  const key = holidaysOf(year).get(dateStr);
   if (!key) return null;
-  const { pentecostWorked, openHolidays } = normalize(rules);
+  const { pentecostWorked, rows, mainSiteId, siteId } = normalize(rules);
   if (pentecostWorked && key === 'lundi_pentecote') return null;
-  return { key, name: NAME_OF.get(key), open: openHolidays.includes(key) };
+  const { keys } = resolveOpenHolidays(rows, siteId, year, mainSiteId);
+  return { key, name: NAME_OF.get(key), open: keys.includes(key) };
 };
 
 // Nom du jour férié pour une date "AAAA-MM-JJ", sinon null

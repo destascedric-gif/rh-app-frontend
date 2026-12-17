@@ -57,7 +57,8 @@ export default function MySchedule() {
     getSettings(token).then((s) => {
       setCountMeetings(Boolean(s.meetings_count_as_work));
       setOpenDays(s.open_days);
-      setHolidayRules(holidayRulesFrom(s));
+      // Jours fériés : ceux du magasin principal du salarié
+      setHolidayRules(holidayRulesFrom(s, s.my_site_id ?? null));
       setTeamVisible(Boolean(s.team_schedule_visible));
     }).catch(() => {});
   }, [token]);

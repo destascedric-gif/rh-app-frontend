@@ -15,7 +15,7 @@ import {
 } from '../utils/collectiveAgreements';
 import PasswordInput from '../components/PasswordInput';
 import { DEFAULT_OPEN_DAYS, OPEN_DAY_LABELS } from '../utils/openDays';
-import { HOLIDAYS } from '../utils/holidays';
+import { HOLIDAYS, holidayDatesOf, resolveOpenHolidays } from '../utils/holidays';
 import { SHIFT_PALETTE, NEUTRAL_SHIFT_COLOR } from '../components/schedule/shiftColor';
 import { DEFAULT_PRIMARY_COLOR, normalizePrimaryColor } from '../utils/brandColor';
 import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal';
@@ -62,8 +62,10 @@ const toForm = (data) => ({
   teamScheduleVisible:         Boolean(data.team_schedule_visible),
   openDays:                    data.open_days || DEFAULT_OPEN_DAYS,
   pentecostMondayWorked:       Boolean(data.pentecost_monday_worked),
-  // Jours fériés où la boutique est ouverte (16 déc. 2026) ; les autres sont fermés
-  openHolidays:                data.open_holidays ?? [],
+  // Jours fériés ouverts, par magasin (null = principal) et par année
+  // (17 déc. 2026) : [{ siteId, year, openHolidays }] ; les autres sont fermés
+  holidaySettings:             data.holiday_settings ?? [],
+  mainSiteId:                  data.main_site_id ?? null,
   idcc:                        data.idcc ?? '',
   collectiveAgreement:         data.collective_agreement ?? '',
   // Choix du menu : '' (non renseignée), un IDCC de la liste, 9999 (aucune) ou 'other'
@@ -84,12 +86,24 @@ const openDaysSummary = (openDays) => {
   return idx.map((i) => OPEN_DAY_LABELS[i]).join(', ');
 };
 
-// Résumé des jours fériés : « Fériés : tous fermés », « Fériés : 3 ouverts, 8 fermés »
-const holidaysSummary = (openHolidays = []) => {
-  const open = HOLIDAYS.filter((h) => openHolidays.includes(h.key)).length;
-  if (open === 0) return 'Jours fériés : tous fermés';
-  if (open === HOLIDAYS.length) return 'Jours fériés : tous ouverts';
-  return `Jours fériés : ${open} ouvert${open > 1 ? 's' : ''}, ${HOLIDAYS.length - open} fermé${HOLIDAYS.length - open > 1 ? 's' : ''}`;
+// Résumé des jours fériés de l'année (magasin principal) :
+// « Jours fériés 2026 : tous fermés », « Jours fériés 2026 : 8 ouverts, 3 fermés »
+const holidaysSummary = (rows = [], mainSiteId = null) => {
+  const year = new Date().getFullYear();
+  const { keys } = resolveOpenHolidays(rows, null, year, mainSiteId);
+  const open = HOLIDAYS.filter((h) => keys.includes(h.key)).length;
+  const bySite = rows.some((r) => r.siteId && r.siteId !== mainSiteId) ? ' (réglés par magasin)' : '';
+  if (open === 0) return `Jours fériés ${year} : tous fermés${bySite}`;
+  if (open === HOLIDAYS.length) return `Jours fériés ${year} : tous ouverts${bySite}`;
+  return `Jours fériés ${year} : ${open} ouvert${open > 1 ? 's' : ''}, ${HOLIDAYS.length - open} fermé${HOLIDAYS.length - open > 1 ? 's' : ''}${bySite}`;
+};
+
+// « lundi 6 avril », « vendredi 1er mai »
+const DAY_NAMES = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MONTH_NAMES = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const holidayDateLabel = (dateStr) => {
+  const d = new Date(`${dateStr}T12:00:00`);
+  return `${DAY_NAMES[d.getDay()]} ${d.getDate() === 1 ? '1er' : d.getDate()} ${MONTH_NAMES[d.getMonth()]}`;
 };
 
 const icon = {
@@ -293,6 +307,9 @@ export default function Settings() {
   });
   // Onglet ouvert dans la fenêtre Planning
   const [planningTab, setPlanningTab] = useState(() => (PLANNING_TAB_IDS.includes(rubrique) ? rubrique : 'open'));
+  // Jours fériés : magasin (null = principal) et année affichés
+  const [holidaySite, setHolidaySite] = useState(null);
+  const [holidayYear, setHolidayYear] = useState(() => new Date().getFullYear());
   // Semaines types (11 nov. 2026)
   const [weekTemplates, setWeekTemplates] = useState([]);
   // Règles de présence par poste (11 nov. 2026) et postes remplis dans les fiches
@@ -541,7 +558,7 @@ export default function Settings() {
       <>
         Ouvert : {openDaysSummary(saved.openDays)}
         <br />
-        {holidaysSummary(saved.openHolidays)}
+        {holidaysSummary(saved.holidaySettings, saved.mainSiteId)}
         <br />
         <span className="settings-tile-chips">
           <span>Horaires types :</span>
@@ -846,51 +863,129 @@ export default function Settings() {
                       )}
                     </div>
                   )}
-                  {planningTab === 'holidays' && (
-                    <div className="settings-open-days settings-holidays">
-                      <strong>Jours fériés</strong>
-                      <span className="hint">
-                        Pour chaque jour férié, la boutique est-elle ouverte ou fermée ? Le réglage vaut
-                        chaque année.
-                      </span>
-                      <ul className="holiday-rows">
-                        {HOLIDAYS.map((h) => {
-                          const solidarity = h.key === 'lundi_pentecote' && form.pentecostMondayWorked;
-                          const isOpen = form.openHolidays.includes(h.key);
-                          const set = (open) => handleChange('openHolidays', open
-                            ? [...form.openHolidays.filter((k) => k !== h.key), h.key]
-                            : form.openHolidays.filter((k) => k !== h.key));
-                          return (
-                            <li key={h.key} className="holiday-row">
-                              <span className="holiday-row-name">
-                                {h.name}
-                                <span className="holiday-row-when">{h.when}</span>
-                              </span>
-                              {solidarity ? (
-                                <span className="holiday-row-note">Journée de solidarité : jour travaillé normal</span>
-                              ) : (
-                                <span className="holiday-choice" role="group" aria-label={h.name}>
-                                  <button type="button" className={!isOpen ? 'on' : ''} aria-pressed={!isOpen} onClick={() => set(false)}>Fermé</button>
-                                  <button type="button" className={isOpen ? 'on' : ''} aria-pressed={isOpen} onClick={() => set(true)}>Ouvert</button>
+                  {planningTab === 'holidays' && (() => {
+                    // Réglage affiché : magasin et année choisis (17 déc. 2026)
+                    const rows = form.holidaySettings;
+                    const mainId = form.mainSiteId;
+                    const sites = sitesData?.sites.length > 1 ? sitesData.sites : null;
+                    const siteKey = sites && holidaySite && holidaySite !== mainId ? holidaySite : null;
+                    const siteOf = (r) => (r.siteId && r.siteId !== mainId ? r.siteId : null);
+                    const mainName = sites?.find((x) => x.is_main)?.name ?? 'le magasin principal';
+                    const siteName = siteKey ? sites.find((x) => x.id === siteKey)?.name : mainName;
+                    const year = holidayYear;
+                    const resolved = resolveOpenHolidays(rows, siteKey, year, mainId);
+                    const own = rows.find((r) => siteOf(r) === siteKey && r.year === year);
+                    const others = rows.filter((r) => r !== own);
+                    const nextOwn = rows.filter((r) => siteOf(r) === siteKey && r.year > year)
+                      .reduce((m, r) => Math.min(m, r.year), Infinity);
+                    // Jusqu'où vaut un réglage de cette année
+                    const reach = nextOwn === Infinity ? `pour ${year} et les années suivantes`
+                      : nextOwn === year + 1 ? `pour ${year} seulement (${nextOwn} a son propre réglage)`
+                      : `de ${year} à ${nextOwn - 1}`;
+                    const inSite = sites ? ` à ${siteName}` : '';
+                    let source;
+                    if (own) {
+                      source = `Réglage de ${year}${inSite} : il vaut ${reach}.`;
+                    } else if (!resolved.from) {
+                      source = `Aucun réglage : tous les fériés sont fermés. Un changement ici vaudra ${reach}.`;
+                    } else if (siteKey && siteOf(resolved.from) === null) {
+                      source = `${siteName} suit ${mainName}. Un changement ici ne vaudra que pour ${siteName}, ${reach}.`;
+                    } else {
+                      source = `Repris automatiquement de ${resolved.from.year}. Un changement ici vaudra ${reach}.`;
+                    }
+                    // « Revenir à … » : ce que donnerait l'année sans son propre réglage
+                    const fallback = own ? resolveOpenHolidays(others, siteKey, year, mainId) : null;
+                    const fallbackLabel = !fallback ? null
+                      : !fallback.from ? 'Tout remettre à « Fermé »'
+                      : siteKey && siteOf(fallback.from) === null ? `Suivre ${mainName}`
+                      : `Reprendre le réglage de ${fallback.from.year}`;
+                    const setKeys = (keys) => handleChange('holidaySettings', [
+                      ...others, { siteId: siteKey, year, openHolidays: keys },
+                    ]);
+                    const dates = holidayDatesOf(year);
+                    const list = [...HOLIDAYS].sort((a, b) => (dates.get(a.key) < dates.get(b.key) ? -1 : 1));
+                    const thisYear = new Date().getFullYear();
+                    const years = [];
+                    const first = Math.min(thisYear - 1, ...rows.map((r) => r.year));
+                    for (let y = first; y <= thisYear + 2; y += 1) years.push(y);
+                    return (
+                      <div className="settings-open-days settings-holidays">
+                        <strong>Jours fériés</strong>
+                        <span className="hint">Pour chaque jour férié, la boutique est-elle ouverte ou fermée ?</span>
+                        <div className="holiday-pickers">
+                          {sites && (
+                            <div className="field">
+                              <label id="holiday-site-label">Magasin</label>
+                              <Select
+                                aria-labelledby="holiday-site-label"
+                                value={siteKey ?? (mainId || '')}
+                                onChange={(e) => setHolidaySite(e.target.value || null)}
+                              >
+                                {sites.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}
+                              </Select>
+                            </div>
+                          )}
+                          <div className="field">
+                            <label id="holiday-year-label">Année</label>
+                            <Select
+                              aria-labelledby="holiday-year-label"
+                              value={String(year)}
+                              onChange={(e) => setHolidayYear(Number(e.target.value))}
+                            >
+                              {years.map((y) => <option key={y} value={String(y)}>{y}</option>)}
+                            </Select>
+                          </div>
+                        </div>
+                        <p className="holiday-source">
+                          {source}
+                          {fallbackLabel && (
+                            <>
+                              {' '}
+                              <button type="button" className="holiday-reset" onClick={() => handleChange('holidaySettings', others)}>
+                                {fallbackLabel}
+                              </button>
+                            </>
+                          )}
+                        </p>
+                        <ul className="holiday-rows">
+                          {list.map((h) => {
+                            const solidarity = h.key === 'lundi_pentecote' && form.pentecostMondayWorked;
+                            const isOpen = resolved.keys.includes(h.key);
+                            const set = (open) => setKeys(open
+                              ? [...resolved.keys.filter((k) => k !== h.key), h.key]
+                              : resolved.keys.filter((k) => k !== h.key));
+                            return (
+                              <li key={h.key} className="holiday-row">
+                                <span className="holiday-row-name">
+                                  {h.name}
+                                  <span className="holiday-row-when">{holidayDateLabel(dates.get(h.key))}</span>
                                 </span>
-                              )}
-                            </li>
-                          );
-                        })}
-                      </ul>
-                      <div className="holiday-rules">
-                        <p>
-                          <b>Fermé</b> : personne ne travaille. Ce jour n'est ni un repos ni une absence : il est
-                          payé et ses heures ne se rattrapent pas. Un congé posé ce jour-là ne compte pas.
-                        </p>
-                        <p>
-                          <b>Ouvert</b> : c'est un jour normal. Un salarié en repos ce jour-là est en repos ; un
-                          congé posé ce jour-là compte. Les heures travaillées sont signalées au comptable
-                          (le 1er mai travaillé est payé double).
-                        </p>
+                                {solidarity ? (
+                                  <span className="holiday-row-note">Journée de solidarité : jour travaillé normal</span>
+                                ) : (
+                                  <span className="holiday-choice" role="group" aria-label={h.name}>
+                                    <button type="button" className={!isOpen ? 'on' : ''} aria-pressed={!isOpen} onClick={() => set(false)}>Fermé</button>
+                                    <button type="button" className={isOpen ? 'on' : ''} aria-pressed={isOpen} onClick={() => set(true)}>Ouvert</button>
+                                  </span>
+                                )}
+                              </li>
+                            );
+                          })}
+                        </ul>
+                        <div className="holiday-rules">
+                          <p>
+                            <b>Fermé</b> : personne ne travaille. Ce jour n'est ni un repos ni une absence : il est
+                            payé et ses heures ne se rattrapent pas. Un congé posé ce jour-là ne compte pas.
+                          </p>
+                          <p>
+                            <b>Ouvert</b> : c'est un jour normal. Un salarié en repos ce jour-là est en repos ; un
+                            congé posé ce jour-là compte. Les heures travaillées sont signalées au comptable
+                            (le 1er mai travaillé est payé double).
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
                   {planningTab === 'manager' && (
                     <label className="settings-switch">
                       <input

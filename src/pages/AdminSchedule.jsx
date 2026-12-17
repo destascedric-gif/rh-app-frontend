@@ -32,7 +32,7 @@ import { useCompanySites } from '../hooks/useCompanySites';
 import SiteTabs from '../components/SiteTabs';
 import Select from '../components/Select';
 import { isClosedDay } from '../utils/openDays';
-import { holidayRulesFrom } from '../utils/holidays';
+import { holidayRulesFrom, holidayRulesForSite } from '../utils/holidays';
 
 const getMondayOfWeek = (date = new Date()) => {
   const d   = new Date(date);
@@ -293,6 +293,8 @@ export default function AdminSchedule() {
   const allOpenDays = companySites && [0, 1, 2, 3, 4, 5, 6]
     .map((i) => (companySites.some((s) => (s.open_days ?? openDays ?? '')[i] === '1') ? '1' : '0')).join('');
   const viewOpenDays = currentSite?.open_days ?? allOpenDays ?? openDays;
+  // Jours fériés ouverts ou fermés : ceux du magasin affiché (Tous : le principal)
+  const viewHolidayRules = holidayRulesForSite(holidayRules, currentSite?.id ?? null);
 
   // Semaines types, copie et « Vider » par magasin (mêmes règles que le serveur) :
   // une case de travail appartient au magasin de son créneau, un repos à
@@ -522,7 +524,7 @@ export default function AdminSchedule() {
       {loading ? (
         <p className="tab-loading">Chargement…</p>
       ) : view === 'month' && isPhone ? (
-        <PhoneCalendar openDays={viewOpenDays} holidayRules={holidayRules}
+        <PhoneCalendar openDays={viewOpenDays} holidayRules={viewHolidayRules}
           key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
           year={monthDate.getFullYear()}
           month={monthDate.getMonth()}
@@ -538,7 +540,7 @@ export default function AdminSchedule() {
         />
       ) : view === 'week' ? (
         <>
-        <WeekView openDays={viewOpenDays} holidayRules={holidayRules}
+        <WeekView openDays={viewOpenDays} holidayRules={viewHolidayRules}
           days={weekDays}
           shifts={viewShifts}
           meetings={meetings}
@@ -571,7 +573,7 @@ export default function AdminSchedule() {
         )}
         </>
       ) : (
-        <MonthView openDays={viewOpenDays} holidayRules={holidayRules}
+        <MonthView openDays={viewOpenDays} holidayRules={viewHolidayRules}
           key={`${monthDate.getFullYear()}-${monthDate.getMonth()}`}
           year={monthDate.getFullYear()}
           month={monthDate.getMonth()}
@@ -619,7 +621,7 @@ export default function AdminSchedule() {
           filteredIds={filteredIds}
           openDays={viewOpenDays}
           site={currentSite}
-          holidayRules={holidayRules}
+          holidayRules={viewHolidayRules}
           onClose={() => setPdfOpen(false)}
         />
       )}

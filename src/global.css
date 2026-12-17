@@ -3138,6 +3138,15 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .holiday-choice button + button { border-left: 1px solid #E6E0D6; }
 .holiday-choice button.on { background: #EEF2FD; color: #2E4FC4; }
 .holiday-choice button:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.holiday-pickers { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 2px; }
+.holiday-pickers .field { margin: 0; min-width: 160px; }
+.holiday-pickers .field:first-child:not(:last-child) { min-width: 220px; }
+.holiday-source { margin: 2px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
+.holiday-reset {
+  border: none; background: none; padding: 0; font: inherit; font-weight: 600;
+  color: var(--primary); cursor: pointer;
+}
+.holiday-reset:hover { text-decoration: underline; }
 .holiday-rules { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; padding: 10px 12px; border-radius: 10px; background: #F7F5F1; }
 .holiday-rules p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
 .holiday-rules b { color: var(--text); }
