@@ -6,6 +6,10 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import Sentry from './config/sentry.js'
+import { skipSiteWhenSignedIn } from './utils/ownSpace'
+
+// Raccourci vers l'adresse du site : une personne connectée arrive chez elle
+skipSiteWhenSignedIn()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

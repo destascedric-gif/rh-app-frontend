@@ -1,15 +1,16 @@
 import { useState } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Navigate, useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { login as apiLogin, loginCode as apiLoginCode } from '../api/auth';
 import { LegalLinks } from './legal/LegalLayout';
 import PasswordInput from '../components/PasswordInput';
 import AuthBrand from '../components/AuthBrand';
+import { homePathFor, isSetupUnfinished } from '../utils/ownSpace';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { user, loading: sessionLoading, login } = useAuth();
   // Arrivé ici depuis le QR code de pointage du magasin (6 déc. 2026) :
   // retour à cette page une fois connecté, pour noter le pointage
   const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/pointer/')
@@ -29,11 +30,8 @@ export default function Login() {
     login(data.user, data.token);
     // Inscription laissée inachevée (compte créé mais entreprise jamais
     // renseignée) : on renvoie terminer l'étape 2 plutôt que de bloquer.
-    if (data.user.role === 'owner') navigate('/pilotage');
-    else if (!data.user.companyId) navigate('/setup/company');
-    else if (from) navigate(from, { replace: true });
-    else if (data.user.role === 'admin') navigate('/dashboard');
-    else navigate('/mon-espace');
+    // Les autres sont envoyés chez eux par le <Navigate> plus bas.
+    if (isSetupUnfinished(data.user)) navigate('/setup/company');
   };
 
   const handleSubmit = async (e) => {
@@ -70,6 +68,14 @@ export default function Login() {
       setLoading(false);
     }
   };
+
+  // Déjà connecté (raccourci, favori) ou connexion réussie : on arrive
+  // directement chez soi. Inscription inachevée : le formulaire reste
+  // affiché, pour pouvoir se connecter avec un autre compte.
+  if (sessionLoading) return null;
+  if (user && !isSetupUnfinished(user)) {
+    return <Navigate to={(user.role !== 'owner' && from) || homePathFor(user)} replace />;
+  }
 
   if (challenge) {
     return (

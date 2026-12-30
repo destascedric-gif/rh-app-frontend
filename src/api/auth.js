@@ -14,7 +14,8 @@ const post = async (url, body, token = null) => {
   const data = await res.json();
   if (!res.ok) {
     // code : motif exploitable par l'interface (ex. PLAN_LIMIT → lien vers l'abonnement)
-    throw Object.assign(new Error(data.message || 'Erreur serveur'), { code: data.code });
+    // status : 401 = connexion refusée (compte désactivé, mot de passe changé…)
+    throw Object.assign(new Error(data.message || 'Erreur serveur'), { code: data.code, status: res.status });
   }
   return data;
 };
@@ -40,6 +41,8 @@ export const setupCompany     = (data, token)    => post('/auth/setup/company', 
 export const login            = (data)           => post('/auth/login', data);
 // 2e étape du propriétaire quand la double authentification est active
 export const loginCode        = (data)           => post('/auth/login/code', data);
+// Orgaly rouvert : nouveau jeton, la durée de connexion repart de zéro
+export const refreshSession   = (token)          => post('/auth/refresh', {}, token);
 export const inviteEmployee   = (data, token)    => post('/auth/invite', data, token);
 export const resendInvite     = (id, token)      => post(`/auth/invite/${id}/resend`, {}, token);
 export const changePassword   = (data, token)    => put('/auth/change-password', data, token);

@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { getSettings } from '../api/settings';
+import { refreshSession } from '../api/auth';
 
 const AuthContext = createContext(null);
 
@@ -15,6 +16,11 @@ const tokenExpiry = (jwtToken) => {
   }
 };
 
+// Durée maximale d'un setTimeout (~24 jours)
+const MAX_TIMEOUT = 2 ** 31 - 1;
+// Au plus un renouvellement de connexion toutes les 12 h par onglet ouvert
+const RENEW_EVERY = 12 * 60 * 60 * 1000;
+
 const isExpired = (jwtToken) => {
   const exp = tokenExpiry(jwtToken);
   return exp !== null && exp <= Date.now();
@@ -26,7 +32,7 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   // Recharge l'état depuis le localStorage au démarrage. Un jeton expiré
-  // (au bout de 7 jours) est oublié : la personne retrouve la page de
+  // (Orgaly pas ouvert depuis longtemps) est oublié : la personne retrouve la page de
   // connexion au lieu de pages pleines d'erreurs « Token expiré » (audit du
   // 28 nov. 2026).
   useEffect(() => {
@@ -66,17 +72,58 @@ export const AuthProvider = ({ children }) => {
     localStorage.removeItem('rh_user');
   };
 
-  // Page restée ouverte jusqu'à la fin de validité du jeton : déconnexion à
-  // ce moment-là (les pages protégées renvoient alors vers la connexion).
+  // Page restée ouverte jusqu'à la fin de validité du jeton : on prend le
+  // jeton renouvelé entre-temps (voir plus bas), sinon déconnexion à ce
+  // moment-là (les pages protégées renvoient alors vers la connexion).
   useEffect(() => {
     if (!token) return undefined;
     const exp = tokenExpiry(token);
     if (exp === null) return undefined;
-    const delay = exp - Date.now();
-    if (delay > 2 ** 31 - 1) return undefined; // au-delà de ~24 jours : setTimeout ne sait pas faire
-    const timer = setTimeout(logout, Math.max(0, delay));
+    let timer;
+    const wait = () => {
+      const delay = exp - Date.now();
+      if (delay > 0) { timer = setTimeout(wait, Math.min(delay, MAX_TIMEOUT)); return; }
+      const savedToken = localStorage.getItem('rh_token');
+      const savedUser  = localStorage.getItem('rh_user');
+      if (savedToken && savedUser && !isExpired(savedToken)) {
+        setUser(JSON.parse(savedUser));
+        setToken(savedToken);
+      } else logout();
+    };
+    timer = setTimeout(wait, 0);
     return () => clearTimeout(timer);
   }, [token]);
+
+  // Connexion prolongée tant qu'on se sert d'Orgaly (30 déc. 2026) : à
+  // l'ouverture, puis quand on revient sur l'onglet ou l'appli, le serveur
+  // donne un nouveau jeton. Il est seulement rangé dans l'appareil : le
+  // remplacer tout de suite rechargerait la page en cours de saisie. Si le
+  // serveur refuse la connexion (compte désactivé, mot de passe changé
+  // ailleurs), retour à la page de connexion. Pas pour le propriétaire
+  // d'Orgaly : le pilotage redemande le code au bout de 7 jours.
+  const isOwner = user?.role === 'owner';
+  useEffect(() => {
+    if (!token || isOwner) return undefined;
+    let renewedAt = 0;
+    const renew = () => {
+      if (document.visibilityState !== 'visible' || Date.now() - renewedAt < RENEW_EVERY) return;
+      const current = localStorage.getItem('rh_token');
+      if (!current || isExpired(current)) return;
+      renewedAt = Date.now();
+      refreshSession(current)
+        .then((res) => {
+          // Déconnexion ou autre compte pendant l'appel : on ne touche à rien
+          if (res.token && localStorage.getItem('rh_token') === current) localStorage.setItem('rh_token', res.token);
+        })
+        .catch((err) => {
+          if (err.status !== 401) { renewedAt = 0; return; } // pas de réseau : on réessaiera
+          if (localStorage.getItem('rh_token') === current) logout();
+        });
+    };
+    renew();
+    document.addEventListener('visibilitychange', renew);
+    return () => document.removeEventListener('visibilitychange', renew);
+  }, [token, isOwner]);
 
   const isAdmin = user?.role === 'admin';
 

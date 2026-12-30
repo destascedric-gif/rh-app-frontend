@@ -36,8 +36,16 @@ for (const page of PUBLIC_PAGES) {
   // Le site renvoie l'accueil pour toutes les adresses de l'application
   // (vercel.json) : ailleurs que sur sa propre page, ce HTML pré-rendu est
   // effacé aussitôt, pour ne pas voir l'accueil clignoter avant l'appli.
-  const clearElsewhere = `<script>if(location.pathname.replace(/\\/$/,'')!==${JSON.stringify(page.path === '/' ? '' : page.path)})document.getElementById('root').innerHTML=''</script>`;
-  html = replaceOnce(html, '<div id="root"></div>', `<div id="root">${render(page.path)}</div>\n    ${clearElsewhere}`, 'root');
+  // Pareil sur l'accueil quand quelqu'un est connecté sur cet appareil : il va
+  // droit à son tableau de bord (skipSiteWhenSignedIn, src/utils/ownSpace.js).
+  // En deux temps : caché dès l'en-tête (le navigateur peut afficher la page
+  // avant de l'avoir reçue en entier), puis effacé.
+  const elsewhere = `location.pathname.replace(/\\/$/,'')!==${JSON.stringify(page.path === '/' ? '' : page.path)}`;
+  const signedIn = page.path === '/' ? "||(!location.search&&!location.hash&&localStorage.getItem('rh_token'))" : '';
+  const hide = `<script>try{if(${elsewhere}${signedIn})document.head.insertAdjacentHTML('beforeend','<style id="away">#root{display:none}</style>')}catch(e){}</script>`;
+  const clear = `<script>(function(s){if(s){document.getElementById('root').innerHTML='';s.remove()}})(document.getElementById('away'))</script>`;
+  html = replaceOnce(html, '</head>', () => `  ${hide}\n  </head>`, 'head');
+  html = replaceOnce(html, '<div id="root"></div>', () => `<div id="root">${render(page.path)}</div>\n    ${clear}`, 'root');
 
   // « /cgu » est servi par cgu.html (cleanUrls dans vercel.json)
   const file = page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`;

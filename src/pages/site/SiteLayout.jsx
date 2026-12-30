@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import BrandMark from '../../components/BrandMark';
+import { homePathFor } from '../../utils/ownSpace';
 import { Icon } from './siteUtils';
 import './site.css';
 
@@ -17,13 +18,6 @@ export function Logo({ size = 34 }) {
       <BrandMark size={Math.round(size * 0.62)} />
     </span>
   );
-}
-
-function homePathFor(user) {
-  if (!user) return null;
-  if (user.role === 'owner') return '/pilotage';
-  if (user.role === 'admin') return '/dashboard';
-  return '/mon-espace';
 }
 
 // Menu du téléphone (bouton à trois barres), demandé par Cédric le
