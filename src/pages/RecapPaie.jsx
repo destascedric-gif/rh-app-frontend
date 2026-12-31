@@ -147,9 +147,12 @@ export default function RecapPaie() {
             </div>
           )}
         </td>
-        <td className="rc-nowrap">{contractLabel(e)}</td>
+        <td className="rc-nowrap">
+          {contractLabel(e)}
+          {e.fixedPay && e.monthlySalary > 0 && <div className="rc-sub">{euros(e.monthlySalary)} brut par mois</div>}
+        </td>
         <td>
-          <span className="rc-num">{fmtHours(e.hours)}</span>
+          {e.fixedPay ? dash : <span className="rc-num">{fmtHours(e.hours)}</span>}
           {hoursChange && <div className="rc-sub rc-sub--before">avant : {hoursChange.before}</div>}
           {(e.holidaysWorked ?? []).map((h) => (
             <div key={h.date} className="rc-sub rc-holiday-worked" title={h.mayDay ? '1er mai travaillé : payé double (article L3133-6 du Code du travail)' : `Jour férié travaillé (${h.name})`}>
