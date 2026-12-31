@@ -21,7 +21,8 @@ export const sendRecap           = (data, token)        => request('POST', '/rec
 export const getRecapSettings    = (token)              => request('GET', '/recap/settings', token);
 export const updateRecapSettings = (data, token)        => request('PUT', '/recap/settings', token, data);
 
-// PDF ou Excel (type 'pdf' | 'xlsx') du récap actuel ou d'une version envoyée
+// PDF ou Excel (type 'pdf' | 'xlsx') du récap actuel ou d'une version envoyée,
+// ou fichier d'import Silae ('silae/heures' | 'silae/acomptes' | 'silae/variables')
 export const fetchRecapFile = async ({ month, type, version, inline }, token) => {
   const params = new URLSearchParams({ month });
   if (version) params.set('version', version);

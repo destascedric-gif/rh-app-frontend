@@ -3868,6 +3868,7 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .rc-menu-version span { flex: 1; color: var(--text-muted); white-space: nowrap; }
 .rc-menu-version button { background: none; border: none; border-radius: 7px; padding: 6px 8px; font: 600 12.5px inherit;
   color: var(--primary); cursor: pointer; }
+.rc-menu-empty { color: var(--text-light); font-weight: 400; }
 .rc-changed { display: flex; align-items: center; gap: 12px; background: #FFF7E6; border: 1px solid #F5D9A0; color: #7A4B00;
   border-radius: 12px; padding: 11px 16px; font-size: 13.5px; margin: -6px 0 16px; }
 .rc-changed b { font-weight: 700; }
@@ -3901,6 +3902,7 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .rc-prime--acompte { background: #F1F3F9; color: #3B4867; }
 .rc-add { color: var(--primary); font-size: 13px; font-weight: 600; background: none; border: none; padding: 0; cursor: pointer; }
 .rc-add:hover { text-decoration: underline; }
+a.rc-no-number { display: inline-block; margin-top: 3px; font-size: 12px; text-decoration: none; }
 .rc-group td { background: var(--bg-subtle); font-weight: 600; font-size: 13px; padding-top: 9px; padding-bottom: 9px; }
 .rc-group .site-dot { margin-right: 8px; }
 .rc-group-count { font-weight: 400; color: var(--text-light); margin-left: 8px; }
@@ -3927,6 +3929,7 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .rc-kind { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border-radius: 6px; flex-shrink: 0; }
 .rc-kind--prime { background: #ECFDF3; color: #067647; }
 .rc-kind--acompte { background: #F1F3F9; color: #3B4867; }
+.rc-kind--tickets { background: #FFF7E6; color: #7A4B00; }
 .rc-kind--remarque { background: var(--bg-hover); color: var(--text-muted); }
 .rc-items-form-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .rc-items-form-head > span { font-weight: 600; font-size: 14px; }
@@ -3934,6 +3937,8 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .rc-seg button { border: none; background: none; border-radius: 8px; padding: 6px 12px; font: 600 13px inherit; color: var(--text-muted); cursor: pointer; }
 .rc-seg button.on { background: var(--bg-card); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
 .rc-items-grid { display: grid; grid-template-columns: 1fr 150px; gap: 12px; }
+.rc-items-type { display: block; }
+.rc-quantity { max-width: 120px; }
 .rc-euro { position: relative; }
 .rc-euro input { padding-right: 28px; text-align: right; }
 .rc-euro span { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 14px; pointer-events: none; }
@@ -3948,6 +3953,7 @@ button { font-family: 'Public Sans', sans-serif; cursor: pointer; }
 .eu-files { display: flex; gap: 8px; margin-top: 10px; }
 .eu-file { flex: 1; display: flex; align-items: center; gap: 8px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 12.5px; }
 .eu-file a, .eu-file .rc-link { margin-left: auto; color: var(--primary); font-weight: 600; text-decoration: none; font-size: 12.5px; }
+.eu-silae { font-size: 12.5px; color: var(--text-muted); margin: 9px 2px 0; }
 .eu-ico { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; font: 700 9.5px inherit; color: #fff; flex-shrink: 0; }
 .eu-ico--pdf { background: #C2410C; }
 .eu-ico--xls { background: #1D7A45; }

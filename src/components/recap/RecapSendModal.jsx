@@ -17,6 +17,9 @@ const ALERT_LINKS = {
   no_shift: { to: '/admin/schedule', label: 'Voir le planning' },
   after_departure: { to: '/admin/schedule', label: 'Voir le planning' },
 };
+const alertLink = (a) => (a.kind === 'silae_matricule'
+  ? { to: `/employees/${a.userId}/edit`, label: 'L\'ajouter' }
+  : ALERT_LINKS[a.kind]);
 
 const defaultMessage = ({ month, count, lastSent, signature }) => {
   const people = `${count} salarié${count > 1 ? 's' : ''}`;
@@ -59,9 +62,11 @@ export default function RecapSendModal({ month, data, onClose, onSent }) {
     return () => { cancelled = true; if (url) URL.revokeObjectURL(url); };
   }, [month, token]);
 
-  const downloadXlsx = async () => {
+  const silaeFiles = (data.silae ?? []).filter((f) => f.attached);
+
+  const download = async (type, name) => {
     try {
-      saveBlob(await fetchRecapFile({ month, type: 'xlsx' }, token), `Elements-de-paie-${month}.xlsx`);
+      saveBlob(await fetchRecapFile({ month, type }, token), `${name}-${month}.xlsx`);
     } catch (err) {
       setError(err.message);
     }
@@ -115,9 +120,21 @@ export default function RecapSendModal({ month, data, onClose, onSent }) {
               </div>
               <div className="eu-file">
                 <span className="eu-ico eu-ico--xls">XLS</span>Récap Excel
-                <button type="button" className="rc-link" onClick={downloadXlsx}>Télécharger</button>
+                <button type="button" className="rc-link" onClick={() => download('xlsx', 'Elements-de-paie')}>Télécharger</button>
               </div>
             </div>
+            {/* Fichiers d'import Silae (31 déc. 2026), joints au même mail */}
+            {silaeFiles.length > 0 && (
+              <p className="eu-silae">
+                Pour Silae :{' '}
+                {silaeFiles.map((f, i) => (
+                  <span key={f.key}>
+                    {i > 0 && ' · '}
+                    <button type="button" className="rc-link" onClick={() => download(`silae/${f.key}`, `Silae-${f.key}`)}>{f.label}</button>
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
 
           <div>
@@ -125,7 +142,7 @@ export default function RecapSendModal({ month, data, onClose, onSent }) {
               <div key={i} className="eu-alert">
                 <span className="eu-alert-mark">!</span>
                 <span>{a.text}{' '}
-                  {ALERT_LINKS[a.kind] && <Link to={ALERT_LINKS[a.kind].to}>{ALERT_LINKS[a.kind].label}</Link>}
+                  {alertLink(a) && <Link to={alertLink(a).to}>{alertLink(a).label}</Link>}
                 </span>
               </div>
             )) : (

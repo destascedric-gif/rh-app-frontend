@@ -18,11 +18,13 @@ export default function EmployeeForm() {
   const [form, setForm] = useState({
     firstName: '', lastName: '', email: '', phone: '',
     jobTitle: '', department: '', contractType: '', workTime: '', weeklyHours: '',
-    hireDate: '', grossSalary: '', birthDate: '',
+    hireDate: '', grossSalary: '', birthDate: '', payrollNumber: '',
     siteId: '', backupSiteIds: [],
   });
   // Magasins de l'entreprise (null : un seul magasin, rien ne change)
   const sites = useCompanySites(token);
+  // Fichiers Silae (31 déc. 2026) : le matricule n'est demandé qu'avec eux
+  const [silae, setSilae] = useState(false);
   const [loading,  setLoading]  = useState(true);
   const [saving,   setSaving]   = useState(false);
   const [error,    setError]    = useState('');
@@ -30,6 +32,7 @@ export default function EmployeeForm() {
 
   useEffect(() => {
     getEmployee(id, token).then(emp => {
+      setSilae(Boolean(emp.silae_enabled));
       setForm({
         firstName:      emp.first_name      ?? '',
         lastName:       emp.last_name       ?? '',
@@ -43,6 +46,7 @@ export default function EmployeeForm() {
         hireDate:       emp.hire_date?.slice(0,10) ?? '',
         grossSalary:    emp.gross_salary    ?? '',
         birthDate:      emp.birth_date?.slice(0,10) ?? '',
+        payrollNumber:  emp.payroll_number  ?? '',
         siteId:         emp.site_id ?? '',
         backupSiteIds:  emp.backup_site_ids ?? [],
       });
@@ -175,6 +179,12 @@ export default function EmployeeForm() {
               <label>Date d'embauche</label>
               <input type="date" name="hireDate" value={form.hireDate} onChange={handleChange} />
             </div>
+            {silae && (
+              <div className="field">
+                <label>Matricule de paie (Silae)</label>
+                <input name="payrollNumber" value={form.payrollNumber} onChange={handleChange} maxLength={20} placeholder="EMP0001" />
+              </div>
+            )}
           </div>
         </div>
 

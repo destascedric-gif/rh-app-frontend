@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import {
-  getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyMultiSite, setOwnerCompanyQrClock,
+  getOwnerCompany, setOwnerCompanyAi, setOwnerCompanyMultiSite, setOwnerCompanyQrClock, setOwnerCompanySilae,
   deleteOwnerCompany,
 } from '../../api/owner';
 import { PageHead, CardHead, Chart, JournalCard, PlanPill, Icon } from './PilotageUi';
@@ -24,6 +24,8 @@ export default function PilEntreprise() {
   const [multiSiteError, setMultiSiteError] = useState('');
   const [qrSaving, setQrSaving] = useState(false);
   const [qrError, setQrError] = useState('');
+  const [silaeSaving, setSilaeSaving] = useState(false);
+  const [silaeError, setSilaeError] = useState('');
   const [showTop, setShowTop] = useState(false);
   // Fermeture du compte à la demande du client (4 déc. 2026)
   const navigate = useNavigate();
@@ -95,6 +97,26 @@ export default function PilEntreprise() {
       setQrError(err.message);
     } finally {
       setQrSaving(false);
+    }
+  };
+
+  // Interrupteur « Silae » (31 déc. 2026) : fichiers d'import pour le logiciel
+  // de paie du comptable. Couper n'efface rien.
+  const toggleSilae = async () => {
+    const on = data.company.silae_enabled;
+    const question = on
+      ? `Couper les fichiers Silae pour ${data.company.name} ? Son récap de paie redevient PDF et Excel seulement (rien n’est effacé).`
+      : `Activer les fichiers Silae pour ${data.company.name} ? Le gérant les trouvera dans son récap de paie, et devra saisir le matricule de chaque salarié.`;
+    if (!window.confirm(question)) return;
+    setSilaeSaving(true);
+    setSilaeError('');
+    try {
+      const r = await setOwnerCompanySilae(id, !on, token);
+      setData((d) => ({ ...d, company: { ...d.company, ...r } }));
+    } catch (err) {
+      setSilaeError(err.message);
+    } finally {
+      setSilaeSaving(false);
     }
   };
 
@@ -195,10 +217,26 @@ export default function PilEntreprise() {
               <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
               QR
             </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={Boolean(c.silae_enabled)}
+              aria-label="Fichiers Silae"
+              className={`pil-switch${c.silae_enabled ? ' on' : ''}`}
+              disabled={silaeSaving}
+              onClick={toggleSilae}
+              title={c.silae_enabled
+                ? 'Fichiers Silae activés. Cliquer pour couper.'
+                : 'Fichiers Silae désactivés. Cliquer pour activer : trois fichiers à importer s’ajoutent à son récap de paie.'}
+            >
+              <span className="pil-switch-track"><span className="pil-switch-knob" /></span>
+              SILAE
+            </button>
           </div>
           {aiError && <p className="pil-ai-error">{aiError}</p>}
           {multiSiteError && <p className="pil-ai-error">{multiSiteError}</p>}
           {qrError && <p className="pil-ai-error">{qrError}</p>}
+          {silaeError && <p className="pil-ai-error">{silaeError}</p>}
         </div>
       </header>
 

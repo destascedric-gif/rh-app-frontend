@@ -37,6 +37,7 @@ export default function ResumeTab({ employee, formatDate }) {
           {employee.departure_date && (
             <InfoRow label="Date de départ" value={formatDate(employee.departure_date)} />
           )}
+          {employee.silae_enabled && <InfoRow label="Matricule de paie" value={employee.payroll_number} />}
           <InfoRow
             label="Salaire brut"
             value={

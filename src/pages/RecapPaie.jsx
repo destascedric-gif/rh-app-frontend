@@ -84,7 +84,9 @@ export default function RecapPaie() {
     setMenuOpen(false);
     try {
       const blob = await fetchRecapFile({ month, type, version }, token);
-      saveBlob(blob, `Elements-de-paie-${month}${version ? `-version-${version}` : ''}.${type}`);
+      const silae = type.startsWith('silae/');
+      const base = silae ? type.replace('silae/', 'Silae-') : 'Elements-de-paie';
+      saveBlob(blob, `${base}-${month}${version ? `-version-${version}` : ''}.${silae ? 'xlsx' : type}`);
     } catch (err) {
       setError(err.message);
     }
@@ -106,7 +108,7 @@ export default function RecapPaie() {
     );
   }
 
-  const { recap, sent, changes, accountant } = data;
+  const { recap, sent, changes, accountant, silae } = data;
   const lastSent = sent[0] ?? null;
   const changed = Boolean(lastSent) && changes.length > 0;
   const { rates, totals } = recap;
@@ -140,6 +142,9 @@ export default function RecapPaie() {
         <td>
           <div className="emp-name">{e.firstName} {e.lastName}</div>
           {e.jobTitle && <div className="emp-email">{e.jobTitle}</div>}
+          {silae && (e.matricule
+            ? <div className="rc-sub">Matricule {e.matricule}</div>
+            : <Link className="rc-add rc-no-number" to={`/employees/${e.id}/edit`}>+ Matricule</Link>)}
           {(e.entry || e.exit) && (
             <div className="rc-moves">
               {e.entry && <span className="rc-move rc-move--in">Entrée le {shortDate(e.entry)}</span>}
@@ -172,8 +177,8 @@ export default function RecapPaie() {
         <td>
           <div className="rc-items-cell">
             {primes.map((i) => (
-              <span key={i.id} className={`rc-prime${i.kind === 'acompte' ? ' rc-prime--acompte' : ''}`}>
-                {i.kind === 'acompte' ? 'Acompte' : i.label} · {euros(i.amount)}
+              <span key={i.id} className={`rc-prime${i.kind === 'prime' ? '' : ' rc-prime--acompte'}`}>
+                {i.kind === 'tickets' ? `Tickets resto · ${i.quantity}` : `${i.kind === 'acompte' ? 'Acompte' : i.label} · ${euros(i.amount)}`}
               </span>
             ))}
             {notes.map((i) => <div key={i.id} className="rc-sub rc-note">{i.note}</div>)}
@@ -242,6 +247,16 @@ export default function RecapPaie() {
               <div className="rc-menu" role="menu">
                 <button type="button" role="menuitem" onClick={() => download('pdf')}>Récap en PDF</button>
                 <button type="button" role="menuitem" onClick={() => download('xlsx')}>Récap en Excel</button>
+                {silae && (
+                  <>
+                    <div className="rc-menu-title">Fichiers à importer dans Silae</div>
+                    {silae.map((f) => (
+                      <button key={f.key} type="button" role="menuitem" onClick={() => download(`silae/${f.key}`)}>
+                        {f.label}{!f.attached && <span className="rc-menu-empty"> · rien ce mois-ci</span>}
+                      </button>
+                    ))}
+                  </>
+                )}
                 {sent.length > 0 && (
                   <>
                     <div className="rc-menu-title">Ce qui a été envoyé</div>
@@ -354,7 +369,7 @@ export default function RecapPaie() {
       </p>
 
       {itemsEmployee && (
-        <RecapItemsModal employee={itemsEmployee} month={month} onClose={() => setItemsFor(null)} onChanged={load} />
+        <RecapItemsModal employee={itemsEmployee} month={month} silae={Boolean(silae)} onClose={() => setItemsFor(null)} onChanged={load} />
       )}
       {sendOpen && (
         <RecapSendModal month={month} data={data} onClose={() => setSendOpen(false)} onSent={onSent} />

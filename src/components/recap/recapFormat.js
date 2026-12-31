@@ -69,7 +69,27 @@ export const absenceTone = (key) => {
   return 'ss';
 };
 
-export const KIND_LABELS = { prime: 'Prime', acompte: 'Acompte', remarque: 'Remarque' };
+export const KIND_LABELS = { prime: 'Prime', acompte: 'Acompte', tickets: 'Tickets', remarque: 'Remarque' };
+
+// Types de prime des fichiers Silae (31 déc. 2026) : mêmes codes que le
+// serveur (silaeExport.service.js)
+export const SILAE_PRIMES = [
+  ['excep', 'Prime exceptionnelle'],
+  ['assiduite', 'Prime d\'assiduité'],
+  ['anciennete', 'Prime d\'ancienneté'],
+  ['carburant', 'Carburant'],
+  ['transport', 'Transport'],
+  ['vehicule', 'Véhicule'],
+  ['precarite', 'Prime de précarité (fin de CDD)'],
+  ['ppv', 'Prime de partage de la valeur'],
+];
+export const silaePrimeLabel = (code) => SILAE_PRIMES.find(([k]) => k === code)?.[1] ?? null;
+
+// Dernier jour d'un mois 'AAAA-MM' → 'AAAA-MM-JJ'
+export const lastDayOf = (key) => {
+  const [y, m] = key.split('-').map(Number);
+  return `${key}-${pad(new Date(y, m, 0).getDate())}`;
+};
 
 // Rappel mensuel d'envoi (Paramètres → Expert-comptable)
 export const REMINDERS = [
