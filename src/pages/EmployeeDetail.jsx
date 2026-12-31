@@ -114,7 +114,7 @@ export default function EmployeeDetail() {
             {employee.contract_type && (
               <span className="tag">{employee.contract_type}</span>
             )}
-            {employee.work_time && (
+            {employee.work_time && employee.contract_type !== 'Freelance' && (
               <span className="tag">{employee.work_time}</span>
             )}
             <span className={`badge ${employee.is_active ? 'badge-active' : 'badge-inactive'}`}>

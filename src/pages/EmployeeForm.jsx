@@ -164,18 +164,19 @@ export default function EmployeeForm() {
               </div>
             )}
           </div>
-          <div className="field-row">
-            {!isFreelance && (
+          {/* Un freelance facture ses missions : ni heures, ni salaire */}
+          {!isFreelance && (
+            <div className="field-row">
               <div className="field">
                 <label>Heures hebdomadaires</label>
                 <input type="number" step="0.5" min="0" max="60" name="weeklyHours" value={form.weeklyHours} onChange={handleChange} placeholder="35" />
               </div>
-            )}
-            <div className="field">
-              <label>Salaire brut mensuel (€)</label>
-              <input type="number" name="grossSalary" value={form.grossSalary} onChange={handleChange} placeholder="2500" />
+              <div className="field">
+                <label>Salaire brut mensuel (€)</label>
+                <input type="number" name="grossSalary" value={form.grossSalary} onChange={handleChange} placeholder="2500" />
+              </div>
             </div>
-          </div>
+          )}
           <div className="field-row">
             <div className="field">
               <label>Date d'embauche</label>

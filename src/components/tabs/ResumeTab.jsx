@@ -8,6 +8,8 @@ const InfoRow = ({ label, value }) => (
 );
 
 export default function ResumeTab({ employee, formatDate }) {
+  // Un freelance facture ses missions : ni temps de travail, ni salaire
+  const isFreelance = employee.contract_type === 'Freelance';
   return (
     <div className="resume-tab resume-grid">
       {/* Identité & contact */}
@@ -29,22 +31,26 @@ export default function ResumeTab({ employee, formatDate }) {
           <InfoRow label="Poste"            value={employee.job_title} />
           <InfoRow label="Département"      value={employee.department} />
           <InfoRow label="Type de contrat"  value={employee.contract_type} />
-          <InfoRow
-            label="Temps de travail"
-            value={employee.work_time && employee.contract_type !== 'Freelance' ? `${employee.work_time} (${employee.weekly_hours ?? '—'} h/semaine)` : null}
-          />
+          {!isFreelance && (
+            <InfoRow
+              label="Temps de travail"
+              value={employee.work_time ? `${employee.work_time} (${employee.weekly_hours ?? '—'} h/semaine)` : null}
+            />
+          )}
           <InfoRow label="Date d'embauche"  value={formatDate(employee.hire_date)} />
           {employee.departure_date && (
             <InfoRow label="Date de départ" value={formatDate(employee.departure_date)} />
           )}
-          <InfoRow
-            label="Salaire brut"
-            value={
-              employee.gross_salary
-                ? `${Number(employee.gross_salary).toLocaleString('fr-FR')} € / mois`
-                : null
-            }
-          />
+          {!isFreelance && (
+            <InfoRow
+              label="Salaire brut"
+              value={
+                employee.gross_salary
+                  ? `${Number(employee.gross_salary).toLocaleString('fr-FR')} € / mois`
+                  : null
+              }
+            />
+          )}
         </div>
       </section>
 
