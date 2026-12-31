@@ -51,6 +51,7 @@ export default function EmployeeForm() {
   }, [id, token]);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+  const isFreelance = form.contractType === 'Freelance';
 
   const handleWorkTimeChange = (e) => {
     const workTime = e.target.value;
@@ -152,19 +153,24 @@ export default function EmployeeForm() {
                 {CONTRACT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
               </Select>
             </div>
-            <div className="field">
-              <label>Temps de travail</label>
-              <Select name="workTime" value={form.workTime} onChange={handleWorkTimeChange}>
-                <option value="">Sélectionner…</option>
-                {WORK_TIMES.map(t => <option key={t} value={t}>{t}</option>)}
-              </Select>
-            </div>
+            {/* Freelance : ni temps de travail ni heures (31 déc. 2026, demande de Cédric) */}
+            {!isFreelance && (
+              <div className="field">
+                <label>Temps de travail</label>
+                <Select name="workTime" value={form.workTime} onChange={handleWorkTimeChange}>
+                  <option value="">Sélectionner…</option>
+                  {WORK_TIMES.map(t => <option key={t} value={t}>{t}</option>)}
+                </Select>
+              </div>
+            )}
           </div>
           <div className="field-row">
-            <div className="field">
-              <label>Heures hebdomadaires</label>
-              <input type="number" step="0.5" min="0" max="60" name="weeklyHours" value={form.weeklyHours} onChange={handleChange} placeholder="35" />
-            </div>
+            {!isFreelance && (
+              <div className="field">
+                <label>Heures hebdomadaires</label>
+                <input type="number" step="0.5" min="0" max="60" name="weeklyHours" value={form.weeklyHours} onChange={handleChange} placeholder="35" />
+              </div>
+            )}
             <div className="field">
               <label>Salaire brut mensuel (€)</label>
               <input type="number" name="grossSalary" value={form.grossSalary} onChange={handleChange} placeholder="2500" />

@@ -999,7 +999,8 @@ export default function Settings() {
                           Pour les toutes petites équipes où le gérant travaille aussi en boutique : vous
                           avez votre propre ligne dans le planning, avec vos créneaux et vos réunions.
                           Décochez quand l'équipe est assez grande : vos créneaux passés restent enregistrés.
-                          Vous n'êtes jamais compté dans l'équipe, la paie ni l'abonnement.
+                          Vous figurez aussi dans le récap de paie envoyé au comptable ; vous n'êtes jamais
+                          compté dans l'équipe ni dans l'abonnement.
                         </span>
                       </span>
                     </label>
