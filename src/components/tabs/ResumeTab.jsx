@@ -36,7 +36,7 @@ export default function ResumeTab({ employee, formatDate }) {
           {rules.hours && (
             <InfoRow label={rules.hours} value={employee.weekly_hours ? `${String(Number(employee.weekly_hours)).replace('.', ',')} h` : null} />
           )}
-          <InfoRow label={rules.start} value={formatDate(employee.hire_date)} />
+          {rules.start && <InfoRow label={rules.start} value={formatDate(employee.hire_date)} />}
           {rules.end && <InfoRow label={rules.end} value={formatDate(employee.contract_end_date)} />}
           {employee.departure_date && (
             <InfoRow label="Date de départ" value={formatDate(employee.departure_date)} />

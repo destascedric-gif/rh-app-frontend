@@ -776,3 +776,19 @@
   .contract-type .seg { flex-wrap: wrap; }
   .contract-type .seg-btn { flex: 1 1 30%; }
 }
+
+/* Fiche du gérant : « Recevez-vous une fiche de paie ? », trois réponses */
+.mgr-pay { grid-column: 1 / -1; margin-bottom: 16px; }
+.mgr-pay-q { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--text); }
+.mgr-pay-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.mgr-pay-btn {
+  text-align: left; border: none; background: #F6F4F0; box-shadow: inset 0 0 0 1px #ECE6DC; border-radius: 12px;
+  padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
+  font: 400 12.5px/1.45 'Public Sans', sans-serif; color: #6B6257; transition: background 0.15s, box-shadow 0.15s;
+}
+.mgr-pay-btn strong { font-size: 14px; font-weight: 600; color: #1C1A17; }
+.mgr-pay-btn:hover { background: #F1EDE6; }
+.mgr-pay-btn.on { background: #fff; box-shadow: inset 0 0 0 2px var(--primary); }
+.mgr-pay-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.mgr-pay-note { margin: 12px 0 0; font-size: 13px; color: #6B6257; }
+@media (max-width: 700px) { .mgr-pay-list { grid-template-columns: minmax(0, 1fr); gap: 8px; } }

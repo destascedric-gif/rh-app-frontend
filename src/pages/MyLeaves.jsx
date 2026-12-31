@@ -15,6 +15,7 @@ export default function MyLeaves() {
   const { token } = useAuth();
 
   const [balances,      setBalances]      = useState({});
+  const [paidLeave,     setPaidLeave]     = useState(true); // false : stagiaire, freelance
   const [requests,      setRequests]      = useState([]);
   const [notifications, setNotifications] = useState([]);
   const [showForm,      setShowForm]      = useState(false);
@@ -29,6 +30,7 @@ export default function MyLeaves() {
         getNotifications(token),
       ]);
       setBalances(bal.balances);
+      setPaidLeave(bal.paidLeave !== false);
       setRequests(reqs);
       setNotifications(notifs);
     } finally {
@@ -72,6 +74,7 @@ export default function MyLeaves() {
             <LeaveRequestForm
               onSuccess={handleSuccess}
               onCancel={() => setShowForm(false)}
+              paidLeave={paidLeave}
             />
           </div>
         </div>
@@ -144,7 +147,7 @@ export default function MyLeaves() {
             seule carte « Autres absences cette année » qui ne liste que les
             absences déjà prises (plus de cartes « 0 j pris ») */}
         <div className="balance-grid balance-grid--two">
-          {Object.entries(balances).filter(([type]) => BALANCE_TYPES.has(type)).map(([type, { balance_days, used_days }]) => (
+          {paidLeave && Object.entries(balances).filter(([type]) => BALANCE_TYPES.has(type)).map(([type, { balance_days, used_days }]) => (
             <LeaveBalanceCard
               key={type}
               leaveType={type}
@@ -155,7 +158,7 @@ export default function MyLeaves() {
           <div className="balance-others">
             <span className="balance-others-cap">Autres absences cette année</span>
             {otherTaken.length === 0 ? (
-              <span className="balance-others-none">Aucune pour l'instant (RTT, maladie, sans solde…)</span>
+              <span className="balance-others-none">Aucune pour l'instant {paidLeave ? '(RTT, maladie, sans solde…)' : '(maladie, sans solde…)'}</span>
             ) : otherTaken.map(([type, days]) => (
               <span key={type} className="balance-others-row">
                 <span>{type}</span><b>{String(days).replace('.', ',')} j</b>

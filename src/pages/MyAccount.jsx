@@ -7,6 +7,7 @@ import PageHeader from '../components/PageHeader';
 import CalendarLinkModal, { CalendarIcon } from '../components/CalendarLinkModal';
 import PasswordInput from '../components/PasswordInput';
 import { frDate as formatDateFr } from '../utils/frDate';
+import { rulesFor } from '../utils/contractRules';
 
 // « Mon compte » de l'employé (8 nov. 2026, demande de Cédric) : ses
 // informations de connexion et le changement de mot de passe, comme sur la
@@ -46,6 +47,9 @@ export default function MyAccount() {
     getMyProfile(token).then(setProfile).catch((err) => setProfileError(err.message));
   }, [token]);
   const p = profile ?? { first_name: user?.firstName, last_name: user?.lastName, email: user?.email };
+
+  // Seulement ce qui concerne son contrat (pas d'heures pour un freelance)
+  const rules = rulesFor(p.contract_type);
 
   const [pwForm, setPwForm]     = useState(EMPTY_PASSWORD_FORM);
   const [pwError, setPwError]   = useState('');
@@ -94,15 +98,16 @@ export default function MyAccount() {
           <InfoRow label="Nom" value={[p.first_name, p.last_name].filter(Boolean).join(' ')} />
           <InfoRow label="Adresse e-mail" value={p.email} />
           <InfoRow label="Téléphone" value={p.phone} />
-          <InfoRow label="Date de naissance" value={frDate(p.birth_date)} />
+          {rules.birthDate && <InfoRow label="Date de naissance" value={frDate(p.birth_date)} />}
 
           <h3 className="myaccount-subtitle">Mon contrat</h3>
           <InfoRow label="Poste" value={p.job_title} />
           <InfoRow label="Service" value={p.department} />
           <InfoRow label="Type de contrat" value={p.contract_type} />
-          <InfoRow label="Temps de travail" value={p.work_time} />
-          <InfoRow label="Heures prévues" value={hoursLabel(p.weekly_hours)} />
-          <InfoRow label="Date d'entrée" value={frDate(p.hire_date)} />
+          {rules.workTime && <InfoRow label="Temps de travail" value={p.work_time} />}
+          {rules.hours && <InfoRow label="Heures prévues" value={hoursLabel(p.weekly_hours)} />}
+          {rules.start && <InfoRow label={rules.start} value={frDate(p.hire_date)} />}
+          {rules.end && <InfoRow label={rules.end} value={frDate(p.contract_end_date)} />}
 
           {profileError && <p className="error-msg">{profileError}</p>}
           <p className="hint" style={{ marginTop: 12 }}>

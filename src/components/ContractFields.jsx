@@ -1,60 +1,66 @@
 import Segmented from './Segmented';
-import { CONTRACT_TYPES, rulesFor } from '../utils/contractRules';
+import { CONTRACT_TYPES, rulesFor, withContract } from '../utils/contractRules';
 
 // Champs du contrat, dans l'ordre d'importance (31 déc. 2026) : le type de
-// contrat d'abord, puis seulement ce qu'il rend utile (voir contractRules.js).
-// short : version courte de l'invitation (contrat et heures, le reste se
-// complète dans la fiche).
+// contrat d'abord, puis seulement ce qu'il rend utile (utils/contractRules.js).
+// types    : contrats proposés
+// typeField: false quand le type est choisi ailleurs (fiche du gérant)
+// short    : version de l'invitation (contrat et heures, le reste se complète
+//            dans la fiche)
+// fullTime : heures d'un temps plein dans l'entreprise (Paramètres)
 
-const FULL_TIME = 35;
-const types = CONTRACT_TYPES.map((t) => ({ value: t, label: t }));
 const times = [{ value: 'Temps plein', label: 'Temps plein' }, { value: 'Temps partiel', label: 'Temps partiel' }];
 
-export default function ContractFields({ form, setForm, silae = false, short = false }) {
+export default function ContractFields({ form, setForm, types = CONTRACT_TYPES, typeField = true, silae = false, short = false, fullTime = 35 }) {
   const rules = rulesFor(form.contractType);
-  const set = (v) => setForm((f) => ({ ...f, ...v }));
-  const change = (e) => set({ [e.target.name]: e.target.value });
+  const change = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
-  // Temps plein : 35 h proposées, modifiables ; temps partiel : à saisir
-  const chooseTime = (workTime) => set({
+  // Temps plein : les heures de l'entreprise, modifiables ; temps partiel : à saisir
+  const chooseTime = (workTime) => setForm((f) => ({
+    ...f,
     workTime,
-    weeklyHours: workTime === 'Temps plein' ? FULL_TIME : Number(form.weeklyHours) >= FULL_TIME ? '' : form.weeklyHours,
-  });
-  const chooseType = (contractType) => {
-    const next = rulesFor(contractType);
-    set({ contractType, ...(next.hours && !next.workTime && !form.weeklyHours ? { weeklyHours: FULL_TIME } : {}) });
-  };
+    weeklyHours: workTime === 'Temps plein' ? fullTime : Number(f.weeklyHours) >= fullTime ? '' : f.weeklyHours,
+  }));
 
   const partTime = rules.workTime && form.workTime === 'Temps partiel';
-  const showHours = rules.hours && form.contractType && (!rules.workTime || form.workTime);
+  const chosen = Boolean(form.contractType);
 
   return (
     <>
-      <div className="field contract-type">
-        <label>Type de contrat</label>
-        <Segmented label="Type de contrat" options={types} value={form.contractType} onChange={chooseType} />
-        {rules.note && <span className="hint">{rules.note}</span>}
-      </div>
-      {form.contractType && rules.workTime && (
+      {typeField && (
+        <div className="field contract-type">
+          <label>Type de contrat</label>
+          <Segmented
+            label="Type de contrat"
+            options={types.map((t) => ({ value: t, label: t }))}
+            value={form.contractType}
+            onChange={(t) => setForm((f) => withContract(f, t, fullTime))}
+          />
+          {chosen && rules.note && <span className="hint">{rules.note}</span>}
+        </div>
+      )}
+      {chosen && rules.workTime && (
         <div className="field contract-time">
           <label>Temps de travail</label>
           <Segmented label="Temps de travail" options={times} value={form.workTime} onChange={chooseTime} />
         </div>
       )}
-      {showHours && (
+      {chosen && rules.hours && (
         <div className="field">
           <label htmlFor="ct-hours">{rules.hours}</label>
           <input id="ct-hours" type="number" step="0.5" min="1" max="60" name="weeklyHours" value={form.weeklyHours}
-            onChange={change} required={partTime} placeholder={partTime ? '24' : '35'} />
+            onChange={change} required={partTime} placeholder={partTime ? '24' : String(fullTime)} />
           {rules.hoursHint && <span className="hint">{rules.hoursHint}</span>}
         </div>
       )}
-      {!short && form.contractType && (
+      {!short && chosen && (
         <>
-          <div className="field">
-            <label htmlFor="ct-start">{rules.start}</label>
-            <input id="ct-start" type="date" name="hireDate" value={form.hireDate} onChange={change} />
-          </div>
+          {rules.start && (
+            <div className="field">
+              <label htmlFor="ct-start">{rules.start}</label>
+              <input id="ct-start" type="date" name="hireDate" value={form.hireDate} onChange={change} />
+            </div>
+          )}
           {rules.end && (
             <div className="field">
               <label htmlFor="ct-end">{rules.end}</label>
@@ -65,7 +71,7 @@ export default function ContractFields({ form, setForm, silae = false, short = f
           {rules.pay && (
             <div className="field">
               <label htmlFor="ct-pay">{rules.pay}</label>
-              <input id="ct-pay" type="number" name="grossSalary" value={form.grossSalary} onChange={change} placeholder={form.contractType === 'Stage' ? '' : '2500'} />
+              <input id="ct-pay" type="number" min="0" step="0.01" name="grossSalary" value={form.grossSalary} onChange={change} />
               {rules.payHint && <span className="hint">{rules.payHint}</span>}
             </div>
           )}

@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { inviteEmployee } from '../api/auth';
+import { getSettings } from '../api/settings';
 import PageHeader from '../components/PageHeader';
 import EmployeeSiteFields from '../components/EmployeeSiteFields';
 import ContractFields from '../components/ContractFields';
@@ -15,6 +16,11 @@ export default function InviteEmployee() {
   const [form, setForm] = useState(EMPTY_FORM);
   // Magasins de l'entreprise (null : un seul magasin, rien ne change)
   const sites = useCompanySites(token);
+  // Heures d'un temps plein dans l'entreprise (Paramètres)
+  const [fullTime, setFullTime] = useState(35);
+  useEffect(() => {
+    getSettings(token).then((s) => setFullTime(Number(s.default_weekly_hours) || 35)).catch(() => {});
+  }, [token]);
   const [msg, setMsg]   = useState('');
   const [error, setError] = useState('');
   const [planLimit, setPlanLimit] = useState(false);
@@ -22,9 +28,10 @@ export default function InviteEmployee() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setPlanLimit(false);
+    if (!form.contractType) { setError('Choisissez le type de contrat.'); return; }
     setLoading(true);
     setError('');
-    setPlanLimit(false);
     try {
       // Magasin envoyé seulement quand l'entreprise en a plusieurs
       const { siteId: _siteId, backupSiteIds: _backupSiteIds, ...rest } = form;
@@ -56,7 +63,9 @@ export default function InviteEmployee() {
           <input id="inv-email" type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required /></div>
         <div className="field"><label htmlFor="inv-job">Poste</label>
           <input id="inv-job" value={form.jobTitle} onChange={e => setForm({...form, jobTitle: e.target.value})} /></div>
-        <ContractFields form={form} setForm={setForm} short />
+        {/* Le contrat dès l'invitation (31 déc. 2026) : avant, tout le monde
+            recevait 35 h, même un freelance */}
+        <ContractFields form={form} setForm={(next) => { setError(''); setForm(next); }} fullTime={fullTime} short />
         {sites && (
           <div className="invite-full">
             <EmployeeSiteFields
