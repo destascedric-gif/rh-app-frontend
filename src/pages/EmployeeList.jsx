@@ -136,7 +136,7 @@ export default function EmployeeList() {
               </button>
               <div className="team-card-tags">
                 {emp.contract_type && <span className={`team-tag${emp.contract_type === 'CDI' ? ' team-tag--blue' : ''}`}>{emp.contract_type}</span>}
-                {emp.work_time && <span className="team-tag">{emp.work_time}</span>}
+                {emp.work_time && emp.contract_type !== 'Freelance' && <span className="team-tag">{emp.work_time}</span>}
                 <StatusBadge inviteAccepted={emp.invite_accepted} isActive={emp.is_active} />
                 {showTabs && !site && <SiteBadge site={siteById.get(emp.site_id)} />}
               </div>
