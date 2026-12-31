@@ -4,9 +4,10 @@ import { useAuth } from '../context/AuthContext';
 import { inviteEmployee } from '../api/auth';
 import PageHeader from '../components/PageHeader';
 import EmployeeSiteFields from '../components/EmployeeSiteFields';
+import ContractFields from '../components/ContractFields';
 import { useCompanySites } from '../hooks/useCompanySites';
 
-const EMPTY_FORM = { firstName: '', lastName: '', email: '', jobTitle: '', siteId: '', backupSiteIds: [] };
+const EMPTY_FORM = { firstName: '', lastName: '', email: '', jobTitle: '', contractType: '', workTime: '', weeklyHours: '', siteId: '', backupSiteIds: [] };
 
 export default function InviteEmployee() {
   const { token } = useAuth();
@@ -55,6 +56,7 @@ export default function InviteEmployee() {
           <input id="inv-email" type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} required /></div>
         <div className="field"><label htmlFor="inv-job">Poste</label>
           <input id="inv-job" value={form.jobTitle} onChange={e => setForm({...form, jobTitle: e.target.value})} /></div>
+        <ContractFields form={form} setForm={setForm} short />
         {sites && (
           <div className="invite-full">
             <EmployeeSiteFields

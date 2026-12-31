@@ -765,3 +765,14 @@
   .auth-card .step:not(.active) .step-label { display: none; }
   .auth-card .step + .step::before { content: ""; width: 18px; height: 1px; background: #DDD6CA; margin-right: 8px; }
 }
+
+/* Fiche selon le contrat (31 déc. 2026) : le type de contrat d'abord, sur deux colonnes */
+.contract-type { grid-column: span 2; }
+.contract-type .seg, .emp-form .field .seg, .invite-card .field .seg { min-height: 42px; box-sizing: border-box; }
+.emp-form .field .hint, .invite-card .field .hint { display: block; margin-top: 5px; font-size: 12px; line-height: 1.45; }
+@media (max-width: 700px) {
+  .contract-type, .contract-time { grid-column: 1 / -1; }
+  .emp-form .section-card.contract-card { align-items: start; }
+  .contract-type .seg { flex-wrap: wrap; }
+  .contract-type .seg-btn { flex: 1 1 30%; }
+}
