@@ -165,7 +165,7 @@ export default function RecapPaie() {
               <span className={`rc-abs ${absenceTone(a.key)}`} title={a.unit === 'ouvres' ? 'En jours ouvrés' : 'En jours calendaires'}>
                 {a.label} · {days(a.days)}
               </span>
-              <div className="rc-sub">{rangesLabel(a.ranges)}{a.note ? ` · ${a.note}` : ''}</div>
+              <div className="rc-sub">{rangesLabel(a.ranges)}{a.note ? ` · « ${a.note} »` : ''}</div>
             </div>
           ))}
         </td>
