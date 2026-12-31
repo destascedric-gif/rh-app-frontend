@@ -330,7 +330,7 @@ export default function RecapPaie() {
                     <tr className="rc-group">
                       <td colSpan={7}>
                         {g.site.name}
-                        <span className="rc-group-count">{g.employees.length} salarié{g.employees.length > 1 ? 's' : ''}</span>
+                        <span className="rc-group-count">{g.employees.length} personne{g.employees.length > 1 ? 's' : ''}</span>
                       </td>
                     </tr>
                   )}
