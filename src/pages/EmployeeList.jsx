@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getEmployees } from '../api/employees';
+import { getEmployees, getEmployee } from '../api/employees';
+import { getSettings } from '../api/settings';
 import { resendInvite } from '../api/auth';
 import PageHeader from '../components/PageHeader';
 import Select from '../components/Select';
@@ -27,12 +28,21 @@ const StatusBadge = ({ inviteAccepted, isActive }) => {
 const CONTRACTS = ['CDI', 'CDD', 'Alternance', 'Stage', 'Freelance'];
 
 export default function EmployeeList() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
   // Plusieurs magasins : onglets en haut, salariés rangés par magasin principal
   const { sites, active, site, setTab, siteById, keep, showTabs } = useSiteFilter(token);
   const navigate  = useNavigate();
 
   const [employees, setEmployees] = useState([]);
+  // Le gérant qui figure au planning a lui aussi une fiche (31 déc. 2026)
+  const [manager, setManager] = useState(null);
+  useEffect(() => {
+    if (!user?.id) return;
+    getSettings(token)
+      .then((s) => (s.manager_in_schedule ? getEmployee(user.id, token) : null))
+      .then(setManager)
+      .catch(() => setManager(null));
+  }, [token, user?.id]);
   const [search,    setSearch]    = useState('');
   const [loading,   setLoading]   = useState(true);
   const [error,     setError]     = useState('');
@@ -90,6 +100,9 @@ export default function EmployeeList() {
     );
   });
 
+  // Toujours visible, sauf quand on cherche ou filtre un salarié
+  const showManager = manager && !search && !contractFilter && !site;
+
   if (loading) return <div className="page-loading">Chargement…</div>;
   if (error)   return <div className="page-error">{error}</div>;
 
@@ -121,10 +134,31 @@ export default function EmployeeList() {
 
       {actionMsg && <p className="notif-bar">{actionMsg}</p>}
 
-      {filtered.length === 0 ? (
+      {filtered.length === 0 && !showManager ? (
         <p className="empty-state">Aucun employé trouvé.</p>
       ) : (
         <ul className="team-grid">
+          {showManager && (
+            <li className="team-card">
+              <button type="button" className="team-card-main" onClick={() => navigate(`/employees/${manager.id}/edit`)}>
+                <Avatar firstName={manager.first_name} lastName={manager.last_name} photoUrl={manager.photo_url} />
+                <span className="team-card-id">
+                  <span className="team-card-name">{manager.first_name} {manager.last_name} (vous)</span>
+                  <span className="team-card-job">{manager.job_title || 'Gérant'}</span>
+                </span>
+              </button>
+              <div className="team-card-tags">
+                {manager.contract_type
+                  ? <span className="team-tag">{manager.contract_type}</span>
+                  : <span className="badge badge-pending">Fiche à compléter</span>}
+              </div>
+              <div className="team-card-actions">
+                <button className="btn-ghost btn-sm team-action--blue" onClick={() => navigate(`/employees/${manager.id}/edit`)}>
+                  {manager.contract_type ? 'Modifier ma fiche' : 'Compléter ma fiche'}
+                </button>
+              </div>
+            </li>
+          )}
           {filtered.map((emp) => (
             <li key={emp.id} className={`team-card${emp.is_active ? '' : ' team-card--inactive'}`}>
               <button type="button" className="team-card-main" onClick={() => navigate(`/employees/${emp.id}`)}>
@@ -136,7 +170,7 @@ export default function EmployeeList() {
               </button>
               <div className="team-card-tags">
                 {emp.contract_type && <span className={`team-tag${emp.contract_type === 'CDI' ? ' team-tag--blue' : ''}`}>{emp.contract_type}</span>}
-                {emp.work_time && <span className="team-tag">{emp.work_time}</span>}
+                {emp.work_time && emp.contract_type !== 'Freelance' && <span className="team-tag">{emp.work_time}</span>}
                 <StatusBadge inviteAccepted={emp.invite_accepted} isActive={emp.is_active} />
                 {showTabs && !site && <SiteBadge site={siteById.get(emp.site_id)} />}
               </div>

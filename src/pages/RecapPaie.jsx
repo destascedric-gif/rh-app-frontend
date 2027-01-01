@@ -152,9 +152,12 @@ export default function RecapPaie() {
             </div>
           )}
         </td>
-        <td className="rc-nowrap">{contractLabel(e)}</td>
+        <td className="rc-nowrap">
+          {contractLabel(e)}
+          {e.fixedPay && e.monthlySalary > 0 && <div className="rc-sub">{euros(e.monthlySalary)} brut par mois</div>}
+        </td>
         <td>
-          <span className="rc-num">{fmtHours(e.hours)}</span>
+          {e.fixedPay ? dash : <span className="rc-num">{fmtHours(e.hours)}</span>}
           {hoursChange && <div className="rc-sub rc-sub--before">avant : {hoursChange.before}</div>}
           {(e.holidaysWorked ?? []).map((h) => (
             <div key={h.date} className="rc-sub rc-holiday-worked" title={h.mayDay ? '1er mai travaillé : payé double (article L3133-6 du Code du travail)' : `Jour férié travaillé (${h.name})`}>
@@ -170,7 +173,7 @@ export default function RecapPaie() {
               <span className={`rc-abs ${absenceTone(a.key)}`} title={a.unit === 'ouvres' ? 'En jours ouvrés' : 'En jours calendaires'}>
                 {a.label} · {days(a.days)}
               </span>
-              <div className="rc-sub">{rangesLabel(a.ranges)}{a.note ? ` · ${a.note}` : ''}</div>
+              <div className="rc-sub">{rangesLabel(a.ranges)}</div>
             </div>
           ))}
         </td>
@@ -342,7 +345,7 @@ export default function RecapPaie() {
                     <tr className="rc-group">
                       <td colSpan={7}>
                         {g.site.name}
-                        <span className="rc-group-count">{g.employees.length} salarié{g.employees.length > 1 ? 's' : ''}</span>
+                        <span className="rc-group-count">{g.employees.length} personne{g.employees.length > 1 ? 's' : ''}</span>
                       </td>
                     </tr>
                   )}

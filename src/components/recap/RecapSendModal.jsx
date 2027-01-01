@@ -22,10 +22,10 @@ const alertLink = (a) => (a.kind === 'silae_matricule'
   : ALERT_LINKS[a.kind]);
 
 const defaultMessage = ({ month, count, lastSent, signature }) => {
-  const people = `${count} salarié${count > 1 ? 's' : ''}`;
+  const people = `${count} personne${count > 1 ? 's' : ''}`;
   const body = lastSent
     ? `Voici une version corrigée des éléments de paie ${ofMonth(month)} ${month.slice(0, 4)} (${people}). Elle remplace celle envoyée le ${sentAtLabel(lastSent.sentAt)}.`
-    : `Vous trouverez ci-joint les éléments de paie ${ofMonth(month)} ${month.slice(0, 4)} pour nos ${people}.`;
+    : `Vous trouverez ci-joint les éléments de paie ${ofMonth(month)} ${month.slice(0, 4)} pour ${people}.`;
   return `Bonjour,\n\n${body}\n\nBien cordialement,\n${signature}`;
 };
 

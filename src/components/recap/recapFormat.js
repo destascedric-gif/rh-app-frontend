@@ -60,7 +60,10 @@ export const sentAtLabel = (iso) => {
   return `${date} à ${d.getHours()} h ${pad(d.getMinutes())}`;
 };
 
-export const contractLabel = (e) => [e.contractType, `${String(e.weeklyHours).replace('.', ',')} h`].filter(Boolean).join(' · ');
+// Gérant sans contrat de travail : payé au fixe, quel que soit son temps au planning
+export const contractLabel = (e) => (e.fixedPay
+  ? 'Dirigeant · rémunération fixe'
+  : [e.contractType, `${String(e.weeklyHours).replace('.', ',')} h`].filter(Boolean).join(' · '));
 
 // Couleur de la pastille d'une absence
 export const absenceTone = (key) => {

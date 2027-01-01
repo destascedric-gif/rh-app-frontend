@@ -66,7 +66,7 @@ export default function MySpace() {
         setMeetings(meets);
         setRequests(reqs);
         const cp = bal.balances?.['Congés payés'];
-        if (cp) setCpLeft(cp.balance_days - cp.used_days);
+        if (cp && bal.paidLeave !== false) setCpLeft(cp.balance_days - cp.used_days);
       })
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));

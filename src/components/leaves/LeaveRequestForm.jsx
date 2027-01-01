@@ -11,11 +11,13 @@ const LEAVE_TYPES = [
   'Congé maternité / paternité',
 ];
 
-export default function LeaveRequestForm({ onSuccess, onCancel }) {
+// paidLeave = false : stagiaire ou freelance, qui n'acquiert pas de congés payés
+export default function LeaveRequestForm({ onSuccess, onCancel, paidLeave = true }) {
   const { token } = useAuth();
+  const types = paidLeave ? LEAVE_TYPES : LEAVE_TYPES.filter((t) => t !== 'Congés payés' && t !== 'RTT');
 
   const [form, setForm] = useState({
-    leaveType: 'Congés payés',
+    leaveType: paidLeave ? 'Congés payés' : 'Congé sans solde',
     startDate: '',
     endDate:   '',
     reason:    '',
@@ -69,7 +71,7 @@ export default function LeaveRequestForm({ onSuccess, onCancel }) {
       <div className="field">
         <label>Type de congé *</label>
         <Select name="leaveType" value={form.leaveType} onChange={handleChange}>
-          {LEAVE_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
+          {types.map((t) => <option key={t} value={t}>{t}</option>)}
         </Select>
       </div>
 
